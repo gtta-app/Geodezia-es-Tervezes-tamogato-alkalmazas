@@ -111,6 +111,39 @@ ell((cel / "GeodeziaTervezes.exe").exists() and (cel / "sablon" / "ceg.json").ex
 ell(not cel.with_name(cel.name + ".uj").exists() and not cel.with_name(cel.name + ".regi").exists(),
     "hibás frissítés: nem marad átmeneti mappa")
 
+# ---- frissítés, miközben a programmappa egy folyamat munkakönyvtára (a valódi hiba: a mappa nem nevezhető át)
+import subprocess as _sp
+foglalo = _sp.Popen([sys.executable, "-c", "import time; time.sleep(60)"], cwd=str(cel),
+                    creationflags=getattr(_sp, "CREATE_NO_WINDOW", 0))
+try:
+    TP.telepit(cel, ["bemeres", "geo"], cs, asztal=False, start=False, regisztracio=False, naplo=naplo.append)
+    ell(True, "frissítés foglalt programmappával: sikerült")
+except Exception as e:
+    ell(False, f"frissítés foglalt programmappával: {e}")
+finally:
+    foglalo.kill()
+    foglalo.wait()
+ell(json.loads((cel / "sablon" / "ceg.json").read_text(encoding="utf-8"))["ceg"] == "Próba Kft."
+    and M.betolt(cel / "modulok.json") == ["bemeres", "geo"] and (cel / "GeodeziaTervezes.exe").exists(),
+    "foglalt mappa: elemenkénti csere, a saját adatok megmaradtak")
+ell(any("elemenkénti csere" in n for n in naplo), "foglalt mappa: a naplóban az elemenkénti csere")
+ell(not cel.with_name(cel.name + ".uj").exists() and not cel.with_name(cel.name + ".regi").exists(),
+    "foglalt mappa: nem marad átmeneti mappa")
+# a telepítő saját munkakönyvtára a programmappa (a programból indítva így örökli)
+eredeti_cwd = os.getcwd()
+os.chdir(cel)
+try:
+    naplo.clear()
+    TP.telepit(cel, ["bemeres"], cs, asztal=False, start=False, regisztracio=False, naplo=naplo.append)
+    ell(not any("elemenkénti" in n for n in naplo) and Path.cwd() != cel,
+        "a telepítő kilép a programmappából, a mappa egyben cserélhető")
+finally:
+    os.chdir(eredeti_cwd)
+import frissites as FR
+hiv = {}
+FR.telepit(TMP / "x.exe", cel, futtato=lambda arg, **kw: hiv.update(kw))
+ell(hiv.get("cwd") and not str(hiv["cwd"]).startswith(str(cel)), "a program a telepítőt a programmappán kívülről indítja")
+
 # ---- a háttérbeli törlő ékezetes, aposztrófos úton is működik, és megvárja a program kilépését
 import subprocess, time
 ekez = TMP / "Árvíztűrő Józsi's" / "Programs" / "GeodeziaTervezes"

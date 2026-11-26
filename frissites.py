@@ -143,7 +143,8 @@ def telepit(telepito, program_mappa=None, inditas=True, futtato=subprocess.Popen
         arg.append("--nincs-regisztracio")
     if inditas:
         arg.append("--indit")
-    return futtato(arg, close_fds=True, creationflags=0x00000008 | 0x00000200)   # leválasztva, új folyamatcsoport
+    # a telepítő ne a programmappában „álljon” (a Windows nem engedné a mappa cseréjét)
+    return futtato(arg, close_fds=True, creationflags=0x00000008 | 0x00000200, cwd=tempfile.gettempdir())
 
 
 def telepitett():

@@ -1,5 +1,13 @@
 # Változások
 
+## 1.1.1 – 2026-11-26
+
+Javítás.
+
+- A frissítés akkor is sikerül, ha a programmappa foglalt (pl. egy folyamat munkakönyvtára, vírusirtó, indexelő): a
+  telepítő kilép a programmappából, újrapróbálkozik, és ha kell, a mappa tartalmát elemenként cseréli – hiba esetén a
+  korábbi telepítés érintetlen marad. (A hibaüzenet: „A programmappa nem cserélhető… WinError 32”.)
+
 ## 1.1.0 – 2026-11-26
 
 Új funkciók és javítások.

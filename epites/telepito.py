@@ -78,9 +78,67 @@ def parancsikon(lnk, cel_exe, ikon):
     return Path(lnk).exists()
 
 
+def _atnevez(honnan, hova, probak=15, varj=1.0):
+    """Átnevezés újrapróbálással (a vírusirtó / indexelő átmenetileg foghat egy fájlt)."""
+    for i in range(probak):
+        try:
+            os.replace(honnan, hova)
+            return
+        except OSError:
+            if i == probak - 1:
+                raise
+            time.sleep(varj)
+
+
+def mappa_csere(cel, uj, regi, naplo=print, probak=15):
+    """A programmappa cseréje az új (kibontott) változatra; hiba esetén a régi érintetlen marad.
+    1. az egész mappa átnevezése (újrapróbálással);
+    2. ha a mappa nem nevezhető át (pl. egy folyamat munkakönyvtára), elemenkénti csere: a régi elemek a regi
+       mappába, az újak a helyükre – hiba esetén minden visszakerül."""
+    try:
+        _atnevez(cel, regi, probak)
+    except OSError as e:
+        naplo(f"A mappa nem nevezhető át ({e}); elemenkénti csere…")
+        regi.mkdir(parents=True, exist_ok=True)
+        athelyezve, betett = [], []
+        try:
+            for f in list(cel.iterdir()):
+                _atnevez(f, regi / f.name, 5)
+                athelyezve.append(f.name)
+            for f in list(uj.iterdir()):
+                _atnevez(f, cel / f.name, 5)
+                betett.append(f.name)
+        except OSError:
+            for n in betett:                               # visszaállítás: az új elemek ki, a régiek vissza
+                with __import__("contextlib").suppress(OSError):
+                    _atnevez(cel / n, uj / n, 3)
+            for n in athelyezve:
+                with __import__("contextlib").suppress(OSError):
+                    _atnevez(regi / n, cel / n, 3)
+            raise
+        shutil.rmtree(uj, ignore_errors=True)
+        return
+    try:
+        _atnevez(uj, cel, probak)
+    except OSError:
+        os.replace(regi, cel)                               # visszaállítás: a régi telepítés érintetlen
+        raise
+
+
+def _kilep_a_mappabol(cel):
+    """Ha a telepítő munkakönyvtára a célmappában van (a programból indítva örökli), onnan kilép – különben a
+    Windows nem engedi a mappa cseréjét."""
+    try:
+        if Path.cwd().resolve().is_relative_to(Path(cel).resolve()):
+            os.chdir(tempfile.gettempdir())
+    except OSError:
+        os.chdir(tempfile.gettempdir())
+
+
 def telepit(cel, modulok, csomag, asztal=True, start=True, regisztracio=True, naplo=print, haladas=lambda x: None):
     """A telepítés magja (a varázsló és a csendes mód közös része). Visszaadja a telepites.json tartalmát."""
     cel = Path(cel)
+    _kilep_a_mappabol(cel)
     if fut_e(cel):
         raise RuntimeError("A program fut ebből a mappából. Zárja be (Bemérés ablak), majd próbálja újra.")
     with zipfile.ZipFile(csomag) as z:
@@ -120,16 +178,10 @@ def telepit(cel, modulok, csomag, asztal=True, start=True, regisztracio=True, na
             shutil.rmtree(uj, ignore_errors=True)
             raise
         try:
-            os.replace(cel, regi)
+            mappa_csere(cel, uj, regi, naplo)
         except OSError as e:
             shutil.rmtree(uj, ignore_errors=True)
             raise RuntimeError(f"A programmappa nem cserélhető (valamelyik fájlja nyitva van?): {e}") from e
-        try:
-            os.replace(uj, cel)
-        except OSError:
-            os.replace(regi, cel)                           # visszaállítás: a régi telepítés érintetlen
-            shutil.rmtree(uj, ignore_errors=True)
-            raise
         shutil.rmtree(regi, ignore_errors=True)
         naplo("A saját adatok átvéve.")
     else:
