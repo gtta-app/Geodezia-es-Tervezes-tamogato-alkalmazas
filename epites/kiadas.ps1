@@ -12,6 +12,7 @@ $nyilt  = Join-Path (Split-Path $forras -Parent) "bemeres_nyilt"
 $gh = Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Packages\GitHub.cli_Microsoft.Winget.Source_8wekyb3d8bbwe\bin\gh.exe"
 if (-not (Test-Path $gh)) { $gh = (Get-Command gh -ErrorAction SilentlyContinue).Source }
 $env:PYTHONIOENCODING = "utf-8"
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8          # a Python kimenete UTF-8
 $adat = python -c "import sys; sys.path.insert(0, r'$forras'); import modulok as M; print(M.VERZIO); print(M.FRISSITES_TAROLO); print(M.NEV)"
 $verzio, $tarolo, $nev = $adat[0].Trim(), $adat[1].Trim(), $adat[2].Trim()
 "Kiadas: $verzio  ->  $tarolo"
@@ -19,12 +20,7 @@ $verzio, $tarolo, $nev = $adat[0].Trim(), $adat[1].Trim(), $adat[2].Trim()
 # 1) ellenorzesek
 $valtozatlan = git -C $forras status --porcelain
 if ($valtozatlan) { throw "A munkataroloban commitolatlan valtozas van." }
-$jegyzet = python -c @"
-import re, sys
-t = open(r'$forras\VALTOZASOK.md', encoding='utf-8').read()
-m = re.search(r'^## ' + re.escape('$verzio') + r'\b.*?$(.*?)(?=^## |\Z)', t, re.M | re.S)
-sys.stdout.write(m.group(1).strip() if m else '')
-"@
+$jegyzet = (python (Join-Path $PSScriptRoot "jegyzet.py") $verzio) -join "`n"
 if (-not $jegyzet) { throw "A VALTOZASOK.md-ben nincs '## $verzio' szakasz." }
 
 # 2) telepito es ellenorzoosszeg
