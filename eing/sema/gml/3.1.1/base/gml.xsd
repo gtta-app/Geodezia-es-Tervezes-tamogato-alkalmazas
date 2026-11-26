@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  A GML 3.1.1 (OGC, http://schemas.opengis.net/gml/3.1.1/base/gml.xsd) azon részhalmaza, amelyre az E-ING GML 2.8
+  séma (EING_GML_szabvany_leiras_2_8.xsd) hivatkozik: _Feature / AbstractFeatureType, FeatureCollection, valamint a
+  pont, vonal és felület geometriák (pos, posList, coordinates, coord). Saját, egyszerűsített átírás a Bemérés
+  programhoz, hogy az ellenőrzés internet nélkül, a teljes OGC-sémacsomag nélkül is fusson. Elemnevei és szerkezete
+  a GML 3.1.1 szabványt követik; a szabványos GML-állományokat elfogadja, de nem helyettesíti a hivatalos sémát.
+-->
+<schema xmlns="http://www.w3.org/2001/XMLSchema" xmlns:gml="http://www.opengis.net/gml"
+        targetNamespace="http://www.opengis.net/gml" elementFormDefault="qualified" version="3.1.1-reszlet">
+
+  <!-- ===== alaptípusok -->
+  <simpleType name="doubleList"><list itemType="double"/></simpleType>
+  <complexType name="DirectPositionType">
+    <simpleContent><extension base="gml:doubleList">
+      <attribute name="srsName" type="anyURI"/><attribute name="srsDimension" type="positiveInteger"/>
+    </extension></simpleContent>
+  </complexType>
+  <complexType name="DirectPositionListType">
+    <simpleContent><extension base="gml:doubleList">
+      <attribute name="srsName" type="anyURI"/><attribute name="srsDimension" type="positiveInteger"/>
+      <attribute name="count" type="positiveInteger"/>
+    </extension></simpleContent>
+  </complexType>
+  <complexType name="CoordinatesType">
+    <simpleContent><extension base="string">
+      <attribute name="decimal" type="string" default="."/><attribute name="cs" type="string" default=","/>
+      <attribute name="ts" type="string" default=" "/>
+    </extension></simpleContent>
+  </complexType>
+  <complexType name="CoordType">
+    <sequence>
+      <element name="X" type="decimal"/><element name="Y" type="decimal" minOccurs="0"/>
+      <element name="Z" type="decimal" minOccurs="0"/>
+    </sequence>
+  </complexType>
+  <element name="pos" type="gml:DirectPositionType"/>
+  <element name="posList" type="gml:DirectPositionListType"/>
+  <element name="coordinates" type="gml:CoordinatesType"/>
+  <element name="coord" type="gml:CoordType"/>
+
+  <attributeGroup name="SRSReferenceGroup">
+    <attribute name="srsName" type="anyURI"/><attribute name="srsDimension" type="positiveInteger"/>
+    <attribute name="axisLabels" type="string"/><attribute name="uomLabels" type="string"/>
+  </attributeGroup>
+  <attributeGroup name="AssociationAttributeGroup">
+    <anyAttribute namespace="http://www.w3.org/1999/xlink" processContents="skip"/>
+  </attributeGroup>
+
+  <complexType name="AbstractGMLType" abstract="true">
+    <sequence>
+      <element ref="gml:metaDataProperty" minOccurs="0" maxOccurs="unbounded"/>
+      <element name="description" type="string" minOccurs="0"/>
+      <element name="name" type="string" minOccurs="0" maxOccurs="unbounded"/>
+    </sequence>
+    <attribute name="id" type="ID" form="qualified"/>
+  </complexType>
+  <element name="metaDataProperty">
+    <complexType><sequence><any processContents="lax" minOccurs="0" maxOccurs="unbounded"/></sequence>
+      <attributeGroup ref="gml:AssociationAttributeGroup"/></complexType>
+  </element>
+
+  <!-- ===== geometriák -->
+  <complexType name="AbstractGeometryType" abstract="true">
+    <complexContent><extension base="gml:AbstractGMLType">
+      <attributeGroup ref="gml:SRSReferenceGroup"/><attribute name="gid" type="string"/>
+    </extension></complexContent>
+  </complexType>
+  <element name="_Geometry" type="gml:AbstractGeometryType" abstract="true"/>
+
+  <complexType name="PointType">
+    <complexContent><extension base="gml:AbstractGeometryType">
+      <choice><element ref="gml:pos"/><element ref="gml:coordinates"/><element ref="gml:coord"/></choice>
+    </extension></complexContent>
+  </complexType>
+  <element name="Point" type="gml:PointType" substitutionGroup="gml:_Geometry"/>
+
+  <complexType name="LineStringType">
+    <complexContent><extension base="gml:AbstractGeometryType">
+      <choice>
+        <element ref="gml:pos" minOccurs="2" maxOccurs="unbounded"/>
+        <element ref="gml:posList"/><element ref="gml:coordinates"/>
+        <element ref="gml:coord" minOccurs="2" maxOccurs="unbounded"/>
+      </choice>
+    </extension></complexContent>
+  </complexType>
+  <element name="LineString" type="gml:LineStringType" substitutionGroup="gml:_Geometry"/>
+
+  <complexType name="LinearRingType">
+    <complexContent><extension base="gml:AbstractGeometryType">
+      <choice>
+        <element ref="gml:pos" minOccurs="4" maxOccurs="unbounded"/>
+        <element ref="gml:posList"/><element ref="gml:coordinates"/>
+        <element ref="gml:coord" minOccurs="4" maxOccurs="unbounded"/>
+      </choice>
+    </extension></complexContent>
+  </complexType>
+  <element name="LinearRing" type="gml:LinearRingType"/>
+  <complexType name="AbstractRingPropertyType">
+    <sequence><element ref="gml:LinearRing"/></sequence>
+  </complexType>
+  <element name="exterior" type="gml:AbstractRingPropertyType"/>
+  <element name="interior" type="gml:AbstractRingPropertyType"/>
+  <element name="outerBoundaryIs" type="gml:AbstractRingPropertyType"/>
+  <element name="innerBoundaryIs" type="gml:AbstractRingPropertyType"/>
+  <complexType name="PolygonType">
+    <complexContent><extension base="gml:AbstractGeometryType">
+      <sequence>
+        <choice minOccurs="0"><element ref="gml:exterior"/><element ref="gml:outerBoundaryIs"/></choice>
+        <choice minOccurs="0" maxOccurs="unbounded"><element ref="gml:interior"/><element ref="gml:innerBoundaryIs"/></choice>
+      </sequence>
+    </extension></complexContent>
+  </complexType>
+  <element name="Polygon" type="gml:PolygonType" substitutionGroup="gml:_Geometry"/>
+
+  <complexType name="PointPropertyType">
+    <sequence minOccurs="0"><element ref="gml:Point"/></sequence>
+    <attributeGroup ref="gml:AssociationAttributeGroup"/>
+  </complexType>
+  <complexType name="LineStringPropertyType">
+    <sequence minOccurs="0"><element ref="gml:LineString"/></sequence>
+    <attributeGroup ref="gml:AssociationAttributeGroup"/>
+  </complexType>
+  <complexType name="PolygonPropertyType">
+    <sequence minOccurs="0"><element ref="gml:Polygon"/></sequence>
+    <attributeGroup ref="gml:AssociationAttributeGroup"/>
+  </complexType>
+
+  <!-- ===== objektumok és gyűjtemény -->
+  <complexType name="BoundingShapeType">
+    <sequence><any processContents="lax" minOccurs="0" maxOccurs="unbounded"/></sequence>
+  </complexType>
+  <element name="boundedBy" type="gml:BoundingShapeType"/>
+  <complexType name="AbstractFeatureType" abstract="true">
+    <complexContent><extension base="gml:AbstractGMLType">
+      <sequence><element ref="gml:boundedBy" minOccurs="0"/></sequence>
+    </extension></complexContent>
+  </complexType>
+  <element name="_Feature" type="gml:AbstractFeatureType" abstract="true"/>
+  <complexType name="FeaturePropertyType">
+    <sequence minOccurs="0"><element ref="gml:_Feature"/></sequence>
+    <attributeGroup ref="gml:AssociationAttributeGroup"/>
+  </complexType>
+  <element name="featureMember" type="gml:FeaturePropertyType"/>
+  <complexType name="FeatureArrayPropertyType">
+    <sequence><element ref="gml:_Feature" minOccurs="0" maxOccurs="unbounded"/></sequence>
+  </complexType>
+  <element name="featureMembers" type="gml:FeatureArrayPropertyType"/>
+  <complexType name="FeatureCollectionType">
+    <sequence>
+      <choice minOccurs="0" maxOccurs="unbounded">
+        <element ref="gml:metaDataProperty"/><element name="description" type="string"/>
+        <element name="name" type="string"/><element ref="gml:boundedBy"/>
+        <element ref="gml:featureMember"/><element ref="gml:featureMembers"/>
+        <any namespace="##other" processContents="lax"/>
+      </choice>
+    </sequence>
+    <attribute name="id" type="ID" form="qualified"/>
+    <anyAttribute namespace="##other" processContents="skip"/>
+  </complexType>
+  <element name="FeatureCollection" type="gml:FeatureCollectionType"/>
+</schema>

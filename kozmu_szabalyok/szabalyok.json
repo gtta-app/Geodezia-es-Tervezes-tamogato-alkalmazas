@@ -1,0 +1,3888 @@
+{
+ "meta_cimkek": {
+  "a_haszszun": "használat szüneteltetése",
+  "a_terv": "tervezett",
+  "o_azon": "objektum azonosító",
+  "m_adatnev": "adat neve",
+  "m_szolg": "szolgáltató",
+  "m_letdatum": "adat létrejöttének dátuma",
+  "m_ma": "méretarány (1xy)",
+  "m_adatemod": "adatelőállítás  módja",
+  "m_szint": "adatszolgáltatási szint",
+  "m_vetulet": "vetület",
+  "a_uzemnev": "üzemeltető neve",
+  "a_uzemasz": "üzemeltető adószáma",
+  "a_uzemtip": "üzemeltető típusa",
+  "a_tulnev1": "tulajdonos neve",
+  "a_tulasz1": "tulajdonos adószáma",
+  "a_tultip1": "tulajdonos típusa",
+  "a_tulh1": "tulajdonos tulajdoni hányada %",
+  "a_engnev1": "szolgáltatói engedélyes neve",
+  "a_engasz1": "szolgáltatói engedélyes adószám",
+  "m_vondatum": "adat vonatkozási dátuma",
+  "a_megszdat": "megszűnés dátuma",
+  "a_tulnev2": "tulajdonos neve",
+  "a_tulnev3": "tulajdonos neve",
+  "a_tulnev4": "tulajdonos neve",
+  "a_tulnev5": "tulajdonos neve",
+  "a_tulasz2": "tulajdonos adószáma",
+  "a_tulasz3": "tulajdonos adószáma",
+  "a_tulasz4": "tulajdonos adószáma",
+  "a_tulasz5": "tulajdonos adószáma",
+  "a_tultip2": "tulajdonos típusa",
+  "a_tultip3": "tulajdonos típusa",
+  "a_tultip4": "tulajdonos típusa",
+  "a_tultip5": "tulajdonos típusa",
+  "a_tulh2": "tulajdonos tulajdoni hányada %",
+  "a_tulh3": "tulajdonos tulajdoni hányada %",
+  "a_tulh4": "tulajdonos tulajdoni hányada %",
+  "a_tulh5": "tulajdonos tulajdoni hányada %",
+  "a_engnev2": "szolgáltatói engedélyes neve",
+  "a_engnev3": "szolgáltatói engedélyes neve",
+  "a_engnev4": "szolgáltatói engedélyes neve",
+  "a_engnev5": "szolgáltatói engedélyes neve",
+  "a_engasz2": "szolgáltatói engedélyes adószám",
+  "a_engasz3": "szolgáltatói engedélyes adószám",
+  "a_engasz4": "szolgáltatói engedélyes adószám",
+  "a_engasz5": "szolgáltatói engedélyes adószám"
+ },
+ "tech_cimkek": {
+  "hi7": {
+   "tipus": "Típus"
+  },
+  "hi2": {
+   "anyag": "anyag",
+   "atmero": "átmérő",
+   "mennyiseg": "mennyiség"
+  },
+  "el9": {
+   "ltipus": "Típusa"
+  },
+  "hi5": {
+   "tipus": "Típus"
+  },
+  "hi1": {
+   "a_vezhossz": "vezetékszakasz hossza (m)",
+   "v_szallkoz": "szállított közeg",
+   "v_halofunk": "hálózati hierarchiában betöltött funkció",
+   "v_elhmod": "elhelyezkedés módja, jellege",
+   "v_anyag": "anyag"
+  },
+  "el8": {
+   "kanyag": "Anyaga"
+  },
+  "el5": {
+   "jelleg": "Jellege"
+  },
+  "sz11": {
+   "anyag": "anyag",
+   "meret": "méret"
+  },
+  "el2": {
+   "anyag": "Anyag"
+  },
+  "hi3": {
+   "anyag": "anyag",
+   "mennyiseg": "mennyiség",
+   "atmero": "átmérő"
+  },
+  "vi2": {
+   "anyag": "anyag",
+   "alak": "szelvény alak megnevezés",
+   "vkiterj": "vízszintes kiterjedés",
+   "fkiterj": "függőleges kiterjedés"
+  },
+  "sz1": {
+   "a_vezhossz": "vezetékszakasz hossza (m)",
+   "v_szallkoz": "szállított közeg",
+   "v_halofunk": "hálózati hierarchiában betöltött funkció",
+   "v_nyomas": "szállítás módja (nyomás)",
+   "v_anyag": "anyag",
+   "v_meret": "méret",
+   "a_kezdmag": "szakasz kezdőmagassága (m)",
+   "a_vegmag": "szakasz végmagassága (m)"
+  },
+  "sz8": {},
+  "sz2": {
+   "meret": "Méret"
+  },
+  "hi9": {},
+  "el4": {
+   "funkcio": "Berendezés típusa, funkciója",
+   "halotip": "Hálózat típusa",
+   "feszultseg": "Feszültségfeszültség",
+   "elhmod": "Elhelyezési mód",
+   "tarttip": "Tartószerkezet típusa"
+  },
+  "ve1": {
+   "a_vezhossz": "vezetékszakasz hossza (m)",
+   "v_szallkoz": "szállított közeg",
+   "v_halofunk": "hálózati hierarchiában betöltött funkció",
+   "v_szallmod": "szállítás módja"
+  },
+  "sz10": {},
+  "hi4": {
+   "tipus": "Típus"
+  },
+  "sz12": {},
+  "hi6": {
+   "tipus": "Típus"
+  },
+  "el3": {
+   "meret": "Méret"
+  },
+  "sz7": {},
+  "hi8": {
+   "tipus": "Típus"
+  },
+  "vi1": {
+   "a_vezhossz": "vezetékszakasz hossza (m)",
+   "v_halofunk": "hálózati hierarchiában betöltött funkció",
+   "v_szallmod": "szállítás módja",
+   "v_szallkoz": "szállított közeg",
+   "v_anyag": "anyag",
+   "v_alak": "szelvény alak megnevezés",
+   "v_vizsz": "vízszintes kiterjedés",
+   "v_fugg": "függőleges kiterjedés"
+  },
+  "hi10": {
+   "tipus": "Típus"
+  },
+  "vi4": {
+   "tipus": "Típus"
+  },
+  "el1": {
+   "a_kezdmag": "szakasz kezdőmagassága (m)",
+   "a_vegmag": "szakasz végmagassága (m)",
+   "a_vezhossz": "vezetékszakasz hossza (m)",
+   "v_halofunk": "hálózati hierarchiában betöltött funkció",
+   "v_elhmod": "elhelyezkedés módja, jellege",
+   "v_szallmod": "szállítás módja"
+  },
+  "ve2": {
+   "anyag": "anyag",
+   "alak": "szelvény alak megnevezés",
+   "vkiterj": "vízszintes kiterjedés",
+   "fkiterj": "függőleges kiterjedés"
+  },
+  "ve3": {
+   "szerktip": "szerkezet típus",
+   "anyag": "tartószerkezet anyaga"
+  },
+  "ve4": {
+   "anyag": "anyag",
+   "alak": "szelvény alak megnevezés",
+   "vkiterj": "vízszintes kiterjedés",
+   "hkiterj": "függőleges kiterjedés"
+  },
+  "ve5": {
+   "jelleg": "jelleg",
+   "burktipus": "burkolat típusa",
+   "fedettseg": "fedettség"
+  },
+  "ve6": {
+   "tipus": "Típus"
+  },
+  "ve7": {
+   "tipus": "Típus"
+  },
+  "ve8": {
+   "meret": "Méret"
+  },
+  "vi3": {
+   "anyag": "tartószerkezet anyaga",
+   "szerktip": "szerkezet típus"
+  },
+  "vi5": {
+   "tipus": "Típus"
+  },
+  "vi6": {
+   "meret": "Méret"
+  },
+  "el6": {
+   "jelleg": "Jellege",
+   "elhmod": "Elhelyezkedés módja",
+   "szerkezet": "Szerkezete"
+  },
+  "el7": {
+   "elhmod": "Közterületi elhelyezkedés"
+  },
+  "el10": {
+   "jelleg": "Jellege"
+  },
+  "th1": {
+   "v_szallkoz": "szállított közeg",
+   "v_elhmod": "elhelyezkedés módja, jellege",
+   "v_szallmod": "szállítás módja",
+   "v_anyag": "anyag",
+   "v_meret": "méret",
+   "a_kezdmag": "szakasz kezdőmagassága (m)",
+   "a_vegmag": "szakasz végmagassága (m)",
+   "a_vezhossz": "vezetékszakasz hossza (m)"
+  },
+  "th2": {
+   "jelleg": "Jelleg",
+   "anyag": "Anyag"
+  },
+  "th5": {
+   "meret": "Méret"
+  }
+ },
+ "tech_cimkek_alap": {
+  "tipus": "Típus",
+  "anyag": "anyag",
+  "atmero": "átmérő",
+  "mennyiseg": "mennyiség",
+  "ltipus": "Típusa",
+  "a_vezhossz": "vezetékszakasz hossza (m)",
+  "v_szallkoz": "szállított közeg",
+  "v_halofunk": "hálózati hierarchiában betöltött funkció",
+  "v_elhmod": "elhelyezkedés módja, jellege",
+  "v_anyag": "anyag",
+  "kanyag": "Anyaga",
+  "jelleg": "Jellege",
+  "meret": "Méret",
+  "alak": "szelvény alak megnevezés",
+  "vkiterj": "vízszintes kiterjedés",
+  "fkiterj": "függőleges kiterjedés",
+  "v_nyomas": "szállítás módja (nyomás)",
+  "v_meret": "méret",
+  "a_kezdmag": "szakasz kezdőmagassága (m)",
+  "a_vegmag": "szakasz végmagassága (m)",
+  "funkcio": "Berendezés típusa, funkciója",
+  "halotip": "Hálózat típusa",
+  "feszultseg": "Feszültségfeszültség",
+  "elhmod": "Elhelyezési mód",
+  "tarttip": "Tartószerkezet típusa",
+  "v_szallmod": "szállítás módja",
+  "v_alak": "szelvény alak megnevezés",
+  "v_vizsz": "vízszintes kiterjedés",
+  "v_fugg": "függőleges kiterjedés"
+ },
+ "kodok": {
+  "hi7|tipus": {
+   "1": "faoszlop",
+   "2": "betonoszlop",
+   "3": "betongyám",
+   "4": "kitámasztás",
+   "5": "kihorgonyzás"
+  },
+  "*|m_adatemod": {
+   "1": "nyíltárkos bemérés",
+   "3": "meglévő állományból szerkesztéssel",
+   "4": "meglévő állományból szerkesztéssel",
+   "2": "utólagos méréssel közvetlenül"
+  },
+  "*|m_szint": {
+   "1": "tájékoztatási",
+   "2": "kivitelezési",
+   "3": "tervezési"
+  },
+  "*|m_vetulet": {
+   "1": "EOV",
+   "2": "EOV-ba konvertált"
+  },
+  "*|a_uzemtip": {
+   "1": "állam",
+   "3": "gazdasági társaság",
+   "2": "önkormányzat"
+  },
+  "*|a_tultip1": {
+   "1": "állam",
+   "2": "önkormányzat",
+   "3": "gazdasági társaság"
+  },
+  "hi2|anyag": {
+   "1": "KPE",
+   "2": "acél",
+   "3": "beton",
+   "4": "egyéb"
+  },
+  "hi5|tipus": {
+   "2": "passzív rezgőkör",
+   "3": "kotrást tiltó tábla",
+   "1": "marker"
+  },
+  "hi1|v_szallkoz": {
+   "1": "vezetékes hírközlés",
+   "2": "távtápláló",
+   "3": "egyéb (jelző, ipari)"
+  },
+  "hi1|v_halofunk": {
+   "1": "országos (gerinc-) hálózat",
+   "2": "regionális szerepű (körzet-) hálózat",
+   "3": "helyi (elosztó) hálózat",
+   "4": "helyi (előfizetői) hálózat"
+  },
+  "hi1|v_elhmod": {
+   "1": "föld feletti",
+   "2": "föld alatti",
+   "3": "alépítményben"
+  },
+  "hi1|v_anyag": {
+   "1": "fémvezetőszimmetrikus",
+   "2": "fémvezető koax",
+   "3": "optika"
+  },
+  "el5|jelleg": {
+   "1": "légvezetés",
+   "2": "földkábel"
+  },
+  "sz11|anyag": {
+   "3": "acél",
+   "4": "egyéb",
+   "1": "fém",
+   "2": "KPE"
+  },
+  "el2|anyag": {
+   "1": "fém",
+   "2": "beton",
+   "3": "egyéb"
+  },
+  "hi3|anyag": {
+   "1": "KPE",
+   "2": "acél",
+   "4": "egyéb",
+   "3": "beton"
+  },
+  "vi2|anyag": {
+   "2": "acél",
+   "1": "fém",
+   "3": "műanyag",
+   "4": "beton",
+   "5": "egyéb"
+  },
+  "vi2|alak": {
+   "1": "kör",
+   "2": "tojás",
+   "3": "egyéb"
+  },
+  "sz1|v_szallkoz": {
+   "1": "földgáz",
+   "2": "kőolaj",
+   "3": "olajtermék - gázolaj",
+   "4": "olajtermék - vegyibenzin",
+   "5": "olajtermék - etilén",
+   "6": "olajtermék - egyéb",
+   "7": "kondenzátum",
+   "8": "rétegvíz",
+   "9": "termelvény",
+   "10": "egyéb gáz - nitrogén",
+   "11": "egyéb gáz - szénmonoxid",
+   "12": "egyéb"
+  },
+  "sz1|v_halofunk": {
+   "1": "elosztó vezeték",
+   "2": "célvezeték",
+   "3": "fáklya vezeték",
+   "4": "kísérő hírközlő kábelek",
+   "5": "anód vezeték"
+  },
+  "sz1|v_anyag": {
+   "1": "acél",
+   "2": "KPE",
+   "3": "üvegszál erősítésű műgyanta"
+  },
+  "el4|halotip": {
+   "1": "átviteli",
+   "2": "elosztó",
+   "6": "közvilágítási",
+   "3": "közvetlen",
+   "4": "termelői",
+   "5": "magáncélú"
+  },
+  "el4|feszultseg": {
+   "3": "KÖFKIF",
+   "4": "KIFKIF",
+   "1": "NAF/KÖF",
+   "2": "KÖF/KÖF"
+  },
+  "el4|elhmod": {
+   "1": "tartószerkezeten",
+   "2": "nem tartószerkezeten"
+  },
+  "ve1|v_szallkoz": {
+   "1": "települési szennyvíz",
+   "2": "ipari szennyvíz",
+   "3": "csapadékvíz",
+   "4": "egyesített (szenny- és csapadékvíz)",
+   "5": "használt víz"
+  },
+  "ve1|v_halofunk": {
+   "1": "bekötő",
+   "2": "gyűjtő",
+   "3": "szállítóvezeték",
+   "4": "tisztított szennyvíz kivezetés"
+  },
+  "ve1|v_szallmod": {
+   "1": "gravitációs",
+   "2": "nyomás alatti",
+   "3": "vákuumos"
+  },
+  "hi4|tipus": {
+   "1": "bálványban",
+   "2": "építményben",
+   "3": "oszlopon",
+   "4": "fali szekrényben"
+  },
+  "hi6|tipus": {
+   "14": "Kötésvédő betonszekrény",
+   "2": "nagy szekrény",
+   "3": "SZ1 betonszekrény",
+   "5": "SZ3 betonszekrény",
+   "1": "kis szekrény",
+   "4": "SZ2 betonszekrény",
+   "6": "SZ4 betonszekrény",
+   "7": "normál akna",
+   "8": "abnormál akna",
+   "9": "A1 akna",
+   "10": "A2 akna",
+   "11": "A3 akna",
+   "12": "A4 akna",
+   "13": "A5 akna"
+  },
+  "hi8|tipus": {
+   "1": "falitartó",
+   "2": "tetőtartó"
+  },
+  "vi1|v_halofunk": {
+   "1": "bekötővezeték",
+   "2": "elosztóvezeték",
+   "3": "gerincvezeték",
+   "4": "főnyomó vezeték",
+   "5": "távvezeték",
+   "6": "ürítő vezeték",
+   "7": "gyűjtővezeték (kutakhoz)"
+  },
+  "vi1|v_szallmod": {
+   "2": "nyomás alatti",
+   "1": "gravitációs"
+  },
+  "vi1|v_szallkoz": {
+   "1": "ivóvíz",
+   "2": "ipari víz",
+   "3": "nyersvíz",
+   "4": "termálvíz",
+   "5": "tűzoltó víz",
+   "6": "öntöző víz (locsoló víz)"
+  },
+  "vi1|v_anyag": {
+   "3": "műanyag",
+   "1": "fém",
+   "2": "acél",
+   "4": "beton",
+   "5": "egyéb"
+  },
+  "vi1|v_alak": {
+   "1": "kör",
+   "2": "tojás",
+   "3": "egyéb"
+  },
+  "hi10|tipus": {
+   "1": "kötéspontjelző",
+   "2": "töréspontjelző"
+  },
+  "vi4|tipus": {
+   "1": "Akna",
+   "2": "Ivókút",
+   "3": "Kút",
+   "4": "Medence",
+   "5": "Szökőkút",
+   "6": "Ürítő",
+   "7": "Bújtató",
+   "8": "Technológiai épület",
+   "9": "Vízkivételi mű",
+   "10": "Víztisztító mű",
+   "11": "Víztorony"
+  },
+  "el1|v_halofunk": {
+   "2": "elosztó",
+   "3": "közvetlen",
+   "6": "közvilágítás",
+   "1": "átviteli",
+   "4": "termelői",
+   "5": "magáncélú"
+  },
+  "el1|v_elhmod": {
+   "1": "szabadvezeték",
+   "2": "földkábel"
+  },
+  "el1|v_szallmod": {
+   "1": "KÖF",
+   "2": "KIF",
+   "3": "NAF"
+  },
+  "*|a_haszszun": {
+   "1": "igen"
+  },
+  "*|a_terv": {
+   "1": "igen"
+  },
+  "ve1|v_anyag": {
+   "1": "beton",
+   "2": "acél",
+   "3": "fém",
+   "4": "műanyag",
+   "5": "kőagyag",
+   "6": "egyéb"
+  },
+  "ve1|v_alak": {
+   "1": "kör",
+   "2": "tojás",
+   "3": "egyéb"
+  },
+  "ve2|anyag": {
+   "1": "fém",
+   "2": "acél",
+   "3": "műanyag",
+   "4": "beton",
+   "5": "egyéb"
+  },
+  "ve2|alak": {
+   "1": "kör",
+   "2": "tojás",
+   "3": "egyéb"
+  },
+  "ve3|szerktip": {
+   "1": "önhordó",
+   "2": "csőhíd egy vezeték",
+   "3": "csőhíd több vezeték"
+  },
+  "ve3|anyag": {
+   "1": "fém",
+   "2": "acél",
+   "3": "műanyag",
+   "4": "beton",
+   "5": "egyéb"
+  },
+  "ve4|anyag": {
+   "1": "fém",
+   "2": "acél",
+   "3": "műanyag",
+   "4": "beton",
+   "5": "egyéb"
+  },
+  "ve4|alak": {
+   "1": "kör",
+   "2": "tojás",
+   "3": "egyéb"
+  },
+  "ve5|jelleg": {
+   "1": "folyóka",
+   "2": "árok"
+  },
+  "ve5|fedettseg": {
+   "1": "igen",
+   "0": "nem"
+  },
+  "ve6|tipus": {
+   "1": "Akna",
+   "2": "Átemelő",
+   "3": "Derítő",
+   "4": "Homokfogó",
+   "5": "Hordalékfogó",
+   "6": "Iszapfogó",
+   "7": "Olajfogó",
+   "8": "Zsírfogó",
+   "9": "Surrantó",
+   "10": "Tározó",
+   "11": "Ülepítő medence",
+   "12": "Vészkiömlő",
+   "13": "Víznyelő",
+   "14": "Zsilip",
+   "15": "Bújtató",
+   "16": "Tolózárakna",
+   "17": "Mérőakna",
+   "18": "Leürítő",
+   "19": "Légtelenítő",
+   "20": "Szennyvíztisztító telep"
+  },
+  "ve7|tipus": {
+   "1": "Zárt tároló",
+   "2": "Egyszerű oldómedence",
+   "3": "Bővített oldómedence",
+   "4": "Egyedi szennyvízkezelő berendezés",
+   "5": "Szűrő mező",
+   "6": "Szikkasztó rendszer"
+  },
+  "vi3|anyag": {
+   "1": "fém",
+   "2": "acél",
+   "3": "műanyag",
+   "4": "beton",
+   "5": "egyéb"
+  },
+  "vi5|tipus": {
+   "1": "Elzáró szerkezet",
+   "2": "Közkifolyó",
+   "3": "Légtelenítő",
+   "4": "Locsoló csap",
+   "5": "Nyomásszabályozó",
+   "6": "Tűzcsap, föld alatti",
+   "7": "Tűzcsap, föld feletti"
+  },
+  "el6|jelleg": {
+   "1": "fém vezetőszálas",
+   "2": "optikai"
+  },
+  "el6|elhmod": {
+   "1": "légvezetés",
+   "2": "földkábel"
+  },
+  "el7|elhmod": {
+   "1": "szekrény",
+   "2": "épület",
+   "3": "építmény"
+  },
+  "el10|jelleg": {
+   "1": "villám töltő",
+   "2": "gyors töltő",
+   "3": "normál töltő"
+  },
+  "th1|v_szallkoz": {
+   "1": "meleg víz",
+   "2": "forró víz",
+   "3": "gőz"
+  },
+  "th1|v_elhmod": {
+   "1": "föld felett",
+   "2": "föld alatt"
+  },
+  "th1|v_szallmod": {
+   "1": "6 bár",
+   "2": "10 bár",
+   "3": "16 bár",
+   "4": "25 bár",
+   "5": "40 bár"
+  },
+  "th1|v_anyag": {
+   "1": "acél",
+   "2": "vas",
+   "3": "gömbvas",
+   "4": "műanyag",
+   "5": "egyéb"
+  },
+  "th2|jelleg": {
+   "1": "bak",
+   "2": "oszlop",
+   "3": "pillér",
+   "4": "falikar",
+   "5": "egyéb"
+  },
+  "th2|anyag": {
+   "1": "vas",
+   "2": "acél",
+   "3": "beton",
+   "4": "vasbeton"
+  },
+  "*|a_tultip2": {
+   "1": "állam",
+   "2": "önkormányzat",
+   "3": "gazdasági társaság"
+  },
+  "*|a_tultip3": {
+   "1": "állam",
+   "2": "önkormányzat",
+   "3": "gazdasági társaság"
+  },
+  "*|a_tultip4": {
+   "1": "állam",
+   "2": "önkormányzat",
+   "3": "gazdasági társaság"
+  },
+  "*|a_tultip5": {
+   "1": "állam",
+   "2": "önkormányzat",
+   "3": "gazdasági társaság"
+  }
+ },
+ "kovetkeztetett_kodok": {},
+ "elem_nevek": {
+  "HI1": "Vezeték",
+  "HI2": "Alépítmény",
+  "HI3": "Védőcső",
+  "HI4": "Tápszekrény",
+  "HI5": "Nyomvonal jelző",
+  "HI6": "Megszakító létesítmények",
+  "HI7": "Támszerkezetek",
+  "HI8": "Előfizetői csatlakozási pontok",
+  "HI9": "Biztonsági övezet",
+  "HI10": "Egyéb létesítmények",
+  "EL1": "Vezeték",
+  "EL2": "Tartószerkezet",
+  "EL3": "Biztonsági övezet",
+  "EL4": "Átalakító és elosztó berendezések",
+  "EL5": "KIF csatlakozó",
+  "EL8": "Kandeláber",
+  "EL9": "Lámpatest",
+  "SZ1": "Vezeték",
+  "SZ2": "Biztonsági övezet",
+  "SZ7": "Szagló",
+  "SZ8": "Irányjelző",
+  "SZ10": "Nyomásszabályozó",
+  "SZ11": "Védőcső",
+  "SZ12": "Elzáró szelvény",
+  "VI1": "Vezeték",
+  "VI2": "Védőcső",
+  "VI4": "Műtárgy",
+  "VE1": "Vezeték",
+  "VE2": "Védőcső",
+  "VE6": "Műtárgy",
+  "VE3": "Csőátvezetés",
+  "VE4": "Csőáteresz",
+  "VE5": "Árok",
+  "VE7": "Műtárgy",
+  "VE8": "Biztonsági övezet",
+  "VI3": "Csőátvezetés",
+  "VI5": "Műtárgy",
+  "VI6": "Biztonsági övezet",
+  "SZ3": "Szakaszoló állomás",
+  "SZ4": "Fáklya",
+  "SZ5": "Fáklyakert",
+  "SZ6": "Csőhíd",
+  "SZ9": "Kotrást tiltó tábla",
+  "SZ13": "Anódágy",
+  "SZ14": "Katódállomás",
+  "SZ15": "Potenciálmérőhely",
+  "EL6": "Saját célú informatikai hálózat",
+  "EL7": "Saját célú informatikai hálózati berendezések",
+  "EL10": "Elektromos autó töltő",
+  "TH1": "Vezeték",
+  "TH2": "Tartószerkezet",
+  "TH3": "Akna",
+  "TH4": "Hőbázis (erőmű)",
+  "TH5": "Biztonsági övezet"
+ },
+ "reteg_mezok": {
+  "ve1": [
+   "v_szallkoz",
+   "v_halofunk",
+   "v_szallmod"
+  ],
+  "ve5": [
+   "jelleg"
+  ],
+  "vi1": [
+   "v_szallkoz",
+   "v_halofunk",
+   "v_szallmod"
+  ],
+  "sz1": [
+   "v_szallkoz",
+   "v_halofunk"
+  ],
+  "el1": [
+   "v_elhmod",
+   "v_halofunk",
+   "v_szallmod"
+  ],
+  "th1": [
+   "v_szallkoz",
+   "v_elhmod",
+   "v_szallmod"
+  ],
+  "hi1": [
+   "v_szallkoz",
+   "v_elhmod",
+   "v_halofunk"
+  ]
+ },
+ "elotag_tipusok": [
+  "hi1",
+  "hi2"
+ ],
+ "szolgaltato_elotag": [
+  {
+   "minta": "Magyar Telekom",
+   "elotag": "MTA",
+   "vonaltipus": {
+    "föld feletti": "Telekom leges",
+    "föld alatti": "Telekom földkábel",
+    "alépítményben": "Telekom alep",
+    "hi2": "Telekom alep"
+   }
+  },
+  {
+   "minta": "2Connect",
+   "elotag": "2CON",
+   "vonaltipus": {
+    "föld feletti": "2Connect lég",
+    "föld alatti": "2Connect föld",
+    "alépítményben": "2Connect alépítmény",
+    "hi2": "2Connect alépítmény"
+   }
+  },
+  {
+   "minta": "Pro-M",
+   "elotag": "Pro-M",
+   "vonaltipus": {
+    "föld feletti": "Pro-M lég",
+    "föld alatti": "HIRK_FOLD_ProM",
+    "alépítményben": "HIRK_ALEP_ProM",
+    "hi2": "HIRK_ALEP_ProM"
+   }
+  },
+  {
+   "minta": "MAVIR",
+   "elotag": "MAVIR",
+   "vonaltipus": {
+    "föld feletti": "MAVIR lég",
+    "": "MAVIR lég"
+   }
+  },
+  {
+   "minta": "Vidanet",
+   "elotag": "VID",
+   "vonaltipus": {
+    "*": "VIDA-NET",
+    "alépítményben": "Vidanet alép",
+    "hi2": "Vidanet alép"
+   }
+  },
+  {
+   "minta": "LRT",
+   "elotag": "LRT-KTV",
+   "vonaltipus": {
+    "föld feletti": "LRT-KTV léges",
+    "alépítményben": "LRT-KTV alép",
+    "hi2": "LRT-KTV alép"
+   }
+  },
+  {
+   "minta": "PR-TEL",
+   "elotag": "PRT",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_PRT-Com",
+    "föld alatti": "HIRK_FOLD_PRT-Com",
+    "alépítményben": "HIRK_ALEP_PRT-Com",
+    "hi2": "HIRK_ALEP_PRT-Com"
+   }
+  },
+  {
+   "minta": "Lan-Tel",
+   "elotag": "LANTEL",
+   "vonaltipus": {
+    "*": "LAN TEL"
+   }
+  },
+  {
+   "minta": "Naracom",
+   "elotag": "NARACOM",
+   "vonaltipus": {
+    "*": "NARACOM"
+   }
+  },
+  {
+   "minta": "Antenna Hung",
+   "elotag": "AH",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_Antenna-Hungária",
+    "föld alatti": "HIRK_FOLD_Antenna-Hungária",
+    "alépítményben": "HIRK_ALEP_Antenna-Hungária",
+    "hi2": "HIRK_ALEP_Antenna-Hungária"
+   }
+  },
+  {
+   "minta": "D-Infra",
+   "elotag": "DINFRA",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_D-Infra",
+    "föld alatti": "HIRK_FOLD_D-Infra",
+    "alépítményben": "HIRK_ALEP_D-Infra",
+    "hi2": "HIRK_ALEP_D-Infra"
+   }
+  },
+  {
+   "minta": "Hírös",
+   "elotag": "HIROSNET",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_Hírös-Net",
+    "föld alatti": "HIRK_FOLD_Hírös-Net",
+    "alépítményben": "HIRK_ALEP_Hírös-Net",
+    "hi2": "HIRK_ALEP_Hírös-Net"
+   }
+  },
+  {
+   "minta": "Magyar Hálózatépítő",
+   "elotag": "MHEP",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_MHEP",
+    "föld alatti": "HIRK_FOLD_MHEP",
+    "alépítményben": "HIRK_ALEP_MHEP",
+    "hi2": "HIRK_ALEP_MHEP"
+   }
+  },
+  {
+   "minta": "Invitech",
+   "elotag": "ITEC",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_ITEC",
+    "föld alatti": "HIRK_FOLD_ITEC",
+    "alépítményben": "HIRK_ALEP_ITEC",
+    "hi2": "HIRK_ALEP_ITEC"
+   }
+  },
+  {
+   "minta": "Invitel",
+   "elotag": "INV",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_INV",
+    "föld alatti": "HIRK_FOLD_INV",
+    "alépítményben": "HIRK_ALEP_INV",
+    "hi2": "HIRK_ALEP_INV"
+   }
+  },
+  {
+   "minta": "Invinetwork",
+   "elotag": "INET",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_INET",
+    "föld alatti": "HIRK_FOLD_INET",
+    "alépítményben": "HIRK_ALEP_INET",
+    "hi2": "HIRK_ALEP_INET"
+   }
+  },
+  {
+   "minta": "InterNet-X",
+   "elotag": "INX",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_INX",
+    "föld alatti": "HIRK_FOLD_INX",
+    "alépítményben": "HIRK_ALEP_INX",
+    "hi2": "HIRK_ALEP_INX"
+   }
+  },
+  {
+   "minta": "PolarNet",
+   "elotag": "POL",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_POL",
+    "föld alatti": "HIRK_FOLD_POL",
+    "alépítményben": "HIRK_ALEP_POL",
+    "hi2": "HIRK_ALEP_POL"
+   }
+  },
+  {
+   "minta": "HIR-SAT",
+   "elotag": "HIRS",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_HIRS",
+    "föld alatti": "HIRK_FOLD_HIRS",
+    "alépítményben": "HIRK_ALEP_HIRS",
+    "hi2": "HIRK_ALEP_HIRS"
+   }
+  },
+  {
+   "minta": "T-Kábel",
+   "elotag": "TKABEL",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_T-Kábel",
+    "föld alatti": "HIRK_FOLD_T-Kábel",
+    "alépítményben": "HIRK_ALEP_T-Kábel",
+    "hi2": "HIRK_ALEP_T-Kábel"
+   }
+  },
+  {
+   "minta": "Trafficom",
+   "elotag": "TRAFFICOM",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_Trafficom",
+    "föld alatti": "HIRK_FOLD_Trafficom",
+    "alépítményben": "HIRK_ALEP_Trafficom",
+    "hi2": "HIRK_ALEP_Trafficom"
+   }
+  },
+  {
+   "minta": "TV NET",
+   "elotag": "TVNET",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_TvNetWork",
+    "föld alatti": "HIRK_FOLD_TvNetWork",
+    "alépítményben": "HIRK_ALEP_TvNetWork",
+    "hi2": "HIRK_ALEP_TvNetWork"
+   }
+  },
+  {
+   "minta": "Opticon",
+   "elotag": "OPTICON",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_Opticon",
+    "föld alatti": "HIRK_FOLD_Opticon",
+    "alépítményben": "HIRK_ALEP_Opticon",
+    "hi2": "HIRK_ALEP_Opticon"
+   }
+  },
+  {
+   "minta": "V-Hálózat",
+   "elotag": "VH",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_V-H",
+    "föld alatti": "HIRK_FOLD_V-H",
+    "alépítményben": "HIRK_ALEP_V-H",
+    "hi2": "HIRK_ALEP_V-H"
+   }
+  },
+  {
+   "minta": "Vodafone",
+   "elotag": "VODAFONE",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_VODAFONE",
+    "föld alatti": "HIRK_FOLD_VODAFONE",
+    "alépítményben": "HIRK_ALEP_VODAFONE",
+    "hi2": "HIRK_ALEP_VODAFONE"
+   }
+  },
+  {
+   "minta": "Swarco",
+   "elotag": "SWARCO",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_Swarco",
+    "föld alatti": "HIRK_FOLD_Swarco",
+    "alépítményben": "HIRK_ALEP_Swarco",
+    "hi2": "HIRK_ALEP_Swarco"
+   }
+  },
+  {
+   "minta": "T-COM",
+   "elotag": "TCOM",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_T-COM",
+    "föld alatti": "HIRK_FOLD_T-COM",
+    "alépítményben": "HIRK_ALEP_T-COM",
+    "hi2": "HIRK_ALEP_T-COM"
+   }
+  },
+  {
+   "minta": "UPC",
+   "elotag": "UPC",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_UPC",
+    "föld alatti": "HIRK_FOLD_UPC",
+    "alépítményben": "HIRK_ALEP_UPC",
+    "hi2": "HIRK_ALEP_UPC"
+   }
+  },
+  {
+   "minta": "DIGI",
+   "elotag": "DIGI",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_DIGI",
+    "föld alatti": "HIRK_FOLD_DIGI",
+    "alépítményben": "HIRK_ALEP_DIGI",
+    "hi2": "HIRK_ALEP_DIGI"
+   }
+  },
+  {
+   "minta": "BKV",
+   "elotag": "BKV",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_BKV",
+    "föld alatti": "HIRK_FOLD_BKV",
+    "alépítményben": "HIRK_ALEP_BKV",
+    "hi2": "HIRK_ALEP_BKV"
+   }
+  },
+  {
+   "minta": "MPK",
+   "elotag": "MPK",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_MPK",
+    "föld alatti": "HIRK_FOLD_MPK",
+    "alépítményben": "HIRK_ALEP_MPK",
+    "hi2": "HIRK_ALEP_MPK"
+   }
+  },
+  {
+   "minta": "GTS",
+   "elotag": "GTS",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_GTS",
+    "föld alatti": "HIRK_FOLD_GTS",
+    "alépítményben": "HIRK_ALEP_GTS",
+    "hi2": "HIRK_ALEP_GTS"
+   }
+  },
+  {
+   "minta": "HÉV",
+   "elotag": "HEV",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_HÉV",
+    "föld alatti": "HIRK_FOLD_HÉV",
+    "alépítményben": "HIRK_ALEP_HÉV",
+    "hi2": "HIRK_ALEP_HÉV"
+   }
+  },
+  {
+   "minta": "MÁV",
+   "elotag": "MAV",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_MÁV",
+    "föld alatti": "HIRK_FOLD_MÁV",
+    "alépítményben": "HIRK_ALEP_MÁV",
+    "hi2": "HIRK_ALEP_MÁV"
+   }
+  },
+  {
+   "minta": "SZKT",
+   "elotag": "SZKT",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_SZKT",
+    "föld alatti": "HIRK_FOLD_SZKT",
+    "alépítményben": "HIRK_ALEP_SZKT",
+    "hi2": "HIRK_ALEP_SZKT"
+   }
+  },
+  {
+   "minta": "TARR",
+   "elotag": "TARR",
+   "vonaltipus": {
+    "föld feletti": "HIRK_LEG_TARR",
+    "föld alatti": "HIRK_FOLD_TARR",
+    "alépítményben": "HIRK_ALEP_TARR",
+    "hi2": "HIRK_ALEP_TARR"
+   }
+  }
+ ],
+ "vonaltipus_szabalyok": [
+  {
+   "elotag": "EL1",
+   "tartalmaz": [
+    "földkábel",
+    "KIF"
+   ],
+   "vonaltipus": "EL_FOLD_0.4kV"
+  },
+  {
+   "elotag": "EL1",
+   "tartalmaz": [
+    "földkábel",
+    "KÖF"
+   ],
+   "vonaltipus": "EL_FOLD_20kV"
+  },
+  {
+   "elotag": "EL1",
+   "tartalmaz": [
+    "szabadvezeték",
+    "KIF"
+   ],
+   "vonaltipus": "EL_LEG_0.4kV"
+  },
+  {
+   "elotag": "EL1",
+   "tartalmaz": [
+    "szabadvezeték",
+    "KÖF"
+   ],
+   "vonaltipus": "EL_LEG_20kV"
+  },
+  {
+   "elotag": "EL1",
+   "tartalmaz": [
+    "szabadvezeték",
+    "NAF"
+   ],
+   "vonaltipus": "Elektromos_nf"
+  },
+  {
+   "elotag": "SZ1",
+   "tartalmaz": [
+    "földgáz"
+   ],
+   "vonaltipus": "Gaz_kny"
+  },
+  {
+   "elotag": "VE1",
+   "tartalmaz": [
+    "gravitációs"
+   ],
+   "vonaltipus": "Szennyviz_G"
+  },
+  {
+   "elotag": "VE1",
+   "tartalmaz": [
+    "nyomás alatti"
+   ],
+   "vonaltipus": "Szennyviz_N"
+  },
+  {
+   "elotag": "VI1",
+   "tartalmaz": [
+    "ivóvíz"
+   ],
+   "vonaltipus": "Viz"
+  }
+ ],
+ "blokkok": {
+  "ve3": {
+   "mezo": "szerktip",
+   "kodok": {
+    "1": "SZV_CSV_ONH",
+    "2": "SZV_CSV_EGYV",
+    "3": "SZV_CSV_KETV"
+   }
+  },
+  "ve6": {
+   "mezo": "tipus",
+   "kodok": {
+    "1": "SZV_AKNA_NSZOG",
+    "2": "SZV_ATEMELO_HAZI",
+    "3": "SZV_DERITO",
+    "4": "SZV_HOMOKFOGO",
+    "5": "SZV_HORDALEKFOGO",
+    "6": "SZV_ISZAPFOGO",
+    "7": "SZV_OLJAFOGO",
+    "8": "SZV_ZSIRFOGO",
+    "9": "SZV_SURRANTO",
+    "10": "SZV_TAROZO",
+    "11": "SZV_ULLEPITO",
+    "12": "SZV_VESZKIOMLO",
+    "13": "SZV_VIZNYELO",
+    "14": "SZV_ZSILIP",
+    "15": "SZV_BUJTATO",
+    "16": "SZV_TOLOZARAKNA",
+    "17": "SZV_MEROAKNA",
+    "18": "SZV_LEURITO",
+    "19": "SZV_LEGTELENITO",
+    "20": "SZV_TP"
+   }
+  },
+  "ve7": {
+   "mezo": "tipus",
+   "kodok": {
+    "1": "SZV_ZARTTAROZO",
+    "2": "SZV_EGYSZOLDMEDENCE",
+    "3": "SZV_DERITO",
+    "4": "SZV_EGYSZENNYBER",
+    "5": "SZV_SZUROMEZ",
+    "6": "SZV_SZIKK_REND"
+   }
+  },
+  "vi3": {
+   "mezo": "anyag",
+   "kodok": {
+    "1": "V_CSV",
+    "2": "V_CSV",
+    "3": "V_CSV",
+    "4": "V_CSV",
+    "5": "V_CSV"
+   }
+  },
+  "vi4": {
+   "mezo": "tipus",
+   "kodok": {
+    "1": "V_AKNA_K",
+    "2": "V_IVOKUT",
+    "3": "V_KOZKUT",
+    "4": "V_MEDENCE",
+    "5": "V_SZOKOKUT",
+    "6": "V_URITO",
+    "7": "V_BUJTATO",
+    "8": "V_TECHEP",
+    "9": "V_VIZKIVMU",
+    "10": "V_TISZTITOMU",
+    "11": "V_VIZTORONY"
+   }
+  },
+  "vi5": {
+   "mezo": "tipus",
+   "kodok": {
+    "1": "V_TOLOZAR",
+    "2": "V_KOZKIF",
+    "3": "V_LEGTELENITO",
+    "4": "V_LOCSOLOCSAP",
+    "5": "V_NYOMSZAB",
+    "6": "V_TUZCSAP_FA",
+    "7": "V_TUZCSAP_FF"
+   }
+  },
+  "sz3": {
+   "alap": "SZ_SZAKASZ_ALL"
+  },
+  "sz4": {
+   "alap": "SZ_FAKLYA"
+  },
+  "sz5": {
+   "alap": "SZ_FAKLYAKERT"
+  },
+  "sz7": {
+   "alap": "SZ_SZAGLO"
+  },
+  "sz8": {
+   "alap": "SZ_IRANYJELZO"
+  },
+  "sz9": {
+   "alap": "SZ_KOTRAS"
+  },
+  "sz10": {
+   "alap": "SZ_NYOMAS"
+  },
+  "sz12": {
+   "alap": "SZ_ELZARO"
+  },
+  "sz13": {
+   "alap": "SZ_ANOD"
+  },
+  "sz14": {
+   "alap": "SZ_KATOD"
+  },
+  "sz15": {
+   "alap": "SZ_POT"
+  },
+  "el2": {
+   "mezo": "anyag",
+   "kodok": {
+    "1": "EL_FEM",
+    "2": "EL_BETON",
+    "3": "EL_EGYEB"
+   }
+  },
+  "el4": {
+   "alap": "EL_SZEK"
+  },
+  "el5": {
+   "mezo": "jelleg",
+   "kodok": {
+    "1": "EL_TETO",
+    "2": "EL_FOLD"
+   }
+  },
+  "el7": {
+   "mezo": "elhmod",
+   "kodok": {
+    "1": "EL_INF_SZE",
+    "2": "EL_INF_EPU",
+    "3": "EL_INF_EPI"
+   }
+  },
+  "el8": {
+   "alap": "EL_KAND"
+  },
+  "el9": {
+   "alap": "EL_LAMPA"
+  },
+  "el10": {
+   "mezo": "jelleg",
+   "kodok": {
+    "1": "EL_TOLTO",
+    "2": "EL_TOLTO",
+    "3": "EL_TOLTO"
+   }
+  },
+  "th2": {
+   "mezo": "jelleg",
+   "kodok": {
+    "1": "TH_BAK",
+    "2": "TH_OSZLOP",
+    "3": "TH_PILLER",
+    "4": "TH_FALIKAR",
+    "5": "TH_EGYEB"
+   }
+  },
+  "th3": {
+   "alap": "TH_AKNA"
+  },
+  "th4": {
+   "alap": "TH_HOBAZIS"
+  },
+  "hi4": {
+   "mezo": "tipus",
+   "kodok": {
+    "1": "HI_BALVANY",
+    "2": "HI_EPITMENY",
+    "3": "HI_TAP_OSZLOP",
+    "4": "HI_FALI"
+   }
+  },
+  "hi5": {
+   "mezo": "tipus",
+   "kodok": {
+    "2": "HI_REZGOKOR",
+    "3": "HI_KOTRAS",
+    "1": "HI_MARKER"
+   }
+  },
+  "hi6": {
+   "mezo": "tipus",
+   "kodok": {
+    "2": "HI_NSZ",
+    "3": "HI_SZ1",
+    "5": "HI_SZ3",
+    "14": "HI_KOTSZ",
+    "1": "HI_KSZ",
+    "4": "HI_SZ2",
+    "6": "HI_SZ4",
+    "7": "HI_NA",
+    "8": "HI_ABNA",
+    "9": "HI_A1",
+    "10": "HI_A2",
+    "11": "HI_A3",
+    "12": "HI_A4",
+    "13": "HI_A5"
+   }
+  },
+  "hi7": {
+   "mezo": "tipus",
+   "kodok": {
+    "1": "HI_FAO",
+    "2": "HI_BETO",
+    "3": "HI_BGYAM",
+    "4": "HI_KIT",
+    "5": "HI_KIH"
+   }
+  },
+  "hi8": {
+   "mezo": "tipus",
+   "kodok": {
+    "1": "HI_FALIT",
+    "2": "HI_TETOT"
+   }
+  },
+  "hi10": {
+   "mezo": "tipus",
+   "kodok": {
+    "1": "HI_KOTES",
+    "2": "HI_TORES"
+   }
+  }
+ },
+ "kovetkeztetett_blokkok": {},
+ "alap_blokk": "ISMERETLEN",
+ "anyag_felirat": {
+  "hi1": [
+   [
+    "v_anyag"
+   ],
+   " "
+  ],
+  "sz1": [
+   [
+    "v_anyag",
+    "v_meret"
+   ],
+   " "
+  ],
+  "vi1": [
+   [
+    "v_anyag",
+    "v_vizsz"
+   ],
+   ""
+  ],
+  "ve1": [
+   [
+    "v_anyag",
+    "v_vizsz"
+   ],
+   ""
+  ],
+  "th1": [
+   [
+    "v_anyag",
+    "v_meret"
+   ],
+   " "
+  ]
+ },
+ "felirat": {
+  "hossz": {
+   "h": 0.5,
+   "eltolas": 0.275
+  },
+  "adat_neve": {
+   "h": 0.3,
+   "eltolas": 0.945
+  },
+  "tulajdonos": {
+   "h": 0.3,
+   "eltolas": 1.445
+  },
+  "uzemelteto": {
+   "h": 0.3,
+   "eltolas": 1.945
+  },
+  "anyag": {
+   "h": 0.5,
+   "vezer": 1.0,
+   "szog": 30
+  },
+  "magassag": {
+   "h": 0.5,
+   "vezer": 3.0,
+   "szog": 45
+  },
+  "alavonal_tav": 0.15,
+  "arial_szorzo": 1.397
+ },
+ "xdata_darab": 250,
+ "folia_retegek": {
+  "VE1_Vezeték": {
+   "atnevezes": "VE_SZENNYVÍZ_GERINC_GRAVITÁCIÓS",
+   "vonaltipus": "Szennyviz_G",
+   "szin": 17
+  },
+  "VE1_Vezeték_gyűjtő_gravitációs": {
+   "atnevezes": "VE_SZENNYVÍZ_GERINC_GRAVITÁCIÓS",
+   "vonaltipus": "Szennyviz_G",
+   "szin": 17
+  },
+  "VE1_Vezeték_gyűjtő_nyomás alatti": {
+   "atnevezes": "VE_SZENNYVÍZ_GERINC_NYOMOTT",
+   "vonaltipus": "Szennyviz_N",
+   "szin": 17
+  },
+  "VE1_Vezeték_gyűjtő_vákuumos": {
+   "atnevezes": "VE_SZENNYVÍZ_GERINC_VÁKUUM",
+   "vonaltipus": "Szennyviz_N",
+   "szin": 17
+  },
+  "VE1_Vezeték_bekötő_gravitációs": {
+   "atnevezes": "VE_SZENNYVÍZ_HÁZI_GRAVITÁCIÓS",
+   "vonaltipus": "Szennyviz_G",
+   "szin": 17
+  },
+  "VE1_Vezeték_bekötő_nyomás alatti": {
+   "atnevezes": "VE_SZENNYVÍZ_HÁZI_NYOMOTT",
+   "vonaltipus": "Szennyviz_N",
+   "szin": 17
+  },
+  "VE1_Vezeték_bekötő_vákuumos": {
+   "atnevezes": "VE_SZENNYVÍZ_HÁZI_VÁKUUM",
+   "vonaltipus": "Szennyviz_N",
+   "szin": 17
+  },
+  "VE1_Vezeték_települési szennyvíz_bekötő_gravitációs": {
+   "atnevezes": "VE_SZENNYVÍZ_HÁZI_GRAVITÁCIÓS",
+   "vonaltipus": "Szennyviz_G",
+   "szin": 17
+  },
+  "VE1_Vezeték_települési szennyvíz_bekötő_nyomás alatti": {
+   "atnevezes": "VE_SZENNYVÍZ_HÁZI_NYOMOTT",
+   "vonaltipus": "Szennyviz_N",
+   "szin": 17
+  },
+  "VE1_Vezeték_települési szennyvíz_bekötő_vákuumos": {
+   "atnevezes": "VE_SZENNYVÍZ_HÁZI_VÁKUUM",
+   "vonaltipus": "Szennyviz_N",
+   "szin": 17
+  },
+  "VE1_Vezeték_települési szennyvíz_gyűjtő_gravitációs": {
+   "atnevezes": "VE_SZENNYVÍZ_GERINC_GRAVITÁCIÓS",
+   "vonaltipus": "Szennyviz_G",
+   "szin": 17
+  },
+  "VE1_Vezeték_települési szennyvíz_gyűjtő_nyomás alatti": {
+   "atnevezes": "VE_SZENNYVÍZ_GERINC_NYOMOTT",
+   "vonaltipus": "Szennyviz_N",
+   "szin": 17
+  },
+  "VE1_Vezeték_települési szennyvíz_gyűjtő_vákuumos": {
+   "atnevezes": "VE_SZENNYVÍZ_GERINC_VÁKUUM",
+   "vonaltipus": "Szennyviz_N",
+   "szin": 17
+  },
+  "VE1_Vezeték_települési szennyvíz_szállítóvezeték_gravitációs": {
+   "atnevezes": "VE_SZENNYVÍZ_GERINC_GRAVITÁCIÓS",
+   "vonaltipus": "Szennyviz_G",
+   "szin": 17
+  },
+  "VE1_Vezeték_települési szennyvíz_szállítóvezeték_nyomás alatti": {
+   "atnevezes": "VE_SZENNYVÍZ_GERINC_NYOMOTT",
+   "vonaltipus": "Szennyviz_N",
+   "szin": 17
+  },
+  "VE1_Vezeték_települési szennyvíz_szállítóvezeték_vákuumos": {
+   "atnevezes": "VE_SZENNYVÍZ_GERINC_VÁKUUM",
+   "vonaltipus": "Szennyviz_N",
+   "szin": 17
+  },
+  "VE1_Vezeték_települési szennyvíz_tisztított szennyvíz kivezetés_gravitációs": {
+   "atnevezes": "VE_SZENNYVÍZ_GERINC_GRAVITÁCIÓS",
+   "vonaltipus": "Szennyviz_G",
+   "szin": 17
+  },
+  "VE1_Vezeték_települési szennyvíz_tisztított szennyvíz kivezetés_nyomás alatti": {
+   "atnevezes": "VE_SZENNYVÍZ_GERINC_NYOMOTT",
+   "vonaltipus": "Szennyviz_N",
+   "szin": 17
+  },
+  "VE1_Vezeték_települési szennyvíz_tisztított szennyvíz kivezetés_vákuumos": {
+   "atnevezes": "VE_SZENNYVÍZ_GERINC_VÁKUUM",
+   "vonaltipus": "Szennyviz_N",
+   "szin": 17
+  },
+  "VE1_Vezeték_ipari szennyvíz_bekötő_gravitációs": {
+   "atnevezes": "VE_SZENNYVÍZ_HÁZI_GRAVITÁCIÓS",
+   "vonaltipus": "Szennyviz_G",
+   "szin": 17
+  },
+  "VE1_Vezeték_ipari szennyvíz_bekötő_nyomás alatti": {
+   "atnevezes": "VE_SZENNYVÍZ_HÁZI_NYOMOTT",
+   "vonaltipus": "Szennyviz_N",
+   "szin": 17
+  },
+  "VE1_Vezeték_ipari szennyvíz_bekötő_vákuumos": {
+   "atnevezes": "VE_SZENNYVÍZ_HÁZI_VÁKUUM",
+   "vonaltipus": "Szennyviz_N",
+   "szin": 17
+  },
+  "VE1_Vezeték_ipari szennyvíz_gyűjtő_gravitációs": {
+   "atnevezes": "VE_SZENNYVÍZ_GERINC_GRAVITÁCIÓS",
+   "vonaltipus": "Szennyviz_G",
+   "szin": 17
+  },
+  "VE1_Vezeték_ipari szennyvíz_gyűjtő_nyomás alatti": {
+   "atnevezes": "VE_SZENNYVÍZ_GERINC_NYOMOTT",
+   "vonaltipus": "Szennyviz_N",
+   "szin": 17
+  },
+  "VE1_Vezeték_ipari szennyvíz_gyűjtő_vákuumos": {
+   "atnevezes": "VE_SZENNYVÍZ_GERINC_VÁKUUM",
+   "vonaltipus": "Szennyviz_N",
+   "szin": 17
+  },
+  "VE1_Vezeték_ipari szennyvíz_szállítóvezeték_gravitációs": {
+   "atnevezes": "VE_SZENNYVÍZ_GERINC_GRAVITÁCIÓS",
+   "vonaltipus": "Szennyviz_G",
+   "szin": 17
+  },
+  "VE1_Vezeték_ipari szennyvíz_szállítóvezeték_nyomás alatti": {
+   "atnevezes": "VE_SZENNYVÍZ_GERINC_NYOMOTT",
+   "vonaltipus": "Szennyviz_N",
+   "szin": 17
+  },
+  "VE1_Vezeték_ipari szennyvíz_szállítóvezeték_vákuumos": {
+   "atnevezes": "VE_SZENNYVÍZ_GERINC_VÁKUUM",
+   "vonaltipus": "Szennyviz_N",
+   "szin": 17
+  },
+  "VE1_Vezeték_ipari szennyvíz_tisztított szennyvíz kivezetés_gravitációs": {
+   "atnevezes": "VE_SZENNYVÍZ_GERINC_GRAVITÁCIÓS",
+   "vonaltipus": "Szennyviz_G",
+   "szin": 17
+  },
+  "VE1_Vezeték_ipari szennyvíz_tisztított szennyvíz kivezetés_nyomás alatti": {
+   "atnevezes": "VE_SZENNYVÍZ_GERINC_NYOMOTT",
+   "vonaltipus": "Szennyviz_N",
+   "szin": 17
+  },
+  "VE1_Vezeték_ipari szennyvíz_tisztított szennyvíz kivezetés_vákuumos": {
+   "atnevezes": "VE_SZENNYVÍZ_GERINC_VÁKUUM",
+   "vonaltipus": "Szennyviz_N",
+   "szin": 17
+  },
+  "VE1_Vezeték_csapadékvíz_bekötő_gravitációs": {
+   "atnevezes": "VE_CSAPADÉKVÍZ_HÁZI_GRAVITÁCIÓS",
+   "vonaltipus": "Csapadekviz_G",
+   "szin": 17
+  },
+  "VE1_Vezeték_csapadékvíz_bekötő_nyomás alatti": {
+   "atnevezes": "VE_CSAPADÉKVÍZ_HÁZI_NYOMOTT",
+   "vonaltipus": "CSAPADVIZ",
+   "szin": 17
+  },
+  "VE1_Vezeték_csapadékvíz_bekötő_vákuumos": {
+   "atnevezes": "VE_CSAPADÉKVÍZ_HÁZI_VÁKUUM",
+   "vonaltipus": "CSAPADVIZ",
+   "szin": 17
+  },
+  "VE1_Vezeték_csapadékvíz_gyűjtő_gravitációs": {
+   "atnevezes": "VE_CSAPADÉKVÍZ_GERINC_GRAVITÁCIÓS",
+   "vonaltipus": "Csapadekviz_G",
+   "szin": 17
+  },
+  "VE1_Vezeték_csapadékvíz_gyűjtő_nyomás alatti": {
+   "atnevezes": "VE_CSAPADÉKVÍZ_GERINC_NYOMOTT",
+   "vonaltipus": "CSAPADVIZ",
+   "szin": 17
+  },
+  "VE1_Vezeték_csapadékvíz_gyűjtő_vákuumos": {
+   "atnevezes": "VE_CSAPADÉKVÍZ_GERINC_VÁKUUM",
+   "vonaltipus": "CSAPADVIZ",
+   "szin": 17
+  },
+  "VE1_Vezeték_csapadékvíz_szállítóvezeték_gravitációs": {
+   "atnevezes": "VE_CSAPADÉKVÍZ_GERINC_GRAVITÁCIÓS",
+   "vonaltipus": "Csapadekviz_G",
+   "szin": 17
+  },
+  "VE1_Vezeték_csapadékvíz_szállítóvezeték_nyomás alatti": {
+   "atnevezes": "VE_CSAPADÉKVÍZ_GERINC_NYOMOTT",
+   "vonaltipus": "CSAPADVIZ",
+   "szin": 17
+  },
+  "VE1_Vezeték_csapadékvíz_szállítóvezeték_vákuumos": {
+   "atnevezes": "VE_CSAPADÉKVÍZ_GERINC_VÁKUUM",
+   "vonaltipus": "CSAPADVIZ",
+   "szin": 17
+  },
+  "VE1_Vezeték_csapadékvíz_tisztított szennyvíz kivezetés_gravitációs": {
+   "atnevezes": "VE_CSAPADÉKVÍZ_GERINC_GRAVITÁCIÓS",
+   "vonaltipus": "Csapadekviz_G",
+   "szin": 17
+  },
+  "VE1_Vezeték_csapadékvíz_tisztított szennyvíz kivezetés_nyomás alatti": {
+   "atnevezes": "VE_CSAPADÉKVÍZ_GERINC_NYOMOTT",
+   "vonaltipus": "CSAPADVIZ",
+   "szin": 17
+  },
+  "VE1_Vezeték_csapadékvíz_tisztított szennyvíz kivezetés_vákuumos": {
+   "atnevezes": "VE_CSAPADÉKVÍZ_GERINC_VÁKUUM",
+   "vonaltipus": "CSAPADVIZ",
+   "szin": 17
+  },
+  "VE1_Vezeték_egyesített (szenny- és csapadékvíz)_bekötő_gravitációs": {
+   "atnevezes": "VE_EGYESÍTETT_SZV_CSV_HÁZI_GRAVITÁCIÓS",
+   "vonaltipus": "Egyesitett_C",
+   "szin": 17
+  },
+  "VE1_Vezeték_egyesített (szenny- és csapadékvíz)_bekötő_nyomás alatti": {
+   "atnevezes": "VE_EGYESÍTETT_SZV_CSV_HÁZI_NYOMOTT",
+   "vonaltipus": "Egyesitett_C",
+   "szin": 17
+  },
+  "VE1_Vezeték_egyesített (szenny- és csapadékvíz)_bekötő_vákuumos": {
+   "atnevezes": "VE_EGYESÍTETT_SZV_CSV_HÁZI_VÁKUUM",
+   "vonaltipus": "Egyesitett_C",
+   "szin": 17
+  },
+  "VE1_Vezeték_egyesített (szenny- és csapadékvíz)_gyűjtő_gravitációs": {
+   "atnevezes": "VE_EGYESÍTETT_SZV_CSV_GERINC_GRAVITÁCIÓS",
+   "vonaltipus": "Egyesitett_C",
+   "szin": 17
+  },
+  "VE1_Vezeték_egyesített (szenny- és csapadékvíz)_gyűjtő_nyomás alatti": {
+   "atnevezes": "VE_EGYESÍTETT_SZV_CSV_GERINC_NYOMOTT",
+   "vonaltipus": "Egyesitett_C",
+   "szin": 17
+  },
+  "VE1_Vezeték_egyesített (szenny- és csapadékvíz)_gyűjtő_vákuumos": {
+   "atnevezes": "VE_EGYESÍTETT_SZV_CSV_GERINC_VÁKUUM",
+   "vonaltipus": "Egyesitett_C",
+   "szin": 17
+  },
+  "VE1_Vezeték_egyesített (szenny- és csapadékvíz)_szállítóvezeték_gravitációs": {
+   "atnevezes": "VE_EGYESÍTETT_SZV_CSV_GERINC_GRAVITÁCIÓS",
+   "vonaltipus": "Egyesitett_C",
+   "szin": 17
+  },
+  "VE1_Vezeték_egyesített (szenny- és csapadékvíz)_szállítóvezeték_nyomás alatti": {
+   "atnevezes": "VE_EGYESÍTETT_SZV_CSV_GERINC_NYOMOTT",
+   "vonaltipus": "Egyesitett_C",
+   "szin": 17
+  },
+  "VE1_Vezeték_egyesített (szenny- és csapadékvíz)_szállítóvezeték_vákuumos": {
+   "atnevezes": "VE_EGYESÍTETT_SZV_CSV_GERINC_VÁKUUM",
+   "vonaltipus": "Egyesitett_C",
+   "szin": 17
+  },
+  "VE1_Vezeték_egyesített (szenny- és csapadékvíz)_tisztított szennyvíz kivezetés_gravitációs": {
+   "atnevezes": "VE_EGYESÍTETT_SZV_CSV_GERINC_GRAVITÁCIÓS",
+   "vonaltipus": "Egyesitett_C",
+   "szin": 17
+  },
+  "VE1_Vezeték_egyesített (szenny- és csapadékvíz)_tisztított szennyvíz kivezetés_nyomás alatti": {
+   "atnevezes": "VE_EGYESÍTETT_SZV_CSV_GERINC_NYOMOTT",
+   "vonaltipus": "Egyesitett_C",
+   "szin": 17
+  },
+  "VE1_Vezeték_egyesített (szenny- és csapadékvíz)_tisztított szennyvíz kivezetés_vákuumos": {
+   "atnevezes": "VE_EGYESÍTETT_SZV_CSV_GERINC_VÁKUUM",
+   "vonaltipus": "Egyesitett_C",
+   "szin": 17
+  },
+  "VE1_Vezeték_használt víz_bekötő_gravitációs": {
+   "atnevezes": "VE_HASZNÁLTVÍZ_HÁZI_GRAVITÁCIÓS",
+   "vonaltipus": "Continuous",
+   "szin": 17
+  },
+  "VE1_Vezeték_használt víz_bekötő_nyomás alatti": {
+   "atnevezes": "VE_HASZNÁLTVÍZ_HÁZI_NYOMOTT",
+   "vonaltipus": "Continuous",
+   "szin": 17
+  },
+  "VE1_Vezeték_használt víz_bekötő_vákuumos": {
+   "atnevezes": "VE_HASZNÁLTVÍZ_HÁZI_VÁKUUM",
+   "vonaltipus": "Continuous",
+   "szin": 17
+  },
+  "VE1_Vezeték_használt víz_gyűjtő_gravitációs": {
+   "atnevezes": "VE_HASZNÁLTVÍZ_GERINC_GRAVITÁCIÓS",
+   "vonaltipus": "Continuous",
+   "szin": 17
+  },
+  "VE1_Vezeték_használt víz_gyűjtő_nyomás alatti": {
+   "atnevezes": "VE_HASZNÁLTVÍZ_GERINC_NYOMOTT",
+   "vonaltipus": "Continuous",
+   "szin": 17
+  },
+  "VE1_Vezeték_használt víz_gyűjtő_vákuumos": {
+   "atnevezes": "VE_HASZNÁLTVÍZ_GERINC_VÁKUUM",
+   "vonaltipus": "Continuous",
+   "szin": 17
+  },
+  "VE1_Vezeték_használt víz_szállítóvezeték_gravitációs": {
+   "atnevezes": "VE_HASZNÁLTVÍZ_GERINC_GRAVITÁCIÓS",
+   "vonaltipus": "Continuous",
+   "szin": 17
+  },
+  "VE1_Vezeték_használt víz_szállítóvezeték_nyomás alatti": {
+   "atnevezes": "VE_HASZNÁLTVÍZ_GERINC_NYOMOTT",
+   "vonaltipus": "Continuous",
+   "szin": 17
+  },
+  "VE1_Vezeték_használt víz_szállítóvezeték_vákuumos": {
+   "atnevezes": "VE_HASZNÁLTVÍZ_GERINC_VÁKUUM",
+   "vonaltipus": "Continuous",
+   "szin": 17
+  },
+  "VE1_Vezeték_használt víz_tisztított szennyvíz kivezetés_gravitációs": {
+   "atnevezes": "VE_HASZNÁLTVÍZ_GERINC_GRAVITÁCIÓS",
+   "vonaltipus": "Continuous",
+   "szin": 17
+  },
+  "VE1_Vezeték_használt víz_tisztított szennyvíz kivezetés_nyomás alatti": {
+   "atnevezes": "VE_HASZNÁLTVÍZ_GERINC_NYOMOTT",
+   "vonaltipus": "Continuous",
+   "szin": 17
+  },
+  "VE1_Vezeték_használt víz_tisztított szennyvíz kivezetés_vákuumos": {
+   "atnevezes": "VE_HASZNÁLTVÍZ_GERINC_VÁKUUM",
+   "vonaltipus": "Continuous",
+   "szin": 17
+  },
+  "VE2_Védőcső": {
+   "atnevezes": "VE_VÉDŐCSŐ",
+   "vonaltipus": "VE_VEDOCSO",
+   "szin": 17
+  },
+  "VE3_Csőátvezetés": {
+   "atnevezes": "VE_CSŐÁTVEZETÉS",
+   "vonaltipus": "V-1_5__0_5",
+   "szin": 17
+  },
+  "VE4_Csőáteresz": {
+   "atnevezes": "VE_ÁTERESZ",
+   "vonaltipus": "V-3__1__0",
+   "szin": 17
+  },
+  "VE5_Árok": {
+   "atnevezes": "VE_ÁROK",
+   "vonaltipus": "V-0_5__0_5",
+   "szin": 17
+  },
+  "VE5_Árok_folyóka": {
+   "atnevezes": "VE_FOLYÓKA",
+   "vonaltipus": "V-0_5__0_5",
+   "szin": 17
+  },
+  "VE5_Árok_árok": {
+   "atnevezes": "VE_ÁROK",
+   "vonaltipus": "V-0_5__0_5",
+   "szin": 17
+  },
+  "VE6_Műtárgy": {
+   "atnevezes": "VE_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 17
+  },
+  "VE7_Műtárgy": {
+   "atnevezes": "VE_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 17
+  },
+  "VE8_Biztonsági övezet": {
+   "atnevezes": "DELETE",
+   "vonaltipus": "Continuous",
+   "szin": 17
+  },
+  "VI1_Vezeték": {
+   "atnevezes": "VÍZ_GERINC_IVÓVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ivóvíz_bekötővezeték_gravitációs": {
+   "atnevezes": "VÍZ_BEKÖTŐ_IVÓVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ivóvíz_bekötővezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_BEKÖTŐ_IVÓVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ivóvíz_elosztóvezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_IVÓVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ivóvíz_elosztóvezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_IVÓVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ivóvíz_gerincvezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_IVÓVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ivóvíz_gerincvezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_IVÓVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ivóvíz_főnyomó vezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_IVÓVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ivóvíz_főnyomó vezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_IVÓVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ivóvíz_távvezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_IVÓVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ivóvíz_távvezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_IVÓVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ivóvíz_ürítő vezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_IVÓVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ivóvíz_ürítő vezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_IVÓVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ivóvíz_gyűjtővezeték (kutakhoz)_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_IVÓVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ivóvíz_gyűjtővezeték (kutakhoz)_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_IVÓVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ipari víz_bekötővezeték_gravitációs": {
+   "atnevezes": "VÍZ_BEKÖTŐ_IPARIVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ipari víz_bekötővezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_BEKÖTŐ_IPARIVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ipari víz_elosztóvezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_IPARIVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ipari víz_elosztóvezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_IPARIVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ipari víz_gerincvezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_IPARIVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ipari víz_gerincvezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_IPARIVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ipari víz_főnyomó vezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_IPARIVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ipari víz_főnyomó vezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_IPARIVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ipari víz_távvezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_IPARIVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ipari víz_távvezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_IPARIVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ipari víz_ürítő vezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_IPARIVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ipari víz_ürítő vezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_IPARIVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ipari víz_gyűjtővezeték (kutakhoz)_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_IPARIVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_ipari víz_gyűjtővezeték (kutakhoz)_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_IPARIVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_nyersvíz_bekötővezeték_gravitációs": {
+   "atnevezes": "VÍZ_BEKÖTŐ_NYERSVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_nyersvíz_bekötővezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_BEKÖTŐ_NYERSVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_nyersvíz_elosztóvezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_NYERSVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_nyersvíz_elosztóvezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_NYERSVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_nyersvíz_gerincvezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_NYERSVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_nyersvíz_gerincvezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_NYERSVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_nyersvíz_főnyomó vezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_NYERSVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_nyersvíz_főnyomó vezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_NYERSVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_nyersvíz_távvezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_NYERSVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_nyersvíz_távvezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_NYERSVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_nyersvíz_ürítő vezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_NYERSVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_nyersvíz_ürítő vezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_NYERSVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_nyersvíz_gyűjtővezeték (kutakhoz)_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_NYERSVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_nyersvíz_gyűjtővezeték (kutakhoz)_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_NYERSVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_termálvíz_bekötővezeték_gravitációs": {
+   "atnevezes": "VÍZ_BEKÖTŐ_TERMÁLVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_termálvíz_bekötővezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_BEKÖTŐ_TERMÁLVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_termálvíz_elosztóvezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_TERMÁLVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_termálvíz_elosztóvezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_TERMÁLVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_termálvíz_gerincvezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_TERMÁLVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_termálvíz_gerincvezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_TERMÁLVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_termálvíz_főnyomó vezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_TERMÁLVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_termálvíz_főnyomó vezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_TERMÁLVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_termálvíz_távvezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_TERMÁLVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_termálvíz_távvezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_TERMÁLVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_termálvíz_ürítő vezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_TERMÁLVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_termálvíz_ürítő vezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_TERMÁLVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_termálvíz_gyűjtővezeték (kutakhoz)_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_TERMÁLVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_termálvíz_gyűjtővezeték (kutakhoz)_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_TERMÁLVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_tűzoltó víz_bekötővezeték_gravitációs": {
+   "atnevezes": "VÍZ_BEKÖTŐ_TŰZOLTÓVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_tűzoltó víz_bekötővezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_BEKÖTŐ_TŰZOLTÓVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_tűzoltó víz_elosztóvezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_TŰZOLTÓVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_tűzoltó víz_elosztóvezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_TŰZOLTÓVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_tűzoltó víz_gerincvezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_TŰZOLTÓVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_tűzoltó víz_gerincvezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_TŰZOLTÓVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_tűzoltó víz_főnyomó vezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_TŰZOLTÓVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_tűzoltó víz_főnyomó vezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_TŰZOLTÓVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_tűzoltó víz_távvezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_TŰZOLTÓVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_tűzoltó víz_távvezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_TŰZOLTÓVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_tűzoltó víz_ürítő vezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_TŰZOLTÓVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_tűzoltó víz_ürítő vezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_TŰZOLTÓVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_tűzoltó víz_gyűjtővezeték (kutakhoz)_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_TŰZOLTÓVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_tűzoltó víz_gyűjtővezeték (kutakhoz)_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_TŰZOLTÓVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_öntöző víz (locsoló víz)_bekötővezeték_gravitációs": {
+   "atnevezes": "VÍZ_BEKÖTŐ_ÖNTÖZŐVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_öntöző víz (locsoló víz)_bekötővezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_BEKÖTŐ_ÖNTÖZŐVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_öntöző víz (locsoló víz)_elosztóvezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_ÖNTÖZŐVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_öntöző víz (locsoló víz)_elosztóvezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_ÖNTÖZŐVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_öntöző víz (locsoló víz)_gerincvezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_ÖNTÖZŐVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_öntöző víz (locsoló víz)_gerincvezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_ÖNTÖZŐVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_öntöző víz (locsoló víz)_főnyomó vezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_ÖNTÖZŐVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_öntöző víz (locsoló víz)_főnyomó vezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_ÖNTÖZŐVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_öntöző víz (locsoló víz)_távvezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_ÖNTÖZŐVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_öntöző víz (locsoló víz)_távvezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_ÖNTÖZŐVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_öntöző víz (locsoló víz)_ürítő vezeték_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_ÖNTÖZŐVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_öntöző víz (locsoló víz)_ürítő vezeték_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_ÖNTÖZŐVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_öntöző víz (locsoló víz)_gyűjtővezeték (kutakhoz)_gravitációs": {
+   "atnevezes": "VÍZ_GERINC_ÖNTÖZŐVÍZ_GRAVITÁCIÓS",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI1_Vezeték_öntöző víz (locsoló víz)_gyűjtővezeték (kutakhoz)_nyomás alatti": {
+   "atnevezes": "VÍZ_GERINC_ÖNTÖZŐVÍZ_NYOMOTT",
+   "vonaltipus": "Viz",
+   "szin": 5
+  },
+  "VI2_Védőcső": {
+   "atnevezes": "VÍZ_VÉDŐCSŐ",
+   "vonaltipus": "VI_VEDOCSO",
+   "szin": 5
+  },
+  "VI3_Csőátvezetés": {
+   "atnevezes": "VÍZ_CSŐÁTVEZETÉS",
+   "vonaltipus": "VI-1_5__0_5",
+   "szin": 5
+  },
+  "VI4_Műtárgy": {
+   "atnevezes": "VÍZ_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 5
+  },
+  "VI5_Műtárgy": {
+   "atnevezes": "VÍZ_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 5
+  },
+  "VI6_Biztonsági övezet": {
+   "atnevezes": "DELETE",
+   "vonaltipus": "Continuous",
+   "szin": 5
+  },
+  "SZ1_Vezeték": {
+   "atnevezes": "FÖLDGÁZ_GERINC",
+   "vonaltipus": "Gaz_kny",
+   "szin": 2
+  },
+  "SZ1_Vezeték_földgáz_elosztó vezeték": {
+   "atnevezes": "FÖLDGÁZ_GERINC",
+   "vonaltipus": "Gaz_kny",
+   "szin": 2
+  },
+  "SZ1_Vezeték_földgáz_célvezeték": {
+   "atnevezes": "FÖLDGÁZ_LEÁGAZÁS",
+   "vonaltipus": "Gaz_kny",
+   "szin": 2
+  },
+  "SZ1_Vezeték_földgáz_fáklya vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_földgáz_kísérő hírközlő kábelek": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_földgáz_anód vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_kőolaj_elosztó vezeték": {
+   "atnevezes": "OLAJVEZETÉK_GERINC",
+   "vonaltipus": "Olaj",
+   "szin": 2
+  },
+  "SZ1_Vezeték_kőolaj_célvezeték": {
+   "atnevezes": "OLAJVEZETÉK_LEÁGAZÁS",
+   "vonaltipus": "Olaj",
+   "szin": 2
+  },
+  "SZ1_Vezeték_kőolaj_fáklya vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_kőolaj_kísérő hírközlő kábelek": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_kőolaj_anód vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_olajtermék - gázolaj_elosztó vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_olajtermék - gázolaj_célvezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_olajtermék - gázolaj_fáklya vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_olajtermék - gázolaj_kísérő hírközlő kábelek": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_olajtermék - gázolaj_anód vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_olajtermék - vegyibenzin_elosztó vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_olajtermék - vegyibenzin_célvezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_olajtermék - vegyibenzin_fáklya vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_olajtermék - vegyibenzin_kísérő hírközlő kábelek": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_olajtermék - vegyibenzin_anód vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_olajtermék - etilén_elosztó vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_olajtermék - etilén_célvezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_olajtermék - etilén_fáklya vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_olajtermék - etilén_kísérő hírközlő kábelek": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_olajtermék - etilén_anód vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_olajtermék - egyéb_elosztó vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_olajtermék - egyéb_célvezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_olajtermék - egyéb_fáklya vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_olajtermék - egyéb_kísérő hírközlő kábelek": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_olajtermék - egyéb_anód vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_kondenzátum_elosztó vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_kondenzátum_célvezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_kondenzátum_fáklya vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_kondenzátum_kísérő hírközlő kábelek": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_kondenzátum_anód vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_rétegvíz_elosztó vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_rétegvíz_célvezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_rétegvíz_fáklya vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_rétegvíz_kísérő hírközlő kábelek": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_rétegvíz_anód vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_termelvény_elosztó vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_termelvény_célvezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_termelvény_fáklya vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_termelvény_kísérő hírközlő kábelek": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_termelvény_anód vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_egyéb gáz - nitrogén_elosztó vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_egyéb gáz - nitrogén_célvezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_egyéb gáz - nitrogén_fáklya vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_egyéb gáz - nitrogén_kísérő hírközlő kábelek": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_egyéb gáz - nitrogén_anód vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_egyéb gáz - szénmonoxid_elosztó vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_egyéb gáz - szénmonoxid_célvezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_egyéb gáz - szénmonoxid_fáklya vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_egyéb gáz - szénmonoxid_kísérő hírközlő kábelek": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_egyéb gáz - szénmonoxid_anód vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_egyéb_elosztó vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_egyéb_célvezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_egyéb_fáklya vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_egyéb_kísérő hírközlő kábelek": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ1_Vezeték_egyéb_anód vezeték": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ2_Biztonsági övezet": {
+   "atnevezes": "",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ3_Szakaszoló állomás": {
+   "atnevezes": "FÖLDGÁZ_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ4_Fáklya": {
+   "atnevezes": "FÖLDGÁZ_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ5_Fáklyakert": {
+   "atnevezes": "FÖLDGÁZ_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ6_Csőhíd": {
+   "atnevezes": "FÖLDGÁZ_CSŐHÍD",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ7_Szagló": {
+   "atnevezes": "FÖLDGÁZ_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ8_Irányjelző": {
+   "atnevezes": "FÖLDGÁZ_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ9_Kotrást tiltó tábla": {
+   "atnevezes": "FÖLDGÁZ_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ10_Nyomásszabályozó": {
+   "atnevezes": "FÖLDGÁZ_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ11_Védőcső": {
+   "atnevezes": "FÖLDGÁZ_VÉDŐCSŐ",
+   "vonaltipus": "SZ_VEDOCSO",
+   "szin": 2
+  },
+  "SZ12_Elzáró szelvény": {
+   "atnevezes": "FÖLDGÁZ_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ13_Anódágy": {
+   "atnevezes": "FÖLDGÁZ_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ14_Katódállomás": {
+   "atnevezes": "FÖLDGÁZ_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "SZ15_Potenciálmérőhely": {
+   "atnevezes": "FÖLDGÁZ_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 2
+  },
+  "EL1_Vezeték": {
+   "atnevezes": "ELEKTROMOS_KIF_SZABADVEZETÉK",
+   "vonaltipus": "Elektromos_kf",
+   "szin": 1
+  },
+  "EL1_Vezeték_szabadvezeték_KIF": {
+   "atnevezes": "ELEKTROMOS_KIF_SZABADVEZETÉK",
+   "vonaltipus": "Elektromos_kf",
+   "szin": 1
+  },
+  "EL1_Vezeték_szabadvezeték_KÖF": {
+   "atnevezes": "ELEKTROMOS_KÖF_SZABADVEZETÉK",
+   "vonaltipus": "Elektromos_kf",
+   "szin": 1
+  },
+  "EL1_Vezeték_szabadvezeték_NAF": {
+   "atnevezes": "ELEKTROMOS_NAF_SZABADVEZETÉK",
+   "vonaltipus": "Elektromos_nf",
+   "szin": 1
+  },
+  "EL1_Vezeték_földkábel_KÖF": {
+   "atnevezes": "ELEKTROMOS_KÖF_FÖLDKÁBEL",
+   "vonaltipus": "Elektromos_fkabel",
+   "szin": 1
+  },
+  "EL1_Vezeték_földkábel_KIF": {
+   "atnevezes": "ELEKTROMOS_KIF_FÖLDKÁBEL",
+   "vonaltipus": "Elektromos_fkabel",
+   "szin": 1
+  },
+  "EL1_Vezeték_földkábel_NAF": {
+   "atnevezes": "ELEKTROMOS_NAF_FÖLDKÁBEL",
+   "vonaltipus": "Elektromos_fkabel",
+   "szin": 1
+  },
+  "EL1_Vezeték_szabadvezeték_átviteli_KÖF": {
+   "atnevezes": "ELEKTROMOS_KÖF_SZABADVEZETÉK",
+   "vonaltipus": "Elektromos_kf",
+   "szin": 1
+  },
+  "EL1_Vezeték_szabadvezeték_átviteli_KIF": {
+   "atnevezes": "ELEKTROMOS_KIF_SZABADVEZETÉK",
+   "vonaltipus": "Elektromos_kf",
+   "szin": 1
+  },
+  "EL1_Vezeték_szabadvezeték_átviteli_NAF": {
+   "atnevezes": "ELEKTROMOS_NAF_SZABADVEZETÉK",
+   "vonaltipus": "Elektromos_nf",
+   "szin": 1
+  },
+  "EL1_Vezeték_szabadvezeték_elosztó_KÖF": {
+   "atnevezes": "ELEKTROMOS_KÖF_SZABADVEZETÉK",
+   "vonaltipus": "Elektromos_kf",
+   "szin": 1
+  },
+  "EL1_Vezeték_szabadvezeték_elosztó_KIF": {
+   "atnevezes": "ELEKTROMOS_KIF_SZABADVEZETÉK",
+   "vonaltipus": "Elektromos_kf",
+   "szin": 1
+  },
+  "EL1_Vezeték_szabadvezeték_elosztó_NAF": {
+   "atnevezes": "ELEKTROMOS_NAF_SZABADVEZETÉK",
+   "vonaltipus": "Elektromos_nf",
+   "szin": 1
+  },
+  "EL1_Vezeték_szabadvezeték_közvetlen_KÖF": {
+   "atnevezes": "ELEKTROMOS_FOGY_CSATL_SZABADVEZETÉK",
+   "vonaltipus": "Elektromos_kf",
+   "szin": 1
+  },
+  "EL1_Vezeték_szabadvezeték_közvetlen_KIF": {
+   "atnevezes": "ELEKTROMOS_FOGY_CSATL_SZABADVEZETÉK",
+   "vonaltipus": "Elektromos_kf",
+   "szin": 1
+  },
+  "EL1_Vezeték_szabadvezeték_közvetlen_NAF": {
+   "atnevezes": "ELEKTROMOS_FOGY_CSATL_SZABADVEZETÉK",
+   "vonaltipus": "Elektromos_kf",
+   "szin": 1
+  },
+  "EL1_Vezeték_szabadvezeték_termelői_KÖF": {
+   "atnevezes": "ELEKTROMOS_KÖF_SZABADVEZETÉK_TERM",
+   "vonaltipus": "Elektromos_kf",
+   "szin": 1
+  },
+  "EL1_Vezeték_szabadvezeték_termelői_KIF": {
+   "atnevezes": "ELEKTROMOS_KIF_SZABADVEZETÉK_TERM",
+   "vonaltipus": "Elektromos_kf",
+   "szin": 1
+  },
+  "EL1_Vezeték_szabadvezeték_termelői_NAF": {
+   "atnevezes": "ELEKTROMOS_NAF_SZABADVEZETÉK_TERM",
+   "vonaltipus": "Elektromos_nf",
+   "szin": 1
+  },
+  "EL1_Vezeték_szabadvezeték_magáncélú_KÖF": {
+   "atnevezes": "ELEKTROMOS_KÖF_SZABADVEZETÉK_MAGÁN",
+   "vonaltipus": "Elektromos_kf",
+   "szin": 1
+  },
+  "EL1_Vezeték_szabadvezeték_magáncélú_KIF": {
+   "atnevezes": "ELEKTROMOS_KIF_SZABADVEZETÉK_MAGÁN",
+   "vonaltipus": "Elektromos_kf",
+   "szin": 1
+  },
+  "EL1_Vezeték_szabadvezeték_magáncélú_NAF": {
+   "atnevezes": "ELEKTROMOS_NAF_SZABADVEZETÉK_MAGÁN",
+   "vonaltipus": "Elektromos_nf",
+   "szin": 1
+  },
+  "EL1_Vezeték_szabadvezeték_közvilágítás_KÖF": {
+   "atnevezes": "ELEKTROMOS_KÖF_SZABADVEZETÉK_KZV",
+   "vonaltipus": "Elektromos_kf",
+   "szin": 1
+  },
+  "EL1_Vezeték_szabadvezeték_közvilágítás_KIF": {
+   "atnevezes": "ELEKTROMOS_KIF_SZABADVEZETÉK_KZV",
+   "vonaltipus": "Elektromos_kf",
+   "szin": 1
+  },
+  "EL1_Vezeték_szabadvezeték_közvilágítás_NAF": {
+   "atnevezes": "ELEKTROMOS_NAF_SZABADVEZETÉK_KZV",
+   "vonaltipus": "Elektromos_nf",
+   "szin": 1
+  },
+  "EL1_Vezeték_földkábel_átviteli_KÖF": {
+   "atnevezes": "ELEKTROMOS_KÖF_FÖLDKÁBEL",
+   "vonaltipus": "Elektromos_fkabel",
+   "szin": 1
+  },
+  "EL1_Vezeték_földkábel_átviteli_KIF": {
+   "atnevezes": "ELEKTROMOS_KIF_FÖLDKÁBEL",
+   "vonaltipus": "Elektromos_fkabel",
+   "szin": 1
+  },
+  "EL1_Vezeték_földkábel_átviteli_NAF": {
+   "atnevezes": "ELEKTROMOS_NAF_FÖLDKÁBEL",
+   "vonaltipus": "Elektromos_fkabel",
+   "szin": 1
+  },
+  "EL1_Vezeték_földkábel_elosztó_KÖF": {
+   "atnevezes": "ELEKTROMOS_KÖF_FÖLDKÁBEL",
+   "vonaltipus": "Elektromos_fkabel",
+   "szin": 1
+  },
+  "EL1_Vezeték_földkábel_elosztó_KIF": {
+   "atnevezes": "ELEKTROMOS_KIF_FÖLDKÁBEL",
+   "vonaltipus": "Elektromos_fkabel",
+   "szin": 1
+  },
+  "EL1_Vezeték_földkábel_elosztó_NAF": {
+   "atnevezes": "ELEKTROMOS_NAF_FÖLDKÁBEL",
+   "vonaltipus": "Elektromos_fkabel",
+   "szin": 1
+  },
+  "EL1_Vezeték_földkábel_közvetlen_KÖF": {
+   "atnevezes": "ELEKTROMOS_FOGY_CSATL_FÖLDKÁBEL",
+   "vonaltipus": "Elektromos_fkabel",
+   "szin": 1
+  },
+  "EL1_Vezeték_földkábel_közvetlen_KIF": {
+   "atnevezes": "ELEKTROMOS_FOGY_CSATL_FÖLDKÁBEL",
+   "vonaltipus": "Elektromos_fkabel",
+   "szin": 1
+  },
+  "EL1_Vezeték_földkábel_közvetlen_NAF": {
+   "atnevezes": "ELEKTROMOS_FOGY_CSATL_FÖLDKÁBEL",
+   "vonaltipus": "Elektromos_fkabel",
+   "szin": 1
+  },
+  "EL1_Vezeték_földkábel_termelői_KÖF": {
+   "atnevezes": "ELEKTROMOS_KÖF_FÖLDKÁBEL_TERM",
+   "vonaltipus": "Elektromos_fkabel",
+   "szin": 1
+  },
+  "EL1_Vezeték_földkábel_termelői_KIF": {
+   "atnevezes": "ELEKTROMOS_KIF_FÖLDKÁBEL_TERM",
+   "vonaltipus": "Elektromos_fkabel",
+   "szin": 1
+  },
+  "EL1_Vezeték_földkábel_termelői_NAF": {
+   "atnevezes": "ELEKTROMOS_NAF_FÖLDKÁBEL_TERM",
+   "vonaltipus": "Elektromos_fkabel",
+   "szin": 1
+  },
+  "EL1_Vezeték_földkábel_magáncélú_KÖF": {
+   "atnevezes": "ELEKTROMOS_KÖF_FÖLDKÁBEL_MAGÁN",
+   "vonaltipus": "Elektromos_fkabel",
+   "szin": 1
+  },
+  "EL1_Vezeték_földkábel_magáncélú_KIF": {
+   "atnevezes": "ELEKTROMOS_KIF_FÖLDKÁBEL_MAGÁN",
+   "vonaltipus": "Elektromos_fkabel",
+   "szin": 1
+  },
+  "EL1_Vezeték_földkábel_magáncélú_NAF": {
+   "atnevezes": "ELEKTROMOS_NAF_FÖLDKÁBEL_MAGÁN",
+   "vonaltipus": "Elektromos_fkabel",
+   "szin": 1
+  },
+  "EL1_Vezeték_földkábel_közvilágítás_KÖF": {
+   "atnevezes": "ELEKTROMOS_KÖF_FÖLDKÁBEL_KZV",
+   "vonaltipus": "Elektromos_fkabel",
+   "szin": 1
+  },
+  "EL1_Vezeték_földkábel_közvilágítás_KIF": {
+   "atnevezes": "ELEKTROMOS_KIF_FÖLDKÁBEL_KZV",
+   "vonaltipus": "Elektromos_fkabel",
+   "szin": 1
+  },
+  "EL1_Vezeték_földkábel_közvilágítás_NAF": {
+   "atnevezes": "ELEKTROMOS_NAF_FÖLDKÁBEL_KZV",
+   "vonaltipus": "Elektromos_fkabel",
+   "szin": 1
+  },
+  "EL2_Tartószerkezet": {
+   "atnevezes": "ELEKTROMOS_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 1
+  },
+  "EL3_Biztonsági övezet": {
+   "atnevezes": "DELETE",
+   "vonaltipus": "Continuous",
+   "szin": 1
+  },
+  "EL4_Átalakító és elosztó berendezések": {
+   "atnevezes": "ELEKTROMOS_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 1
+  },
+  "EL5_KIF csatlakozó": {
+   "atnevezes": "ELEKTROMOS_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 1
+  },
+  "EL6_Saját célú informatikai hálózat": {
+   "atnevezes": "ELEKTROMOS_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 1
+  },
+  "EL7_Saját célú informatikai hálózati berendezések": {
+   "atnevezes": "ELEKTROMOS_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 1
+  },
+  "EL8_Kandeláber": {
+   "atnevezes": "ELEKTROMOS_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 1
+  },
+  "EL9_Lámpatest": {
+   "atnevezes": "ELEKTROMOS_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 1
+  },
+  "EL10_Elektromos autó töltő": {
+   "atnevezes": "ELEKTROMOS_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 1
+  },
+  "TH1_Vezeték": {
+   "atnevezes": "TÁVHŐ_FÖLD_FELETT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_meleg víz_föld felett_6 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_FELETT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_meleg víz_föld felett_10 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_FELETT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_meleg víz_föld felett_16 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_FELETT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_meleg víz_föld felett_25 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_FELETT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_meleg víz_föld felett_40 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_FELETT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_meleg víz_föld alatt_6 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_ALATT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_meleg víz_föld alatt_10 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_ALATT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_meleg víz_föld alatt_16 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_ALATT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_meleg víz_föld alatt_25 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_ALATT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_meleg víz_föld alatt_40 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_ALATT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_forró víz_föld felett_6 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_FELETT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_forró víz_föld felett_10 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_FELETT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_forró víz_föld felett_16 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_FELETT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_forró víz_föld felett_25 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_FELETT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_forró víz_föld felett_40 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_FELETT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_forró víz_föld alatt_6 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_ALATT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_forró víz_föld alatt_10 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_ALATT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_forró víz_föld alatt_16 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_ALATT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_forró víz_föld alatt_25 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_ALATT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_forró víz_föld alatt_40 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_ALATT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_gőz_föld felett_6 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_FELETT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_gőz_föld felett_10 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_FELETT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_gőz_föld felett_16 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_FELETT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_gőz_föld felett_25 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_FELETT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_gőz_föld felett_40 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_FELETT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_gőz_föld alatt_6 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_ALATT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_gőz_föld alatt_10 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_ALATT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_gőz_föld alatt_16 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_ALATT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_gőz_föld alatt_25 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_ALATT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH1_Vezeték_gőz_föld alatt_40 bár": {
+   "atnevezes": "TÁVHŐ_FÖLD_ALATT",
+   "vonaltipus": "TAVHO",
+   "szin": 6
+  },
+  "TH2_Tartószerkezet": {
+   "atnevezes": "TÁVHŐ_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 6
+  },
+  "TH3_Akna": {
+   "atnevezes": "TÁVHŐ_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 6
+  },
+  "TH4_Hőbázis (erőmű)": {
+   "atnevezes": "TÁVHŐ_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 6
+  },
+  "TH5_Biztonsági övezet": {
+   "atnevezes": "DELETE",
+   "vonaltipus": "Continuous",
+   "szin": 6
+  },
+  "HI1_Vezeték": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_LÉGKÁBEL",
+   "vonaltipus": "HIRK_LEG",
+   "szin": 94
+  },
+  "HI1_Vezeték_vezetékes hírközlés_föld feletti_országos (gerinc-) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_LÉGKÁBEL",
+   "vonaltipus": "HIRK_LEG",
+   "szin": 94
+  },
+  "HI1_Vezeték_vezetékes hírközlés_föld feletti_regionális szerepű (körzet-) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_LÉGKÁBEL",
+   "vonaltipus": "HIRK_LEG",
+   "szin": 94
+  },
+  "HI1_Vezeték_vezetékes hírközlés_föld feletti_helyi (elosztó) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_LÉGKÁBEL",
+   "vonaltipus": "HIRK_LEG",
+   "szin": 94
+  },
+  "HI1_Vezeték_vezetékes hírközlés_föld feletti_helyi (előfizetői) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_ELŐFIZETŐI_LÉGKÁBEL",
+   "vonaltipus": "HIRK_LEG",
+   "szin": 94
+  },
+  "HI1_Vezeték_vezetékes hírközlés_föld alatti_országos (gerinc-) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_FÖLDKÁBEL",
+   "vonaltipus": "Telefon_foldkabel",
+   "szin": 94
+  },
+  "HI1_Vezeték_vezetékes hírközlés_föld alatti_regionális szerepű (körzet-) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_FÖLDKÁBEL",
+   "vonaltipus": "Telefon_foldkabel",
+   "szin": 94
+  },
+  "HI1_Vezeték_vezetékes hírközlés_föld alatti_helyi (elosztó) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_FÖLDKÁBEL",
+   "vonaltipus": "Telefon_foldkabel",
+   "szin": 94
+  },
+  "HI1_Vezeték_vezetékes hírközlés_föld alatti_helyi (előfizetői) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_ELŐFIZETŐI_FÖLDKÁBEL",
+   "vonaltipus": "Telefon_foldkabel",
+   "szin": 94
+  },
+  "HI1_Vezeték_vezetékes hírközlés_alépítményben_országos (gerinc-) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_ALÉPÍTMÉNY",
+   "vonaltipus": "Telefon_alepitmeny",
+   "szin": 94
+  },
+  "HI1_Vezeték_vezetékes hírközlés_alépítményben_regionális szerepű (körzet-) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_ALÉPÍTMÉNY",
+   "vonaltipus": "Telefon_alepitmeny",
+   "szin": 94
+  },
+  "HI1_Vezeték_vezetékes hírközlés_alépítményben_helyi (elosztó) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_ALÉPÍTMÉNY",
+   "vonaltipus": "Telefon_alepitmeny",
+   "szin": 94
+  },
+  "HI1_Vezeték_vezetékes hírközlés_alépítményben_helyi (előfizetői) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_ELŐFIZETŐI_ALÉPÍTMÉNY",
+   "vonaltipus": "Telefon_alepitmeny",
+   "szin": 94
+  },
+  "HI1_Vezeték_távtápláló_föld feletti_országos (gerinc-) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_LÉGKÁBEL",
+   "vonaltipus": "HIRK_LEG",
+   "szin": 94
+  },
+  "HI1_Vezeték_távtápláló_föld feletti_regionális szerepű (körzet-) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_LÉGKÁBEL",
+   "vonaltipus": "HIRK_LEG",
+   "szin": 94
+  },
+  "HI1_Vezeték_távtápláló_föld feletti_helyi (elosztó) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_LÉGKÁBEL",
+   "vonaltipus": "HIRK_LEG",
+   "szin": 94
+  },
+  "HI1_Vezeték_távtápláló_föld feletti_helyi (előfizetői) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_ELŐFIZETŐI_LÉGKÁBEL",
+   "vonaltipus": "HIRK_LEG",
+   "szin": 94
+  },
+  "HI1_Vezeték_távtápláló_föld alatti_országos (gerinc-) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_FÖLDKÁBEL",
+   "vonaltipus": "Telefon_foldkabel",
+   "szin": 94
+  },
+  "HI1_Vezeték_távtápláló_föld alatti_regionális szerepű (körzet-) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_FÖLDKÁBEL",
+   "vonaltipus": "Telefon_foldkabel",
+   "szin": 94
+  },
+  "HI1_Vezeték_távtápláló_föld alatti_helyi (elosztó) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_FÖLDKÁBEL",
+   "vonaltipus": "Telefon_foldkabel",
+   "szin": 94
+  },
+  "HI1_Vezeték_távtápláló_föld alatti_helyi (előfizetői) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_ELŐFIZETŐI_FÖLDKÁBEL",
+   "vonaltipus": "Telefon_foldkabel",
+   "szin": 94
+  },
+  "HI1_Vezeték_távtápláló_alépítményben_országos (gerinc-) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_ALÉPÍTMÉNY",
+   "vonaltipus": "Telefon_alepitmeny",
+   "szin": 94
+  },
+  "HI1_Vezeték_távtápláló_alépítményben_regionális szerepű (körzet-) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_ALÉPÍTMÉNY",
+   "vonaltipus": "Telefon_alepitmeny",
+   "szin": 94
+  },
+  "HI1_Vezeték_távtápláló_alépítményben_helyi (elosztó) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_ALÉPÍTMÉNY",
+   "vonaltipus": "Telefon_alepitmeny",
+   "szin": 94
+  },
+  "HI1_Vezeték_távtápláló_alépítményben_helyi (előfizetői) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_ELŐFIZETŐI_ALÉPÍTMÉNY",
+   "vonaltipus": "Telefon_alepitmeny",
+   "szin": 94
+  },
+  "HI1_Vezeték_egyéb (jelző, ipari)_föld feletti_országos (gerinc-) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_LÉGKÁBEL",
+   "vonaltipus": "HIRK_LEG",
+   "szin": 94
+  },
+  "HI1_Vezeték_egyéb (jelző, ipari)_föld feletti_regionális szerepű (körzet-) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_LÉGKÁBEL",
+   "vonaltipus": "HIRK_LEG",
+   "szin": 94
+  },
+  "HI1_Vezeték_egyéb (jelző, ipari)_föld feletti_helyi (elosztó) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_LÉGKÁBEL",
+   "vonaltipus": "HIRK_LEG",
+   "szin": 94
+  },
+  "HI1_Vezeték_egyéb (jelző, ipari)_föld feletti_helyi (előfizetői) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_ELŐFIZETŐI_LÉGKÁBEL",
+   "vonaltipus": "HIRK_LEG",
+   "szin": 94
+  },
+  "HI1_Vezeték_egyéb (jelző, ipari)_föld alatti_országos (gerinc-) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_FÖLDKÁBEL",
+   "vonaltipus": "Telefon_foldkabel",
+   "szin": 94
+  },
+  "HI1_Vezeték_egyéb (jelző, ipari)_föld alatti_regionális szerepű (körzet-) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_FÖLDKÁBEL",
+   "vonaltipus": "Telefon_foldkabel",
+   "szin": 94
+  },
+  "HI1_Vezeték_egyéb (jelző, ipari)_föld alatti_helyi (elosztó) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_FÖLDKÁBEL",
+   "vonaltipus": "Telefon_foldkabel",
+   "szin": 94
+  },
+  "HI1_Vezeték_egyéb (jelző, ipari)_föld alatti_helyi (előfizetői) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_ELŐFIZETŐI_FÖLDKÁBEL",
+   "vonaltipus": "Telefon_foldkabel",
+   "szin": 94
+  },
+  "HI1_Vezeték_egyéb (jelző, ipari)_alépítményben_országos (gerinc-) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_ALÉPÍTMÉNY",
+   "vonaltipus": "Telefon_alepitmeny",
+   "szin": 94
+  },
+  "HI1_Vezeték_egyéb (jelző, ipari)_alépítményben_regionális szerepű (körzet-) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_ALÉPÍTMÉNY",
+   "vonaltipus": "Telefon_alepitmeny",
+   "szin": 94
+  },
+  "HI1_Vezeték_egyéb (jelző, ipari)_alépítményben_helyi (elosztó) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_ALÉPÍTMÉNY",
+   "vonaltipus": "Telefon_alepitmeny",
+   "szin": 94
+  },
+  "HI1_Vezeték_egyéb (jelző, ipari)_alépítményben_helyi (előfizetői) hálózat": {
+   "atnevezes": "HÍRKÖZLÉS_ELŐFIZETŐI_ALÉPÍTMÉNY",
+   "vonaltipus": "Telefon_alepitmeny",
+   "szin": 94
+  },
+  "HI2_Alépítmény": {
+   "atnevezes": "HÍRKÖZLÉS_GERINC_ALÉPÍTMÉNY",
+   "vonaltipus": "Telefon_alepitmeny",
+   "szin": 94
+  },
+  "HI3_Védőcső": {
+   "atnevezes": "HÍRKÖZLÉS_VÉDŐCSŐ",
+   "vonaltipus": "HIRK_VEDOCSO",
+   "szin": 94
+  },
+  "HI4_Tápszekrény": {
+   "atnevezes": "HÍRKÖZLÉS_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 94
+  },
+  "HI5_Nyomvonal jelző": {
+   "atnevezes": "HÍRKÖZLÉS_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 94
+  },
+  "HI6_Megszakító létesítmények": {
+   "atnevezes": "HÍRKÖZLÉS_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 94
+  },
+  "HI7_Támszerkezetek": {
+   "atnevezes": "HÍRKÖZLÉS_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 94
+  },
+  "HI8_Előfizetői csatlakozási pontok": {
+   "atnevezes": "HÍRKÖZLÉS_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 94
+  },
+  "HI9_Biztonsági övezet": {
+   "atnevezes": "DELETE",
+   "vonaltipus": "Continuous",
+   "szin": 94
+  },
+  "HI10_Egyéb létesítmények": {
+   "atnevezes": "HÍRKÖZLÉS_JELKULCS",
+   "vonaltipus": "Continuous",
+   "szin": 94
+  }
+ },
+ "jelmagyarazat": {
+  "HIRK_FOLD": {
+   "nev": "Hírközlési földkábel",
+   "kategoria": "HI1"
+  },
+  "Telefon_foldkabel": {
+   "nev": "Hírközlési földkábel",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_Antenna-Hungária": {
+   "nev": "Hírközlési földkábel (Antenna Hungária)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_DIGI": {
+   "nev": "Hírközlési földkábel (Digi)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_BKV": {
+   "nev": "Hírközlési földkábel (BKV)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_D-Infra": {
+   "nev": "Hírközlési földkábel (D-Infrasturktúra)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_Hírös-Net": {
+   "nev": "Hírközlési földkábel (Hírös-NET)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_MPK": {
+   "nev": "Hírközlési földkábel (MPK)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_Swarco": {
+   "nev": "Hírközlési földkábel (Swarco)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_GTS": {
+   "nev": "Hírközlési földkábel (GTS)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_HÉV": {
+   "nev": "Hírközlési földkábel (HÉV)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_MÁV": {
+   "nev": "Hírközlési földkábel (MÁV)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_MHEP": {
+   "nev": "Hírközlési földkábel (Magyar Hálózatépítő Kft.)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_ITEC": {
+   "nev": "Hírközlési földkábel (Invitech)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_INV": {
+   "nev": "Hírközlési földkábel (Invitel)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_SZKT": {
+   "nev": "Hírközlési földkábel (SZKT)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_T-COM": {
+   "nev": "Hírközlési földkábel (T-COM)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_T-Kábel": {
+   "nev": "Hírközlési földkábel (T-Kábel)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_TKOM": {
+   "nev": "Hírközlési földkábel (Magyar Telekom)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_Trafficom": {
+   "nev": "Hírközlési földkábel (Trafficom)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_TvNetWork": {
+   "nev": "Hírközlési földkábel (TV NET Work)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_UPC": {
+   "nev": "Hírközlési földkábel (UPC)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_Opticon": {
+   "nev": "Hírközlési földkábel (Opticon Kft.)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_PRT-Com": {
+   "nev": "Hírközlési földkábel (PR-Telecom)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_TARR": {
+   "nev": "Hírközlési földkábel (TARR Kft.)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_V-H": {
+   "nev": "Hírközlési földkábel (V-Hálózat Távközlési Zrt.)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_VODAFONE": {
+   "nev": "Hírközlési földkábel (Vodafone)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_INET": {
+   "nev": "Hírközlési földkábel (Invinetwork Kft.)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_INX": {
+   "nev": "Hírközlési földkábel (InterNet-X Magyarország Kft.)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_POL": {
+   "nev": "Hírközlési földkábel (PolarNet Kft.)",
+   "kategoria": "HI1"
+  },
+  "HIRK_FOLD_HIRS": {
+   "nev": "Hírközlési földkábel (HIR-SAT 2000 Kft.)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG": {
+   "nev": "Hírközlési légvezeték",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_Antenna-Hungária": {
+   "nev": "Hírközlési légkábel (Antenna Hungária)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_DIGI": {
+   "nev": "Hírközlési légkábel (Digi)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_BKV": {
+   "nev": "Hírközlési légkábel (BKV)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_D-Infra": {
+   "nev": "Hírközlési légkábel (D-Infrasturktúra)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_Hírös-Net": {
+   "nev": "Hírközlési légkábel (Hírös-NET)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_MPK": {
+   "nev": "Hírközlési légkábel (MPK)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_Swarco": {
+   "nev": "Hírközlési légkábel (Swarco)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_GTS": {
+   "nev": "Hírközlési légkábel (GTS)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_HÉV": {
+   "nev": "Hírközlési légkábel (HÉV)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_MÁV": {
+   "nev": "Hírközlési légkábel (MÁV)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_MHEP": {
+   "nev": "Hírközlési légkábel (Magyar Hálózatépítő Kft.)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_ITEC": {
+   "nev": "Hírközlési légkábel (Invitech)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_INV": {
+   "nev": "Hírközlési légkábel (Invitel)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_SZKT": {
+   "nev": "Hírközlési légkábel (SZKT)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_T-COM": {
+   "nev": "Hírközlési légkábel (T-COM)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_T-Kábel": {
+   "nev": "Hírközlési légkábel (T-Kábel)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_TKOM": {
+   "nev": "Hírközlési légkábel (Magyar Telekom)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_Trafficom": {
+   "nev": "Hírközlési légkábel (Trafficom)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_TvNetWork": {
+   "nev": "Hírközlési légkábel (TV NET Work)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_UPC": {
+   "nev": "Hírközlési légkábel (UPC)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_Opticon": {
+   "nev": "Hírközlési légkábel (Opticon Kft.)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_PRT-Com": {
+   "nev": "Hírközlési légkábel (PR-Telecom)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_TARR": {
+   "nev": "Hírközlési légkábel (TARR Kft.)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_V-H": {
+   "nev": "Hírközlési légkábel (V-Hálózat Távközlési Zrt.)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_VODAFONE": {
+   "nev": "Hírközlési légkábel (Vodafone)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_INET": {
+   "nev": "Hírközlési légkábel (Invinetwork Kft.)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_INX": {
+   "nev": "Hírközlési légkábel (InterNet-X Magyarország Kft.)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_POL": {
+   "nev": "Hírközlési légkábel (PolarNet Kft.)",
+   "kategoria": "HI1"
+  },
+  "HIRK_LEG_HIRS": {
+   "nev": "Hírközlési légkábel (HIR-SAT 2000 Kft.)",
+   "kategoria": "HI1"
+  },
+  "Telefon_alepitmeny": {
+   "nev": "Hírközlési alépítmény",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_Antenna-Hungária": {
+   "nev": "Hírközlési alépítmény (Antenna Hungária)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_DIGI": {
+   "nev": "Hírközlési alépítmény (Digi)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_BKV": {
+   "nev": "Hírközlési alépítmény (BKV)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_D-Infra": {
+   "nev": "Hírközlési alépítmény (D-Infrasturktúra)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_Hírös-Net": {
+   "nev": "Hírközlési alépítmény (Hírös-NET)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_MPK": {
+   "nev": "Hírközlési alépítmény (MPK)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_Swarco": {
+   "nev": "Hírközlési alépítmény (Swarco)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_GTS": {
+   "nev": "Hírközlési alépítmény (GTS)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_HÉV": {
+   "nev": "Hírközlési alépítmény (HÉV)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_MÁV": {
+   "nev": "Hírközlési alépítmény (MÁV)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_MHEP": {
+   "nev": "Hírközlési alépítmény (Magyar Hálózatépítő Kft.)",
+   "kategoria": "HI1"
+  },
+  "HIRK_ALEP_ITEC": {
+   "nev": "Hírközlési alépítmény (Invitech)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_INV": {
+   "nev": "Hírközlési alépítmény (Invitel)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_SZKT": {
+   "nev": "Hírközlési alépítmény (SZKT)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_T-COM": {
+   "nev": "Hírközlési alépítmény (T-COM)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_T-Kábel": {
+   "nev": "Hírközlési alépítmény (T-Kábel)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_TKOM": {
+   "nev": "Hírközlési alépítmény (Magyar Telekom)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_Trafficom": {
+   "nev": "Hírközlési alépítmény (Trafficom)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_TvNetWork": {
+   "nev": "Hírközlési alépítmény (TV NET Work)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_UPC": {
+   "nev": "Hírközlési alépítmény (UPC)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_Opticon": {
+   "nev": "Hírközlési alépítmény (Opticon Kft.)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_PRT-Com": {
+   "nev": "Hírközlési alépítmény (PR-Telecom)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_TARR": {
+   "nev": "Hírközlési alépítmény (TARR Kft.)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_V-H": {
+   "nev": "Hírközlési alépítmény (V-Hálózat Távközlési Zrt.)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_VODAFONE": {
+   "nev": "Hírközlési alépítmény (Vodafone)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_INET": {
+   "nev": "Hírközlési alépítmény (Invinetwork Kft.)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_INX": {
+   "nev": "Hírközlési alépítmény (InterNet-X Magyarország Kft.)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_POL": {
+   "nev": "Hírközlési alépítmény (PolarNet Kft.)",
+   "kategoria": "HI2"
+  },
+  "HIRK_ALEP_HIRS": {
+   "nev": "Hírközlési alépítmény (HIR-SAT 2000 Kft.)",
+   "kategoria": "HI2"
+  },
+  "HIRK_VEDOCSO": {
+   "nev": "Hírközlési védőcső",
+   "kategoria": "HI3"
+  },
+  "Elektromos_kf": {
+   "nev": "Elektromos középfeszültségű légvezeték",
+   "kategoria": "EL1"
+  },
+  "Elektromos_fkabel": {
+   "nev": "Elektromos földkábel",
+   "kategoria": "EL1"
+  },
+  "Elektromos_nf": {
+   "nev": "Elektromos nagyfeszültségű légvezeték",
+   "kategoria": "EL1"
+  },
+  "EL_LEG_0.4kV": {
+   "nev": "Elektromos 0.4 kV-os légvezeték",
+   "kategoria": "EL1"
+  },
+  "EL_LEG_1kV": {
+   "nev": "Elektromos 1 kV-os légvezeték",
+   "kategoria": "EL1"
+  },
+  "EL_LEG_10kV": {
+   "nev": "Elektromos 10 kV-os légvezeték",
+   "kategoria": "EL1"
+  },
+  "EL_LEG_20kV": {
+   "nev": "Elektromos 20 kV-os légvezeték",
+   "kategoria": "EL1"
+  },
+  "EL_LEG_120kV": {
+   "nev": "Elektromos 120 kV-os légvezeték",
+   "kategoria": "EL1"
+  },
+  "EL_FOLD_0.4kV": {
+   "nev": "Elektromos 0.4 kV-os földkábel",
+   "kategoria": "EL1"
+  },
+  "EL_FOLD_1kV": {
+   "nev": "Elektromos 1 kV-os földkábel",
+   "kategoria": "EL1"
+  },
+  "EL_FOLD_10kV": {
+   "nev": "Elektromos 10 kV-os földkábel",
+   "kategoria": "EL1"
+  },
+  "EL_FOLD_20kV": {
+   "nev": "Elektromos 20 kV-os földkábel",
+   "kategoria": "EL1"
+  },
+  "EL_FOLD_120kV": {
+   "nev": "Elektromos 120 kV-os földkábel",
+   "kategoria": "EL1"
+  },
+  "Csapadekviz_G": {
+   "nev": "Gravitációs csapadékcsatorna",
+   "kategoria": "VE1"
+  },
+  "CSAPADVIZ": {
+   "nev": "Nyomott csapadékcsatorna",
+   "kategoria": "VE1"
+  },
+  "Egyesitett_C": {
+   "nev": "Egyesített csatorna",
+   "kategoria": "VE1"
+  },
+  "Szennyviz_G": {
+   "nev": "Gravitációs szennyvíz csatorna",
+   "kategoria": "VE1"
+  },
+  "Szennyviz_N": {
+   "nev": "Szennyvíz nyomóvezeték",
+   "kategoria": "VE1"
+  },
+  "VE_VEDOCSO": {
+   "nev": "Vízelvezetés védőcső",
+   "kategoria": "VE2"
+  },
+  "V-1_5__0_5": {
+   "nev": "Vízelvezetés csőátvezetés",
+   "kategoria": "VE3"
+  },
+  "V-3__1__0": {
+   "nev": "Vízelvezetés csőáteresz",
+   "kategoria": "VE4"
+  },
+  "V-0_5__0_5": {
+   "nev": "Árok, folyóka",
+   "kategoria": "VE5"
+  },
+  "Viz": {
+   "nev": "Vízvezeték",
+   "kategoria": "VI1"
+  },
+  "VI_VEDOCSO": {
+   "nev": "Vízvezeték védőcső",
+   "kategoria": "VI2"
+  },
+  "VI-1_5__0_5": {
+   "nev": "Vízvezeték csőátvezetés",
+   "kategoria": "VI3"
+  },
+  "Gaz_kny": {
+   "nev": "Kisnyomású földgázvezeték (<=0,1bar)",
+   "kategoria": "SZ1"
+  },
+  "Gaz_kozepny": {
+   "nev": "Középnyomású földgázvezeték (0,1bar<...<=4bar)",
+   "kategoria": "SZ1"
+  },
+  "Gaz_nagykozepny": {
+   "nev": "Nagyközépnyomású földgázvezeték (4bar<...<=25bar)",
+   "kategoria": "SZ1"
+  },
+  "Gaz_nny": {
+   "nev": "Nagynyomású földgázvezeték (>25bar)",
+   "kategoria": "SZ1"
+  },
+  "Olaj": {
+   "nev": "Olajvezeték",
+   "kategoria": "SZ1"
+  },
+  "SZ_VEDOCSO": {
+   "nev": "Gáz szénhidrogén védőcső",
+   "kategoria": "SZ11"
+  },
+  "TAVHO": {
+   "nev": "Távhővezeték",
+   "kategoria": "TH1"
+  }
+ }
+}

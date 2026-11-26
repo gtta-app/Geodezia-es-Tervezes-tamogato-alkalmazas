@@ -1,0 +1,49 @@
+# --- Python, építés
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec.bak
+
+# --- felhasználói állapot, naplók, titkok (gépenként más; nem tartozik a forráshoz)
+bemeres_app.json
+felugyelet.json
+ai_naplo.jsonl
+*.log
+adat_mappa.txt
+api_kulcs.bin
+
+# --- nagy vagy ügyféladat: mintamérések, tervrajzok, e-közmű csomagok
+proba_*/
+*.dwg
+*.zip
+
+# --- tesztek kimenetei és helyi mintaadatai (lásd tests/README.md)
+tests/*
+!tests/*.py
+!tests/README.md
+tests/mintak_letolt.py
+# E-ING: a hivatalos szabványleírás csomagja (letöltési hely: docs/eing.md) és a próbafájlok
+eing_forras/szabvany_*/
+eing_forras/*.gml
+tests/eing_valodi/
+# külső mintaállományok (más licenc, nincsenek a tárolóban)
+geo_minta/kulso_minta*
+geo_minta/muszer_minta/
+# gépenkénti céges adatok és a szakági rajzsablon (a felhasználó saját mintájából készül)
+sablon/ceg.json
+sablon/szakag_sablon.dxf
+sablon/kepek/
+
+# --- telepítő: kiadott exe-k, gépenkénti modulválasztás és telepítési nyilvántartás
+kiadas/
+modulok.json
+telepites.json
+
+# --- sablonok: a saját (felhasználói) sablonok gépenként; az alapsablonokat a program állítja elő (sablonok.py)
+sablon_sajat/
+sablon/*.docx
+sablon/*.dxf
+
+# --- a közvetlen visszajelzés fogadócíme (gépenként, a kiadó saját beállítása)
+tamogatas.dat
