@@ -141,6 +141,14 @@ def torlo_indit(prog, varj_pid):
                             close_fds=True, cwd=tempfile.gettempdir())
 
 
+def _ikon(r, prog):
+    try:
+        import logo
+        logo.ablak_ikon(r, Path(prog) / "geodezia_tervezes.ico")
+    except Exception:
+        pass
+
+
 def fut(argv):
     """GeodeziaTervezes.exe --eltavolitas [--csendes] [--adatokkal]"""
     prog = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
@@ -152,6 +160,7 @@ def fut(argv):
             import tkinter as tk
             from tkinter import messagebox
             r = tk.Tk()
+            _ikon(r, prog)
             r.withdraw()
             messagebox.showwarning(NEV, msg)
             r.destroy()
@@ -161,6 +170,7 @@ def fut(argv):
         import tkinter as tk
         from tkinter import ttk
         r = tk.Tk()
+        _ikon(r, prog)
         r.title(f"{NEV} – eltávolítás")
         r.resizable(False, False)
         valasz = {"ok": False}

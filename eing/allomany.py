@@ -13,6 +13,13 @@ Változáskezelés (GML szerkesztési szabályok szakmai útmutató, 2026.09.23.
 import copy, math, re
 from lxml import etree
 
+
+def biztonsagos_ertelmezo():
+    """XML-értelmező a beolvasott GML-hez: nagy állományt is kezel, de külső entitást, DTD-t és hálózati hivatkozást
+    nem tölt be (XXE-védelem)."""
+    return etree.XMLParser(remove_blank_text=False, huge_tree=True, resolve_entities=False, load_dtd=False,
+                           no_network=True)
+
 from . import sema as S
 
 E = "{%s}" % S.EING_NS
@@ -290,14 +297,14 @@ class Allomany:
 
     @classmethod
     def megnyit(cls, ut):
-        fa = etree.parse(ut, etree.XMLParser(remove_blank_text=False, huge_tree=True))
+        fa = etree.parse(ut, biztonsagos_ertelmezo())
         a = cls(fa)
         a.ut = ut
         return a
 
     @classmethod
     def bajtokbol(cls, b):
-        return cls(etree.ElementTree(etree.fromstring(b, etree.XMLParser(huge_tree=True))))
+        return cls(etree.ElementTree(etree.fromstring(b, biztonsagos_ertelmezo())))
 
     def _objektum_elemek(self):
         return [el for el in self.gyoker.iter() if isinstance(el.tag, str) and el.tag.startswith(E)

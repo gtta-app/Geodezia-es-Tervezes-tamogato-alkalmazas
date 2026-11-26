@@ -9,12 +9,17 @@ Windows-alkalmazás földmérő és távközlési tervezői munkákhoz. A Python
 elkészül. Induláskor a kezdőlapon a telepített modulok csempéi látszanak; a kiválasztott modul az egész ablakot
 kitölti (F11: teljes képernyő), a „Kezdőlap” gombbal lehet visszalépni. Modulok:
 
-- **Bemérési dokumentáció:** GNSS-mérésből teljes bemérési dokumentáció (jegyzőkönyv, koordinátajegyzék, DXF).
+- **Bemérési dokumentáció:** GNSS-mérésből teljes bemérési dokumentáció (jegyzőkönyv, koordinátajegyzék, DXF);
+  GNSS-minőségszűrés és az elgépelt pontkódok javítása.
 - **Geodéziai számítások:** tájékozás, sokszögvonal, metszések, hálózatkiegyenlítés, transzformáció,
   domborzatmodell, szöveges mérési és koordinátaállományok (.geo/.coo) olvasása és írása.
 - **E-ING változás:** változási állomány (GML) és változási vázrajz az ingatlan-nyilvántartás E-ING (FTTR)
   rendszeréhez. Részletek: [docs/eing.md](docs/eing.md).
-- **Kitűzés előkészítés:** tervrajzból (DXF/DWG) kitűzendő pontok, keresztező közművek, gáz-védőtávolság.
+- **Kitűzés előkészítés:** tervrajzból (DXF/DWG) kitűzendő pontok, keresztező közművek, gáz-védőtávolság;
+  egykattintásos kitűzési csomag sorszámozott pontkódokkal és terepi vázlattal.
+- **Fotódokumentáció:** a terepi fényképek GPS-helye EOV-ban, párosítás a bemért pontokkal, fényképes melléklet.
+- **Tervezés:** tervrajzból műszaki leírás (saját DOCX-mintába is), helyrajzi szám-érintettség (xlsx, DXF, KMZ),
+  szelvényezett tervlapok papírterekkel, élő kapcsolat a CAD-programmal.
 - **e-közmű SHP → DXF:** az e-közmű adatszolgáltatás rétegezett DXF-be.
 - **Utcakép:** a felhasználó saját API-kulcsával egy külső térképszolgáltató beágyazott utcaképét mutatja, és
   követi a CAD-program nézetét vagy egy megadott koordinátát.
@@ -54,14 +59,16 @@ Szükséges csomagok (mind ingyenes, nyílt forrású):
 - pypdfium2, pypdf, Pillow
 - lxml, shapely
 
-## Telepítő (modulválasztással)
+## Telepítő (csomag- és modulválasztással)
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File epites\telepito_epit.ps1
 ```
 
 Az eredmény egyetlen fájl: `kiadas\GeodeziaTervezes_telepito_<verzió>.exe`. A varázsló lépései: licenc (EUPL-1.2)
-elfogadása, a szükséges modulok kiválasztása, a telepítés helye és a parancsikonok. Rendszergazdai jog nem kell:
+elfogadása, a csomag kiválasztása (**Geodéziai csomag**: bemérés, geodéziai számítások, E-ING, kitűzés, fotódokumentáció;
+**Tervezési csomag**: tervezés, e-közmű, utcakép; a PDF-szerkesztő és a Dokumentum → MD mindkettővel települ), a
+modulok egyenkénti finomhangolása, a telepítés helye és a parancsikonok. Rendszergazdai jog nem kell:
 alapból a `%LOCALAPPDATA%\Programs\GeodeziaTervezes` mappába telepít, és a Windows „Telepített alkalmazások” listájába a
 felhasználó saját ágán regisztrál, onnan el is távolítható.
 
@@ -74,10 +81,11 @@ felhasználó saját ágán regisztrál, onnan el is távolítható.
 - Csendes telepítés:
 
   ```powershell
-  GeodeziaTervezes_telepito_<verzió>.exe --csendes --modulok bemeres,geo,eing [--cel MAPPA] [--nincs-parancsikon] [--nincs-regisztracio]
+  GeodeziaTervezes_telepito_<verzió>.exe --csendes --modulok geodezia [--cel MAPPA] [--nincs-parancsikon] [--nincs-regisztracio]
   ```
 
-  A modulnevek: `bemeres`, `geo`, `eing`, `kituzes`, `kozmu`, `utcakep`, `pdf`, `md` vagy `mind`.
+  Csomagnév (`geodezia`, `tervezes`) és / vagy modulnevek: `bemeres`, `geo`, `eing`, `kituzes`, `foto`, `tervezes`, `kozmu`,
+  `utcakep`, `pdf`, `md`, vagy `mind`.
 - A telepítő nincs kódaláírással ellátva, ezért első indításkor a Windows SmartScreen figyelmeztethet
   („További információ” → „Futtatás mindenképp”).
 

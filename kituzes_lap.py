@@ -49,7 +49,8 @@ class KituzesLap(ttk.Frame):
                           ("Összevonási tűrés [m]", "tures", 6)):
             ttk.Label(s1, text=cim).pack(side="left", padx=(0, 4))
             ttk.Entry(s1, textvariable=self.v[k], width=w).pack(side="left", padx=(0, 12))
-        ttk.Button(s1, text="Mentés (CSV + xlsx + ellenőrző)…", style="Accent.TButton", command=self.ment).pack(side="right")
+        ttk.Button(s1, text="Kitűzési csomag…", style="Accent.TButton", command=self.csomag).pack(side="right")
+        ttk.Button(s1, text="Mentés (CSV + xlsx + ellenőrző)…", command=self.ment).pack(side="right", padx=(0, 6))
         ttk.Button(s1, text="Pontok frissítése", command=self.frissit).pack(side="right", padx=6)
         s2 = ttk.Frame(ok, style="Card.TFrame")
         s2.pack(fill="x", pady=(6, 0))
@@ -57,6 +58,9 @@ class KituzesLap(ttk.Frame):
         ttk.Combobox(s2, textvariable=self.v["sorrend"], values=list(SORREND), state="readonly", width=30).pack(side="left", padx=(0, 14))
         ttk.Label(s2, text="CSV formátum").pack(side="left", padx=(0, 4))
         ttk.Combobox(s2, textvariable=self.v["formatum"], values=list(K.FORMATUMOK.values()), state="readonly", width=56).pack(side="left")
+        self.kodszam = tk.BooleanVar(value=True)
+        ttk.Checkbutton(s2, text="Sorszámozott pontkódok a csomagban (KIT_OSZLOP_01, KIT_AKNA_01 …)",
+                        variable=self.kodszam).pack(side="left", padx=(14, 0))
         for k in ("sorrend",):
             self.v[k].trace_add("write", lambda *_: self.frissit())
 
@@ -543,6 +547,34 @@ class KituzesLap(ttk.Frame):
                                           "Megnyissam a mappát?", parent=self):
             try:
                 os.startfile(os.path.dirname(ut))
+            except OSError:
+                pass
+
+    def csomag(self):
+        """Kitűzési csomag egy mappába: vezérlő-CSV és TXT, xlsx, ellenőrző DXF és szkript, terepi vázlat (PDF)."""
+        import kituzes_csomag as KC
+        if not self.pts:
+            messagebox.showinfo("Kitűzés", "Nincs kitűzendő pont. Tölts be egy rajzot, és jelölj ki rétegeket.", parent=self)
+            return
+        mappa = filedialog.askdirectory(parent=self, initialdir=os.path.dirname(self.fajl.get()),
+                                        title="A kitűzési csomag mappája")
+        if not mappa:
+            return
+        fmt = next(k for k, v in K.FORMATUMOK.items() if v == self.v["formatum"].get())
+        pts = self.pts if self.kk_listaba.get() else self.pts + getattr(self, "kk_pontok", [])
+        nev = os.path.splitext(os.path.basename(self.fajl.get()))[0] + "_kituzes"
+        try:
+            r = KC.csomag(pts, mappa, nev, fmt, os.path.basename(self.fajl.get()),
+                          nyomvonal=KC.vonalak(self.doc, self._beallitas()), kodszamozas=self.kodszam.get())
+        except (OSError, K.Hiba, RuntimeError) as e:
+            messagebox.showwarning("Kitűzés", f"A csomag nem készült el: {e}", parent=self)
+            return
+        self.allapot.set(f"Kitűzési csomag: {mappa} – {r['pontok']} pont, {len(r['fajlok'])} fájl (vezérlő-CSV, TXT, xlsx, "
+                         "DXF, szkript, terepi vázlat).")
+        if messagebox.askyesno("Kitűzés", f"A kitűzési csomag elkészült ({r['pontok']} pont):\n{mappa}\n\n"
+                                          "Megnyissam a mappát?", parent=self):
+            try:
+                os.startfile(mappa)
             except OSError:
                 pass
 

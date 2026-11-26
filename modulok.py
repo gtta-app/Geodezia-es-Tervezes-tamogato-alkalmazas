@@ -8,7 +8,7 @@ modul füle nem jelenik meg a menüben; a program maga egységes, így egy modul
 import json, os, sys
 from pathlib import Path
 
-VERZIO = "1.0.1"
+VERZIO = "1.1.0"
 NEV = "Geodézia és Tervezés támogató alkalmazás"      # a program neve
 NEV_SOROK = ("Geodézia és Tervezés", "támogató alkalmazás")   # két sorban (kezdőlap, telepítő)
 TAMOGATAS_EMAIL = "gttasupport@gmail.com"        # visszajelzés, hibajelentés
@@ -57,8 +57,35 @@ MODULOK = [
     ("utcakep", 4, "Utcakép", "Utcakép a CAD-program nézetéhez vagy koordinátához"),
     ("pdf", 5, "PDF-szerkesztő", "Oldalak, átalakítás, szöveg és aláírás, védelem, tömörítés"),
     ("md", 6, "Dokumentum → MD", "PDF, Word, Excel, képek → Markdown"),
+    ("tervezes", 9, "Tervezés", "Tervrajzból műszaki leírás, hrsz-érintettség, szelvényezett tervlapok"),
+    ("foto", 10, "Fotódokumentáció", "Terepi fényképek helye (GPS) → EOV, párosítás a bemért pontokkal, melléklet"),
 ]
 KULCSOK = [m[0] for m in MODULOK]
+# telepíthető csomagok: kulcs, név, leírás, modulok; a közös eszközök bármelyik csomaggal települnek
+CSOMAGOK = [
+    ("geodezia", "Geodéziai csomag", "Bemérés, geodéziai számítások, E-ING változás, kitűzés, fotódokumentáció",
+     ["bemeres", "geo", "eing", "kituzes", "foto"]),
+    ("tervezes", "Tervezési csomag", "Műszaki leírás, hrsz-érintettség, tervlapok, e-közmű, utcakép",
+     ["tervezes", "kozmu", "utcakep"]),
+]
+KOZOS = ["pdf", "md"]
+# a korábbi változatok modulkészlete (az ennél újabb modul frissítéskor a csomagja szerint kapcsolódik be)
+ELSO_KULCSOK = ["bemeres", "geo", "eing", "kituzes", "kozmu", "utcakep", "pdf", "md"]
+
+
+def csomag_modulok(csomagok):
+    """Csomagkulcsok → modulkulcsok (a közös eszközökkel), MODULOK-sorrendben."""
+    be = set()
+    for k, _, _, mod in CSOMAGOK:
+        if k in csomagok:
+            be |= set(mod)
+    if be:
+        be |= set(KOZOS)
+    return [k for k in KULCSOK if k in be]
+
+
+def modul_csomag(kulcs):
+    return next((k for k, _, _, mod in CSOMAGOK if kulcs in mod), "kozos")
 SORSZAM = {m[0]: m[1] for m in MODULOK}
 BEALLITAS_SORSZAM = 7                     # a Beállítások (fogaskerék) mindig látszik
 
@@ -79,8 +106,13 @@ def betolt(ut=None):
     ut = Path(ut) if ut else fajl()
     try:
         adat = json.loads(ut.read_text(encoding="utf-8-sig"))
-        be = adat.get("modulok") if isinstance(adat, dict) else adat
-        be = [k for k in KULCSOK if k in set(be)]
+        be = set(adat.get("modulok") if isinstance(adat, dict) else adat)
+        ismert = set(adat.get("ismert") or ELSO_KULCSOK) if isinstance(adat, dict) else set(ELSO_KULCSOK)
+        csomagok = {modul_csomag(k) for k in be}
+        for k in KULCSOK:                       # az azóta megjelent modul a felhasználó csomagja szerint bekapcsol
+            if k not in ismert and modul_csomag(k) in csomagok:
+                be.add(k)
+        be = [k for k in KULCSOK if k in be]
         return be or list(KULCSOK)
     except (OSError, ValueError, TypeError, AttributeError):
         return list(KULCSOK)
@@ -91,16 +123,20 @@ def ment(kulcsok, ut=None):
     be = [k for k in KULCSOK if k in set(kulcsok)]
     if not be:
         raise ValueError("Legalább egy modult be kell kapcsolni.")
-    ut.write_text(json.dumps({"verzio": VERZIO, "modulok": be}, ensure_ascii=False, indent=2), encoding="utf-8")
+    ut.write_text(json.dumps({"verzio": VERZIO, "modulok": be, "ismert": list(KULCSOK)}, ensure_ascii=False, indent=2),
+                  encoding="utf-8")
     return be
 
 
 def ertelmez(szoveg):
-    """Parancssori lista („bemeres,geo,eing” vagy „mind”) → kulcsok; ismeretlen névnél ValueError."""
+    """Parancssori lista („bemeres,geo,eing”, csomagnév: „geodezia”, „tervezes”, vagy „mind”) → kulcsok;
+    ismeretlen névnél ValueError. A csomagnév a csomag moduljait és a közös eszközöket jelenti."""
     s = (szoveg or "").strip().lower()
     if s in ("", "mind", "all", "*"):
         return list(KULCSOK)
     kert = [x.strip() for x in s.replace(";", ",").split(",") if x.strip()]
+    cs = {k for k, *_ in CSOMAGOK}
+    kert = [m for x in kert for m in (csomag_modulok([x]) if x in cs else [x])]
     rossz = [x for x in kert if x not in KULCSOK]
     if rossz:
         raise ValueError(f"Ismeretlen modul: {', '.join(rossz)} (lehetséges: {', '.join(KULCSOK)})")

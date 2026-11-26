@@ -16,6 +16,7 @@ import os, queue, re, threading
 import tkinter as tk
 from tkinter import colorchooser, filedialog, messagebox, simpledialog, ttk
 
+import hibauzenet
 import tema as TM
 
 Z = TM.SZ
@@ -1744,7 +1745,7 @@ class PdfLap(ttk.Frame):
                 self._q.put(lambda: self._tom_kesz(legjobb[0], legjobb[1], kepek, cel, eredeti, elerheto=False))
             except Exception as e:
                 self._q.put(lambda e=e: (self.g_tom.state(["!disabled"]),
-                                         self.tom_info.config(text=f"Nem sikerült: {e}", style="Hiba.TLabel")))
+                                         self.tom_info.config(text=f"Nem sikerült: {hibauzenet.szoveg(e)}", style="Hiba.TLabel")))
         threading.Thread(target=munka, daemon=True).start()
 
     def _tom_kesz(self, adat, lepcso, kepek, cel, eredeti, elerheto=True):

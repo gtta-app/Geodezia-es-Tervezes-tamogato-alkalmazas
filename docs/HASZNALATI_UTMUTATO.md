@@ -20,6 +20,12 @@ A program egyetlen Windows-alkalmazásban gyűjti össze a földmérési és tá
 | Utcakép | utcaszintű kép a CAD-program aktuális nézetéhez vagy egy megadott koordinátához |
 | PDF-szerkesztő | oldalak kezelése, átalakítás, szöveg és aláíráskép, számozás, űrlap, jelszavas védelem, tömörítés |
 | Dokumentum → MD | PDF, szövegszerkesztő-, táblázat- és képfájlok átalakítása Markdown szöveggé |
+| Fotódokumentáció | terepi fényképek helye (GPS) EOV-ban, párosítás a bemért pontokkal, fényképes melléklet (PDF, DOCX) és fotójelek a rajzba |
+| Tervezés | tervrajzból műszaki leírás, helyrajzi szám-érintettség (táblázat, DXF, KMZ), szelvényezett tervlapok, élő CAD-kapcsolat |
+
+A modulok két csomagba rendezve telepíthetők: **Geodéziai csomag** (Bemérési dokumentáció, Geodéziai számítások,
+E-ING változás, Kitűzés előkészítés, Fotódokumentáció) és **Tervezési csomag** (Tervezés, e-közmű SHP → DXF, Utcakép). A közös
+eszközök (PDF-szerkesztő, Dokumentum → MD) bármelyik csomaggal települnek.
 
 A program a munkát segíti, de nem helyettesíti a szakember döntését. A földmérési munkarészek (változási állomány,
 változási vázrajz, bemérési dokumentáció) szakmai tartalmáért és jogszabályszerűségéért az azokat aláíró szakember felel.
@@ -48,8 +54,10 @@ A program egyetlen telepítőfájlként érkezik: `GeodeziaTervezes_telepito_<ve
 1. **Üdvözöljük.** Rövid ismertető a programról és a telepítőcsomag méretéről. Kattintson a „Tovább >” gombra.
 2. **Licencszerződés.** A program az Európai Unió nyílt forráskódú licence (EUPL-1.2) alatt érhető el. Olvassa el,
    jelölje be az „Elfogadom a licencszerződés feltételeit” négyzetet, majd „Tovább >”.
-3. **Modulok kiválasztása.** Jelölje be a szükséges modulokat. A „Mind” és az „Egyik sem” gomb mindet be- vagy
-   kikapcsolja. A Beállítások (AI-kapcsolatok, cégadatok) mindig elérhetők.
+3. **Csomagok és modulok.** Válassza ki a csomagot: „Geodéziai csomag”, „Tervezési csomag”, vagy mindkettőt. A csomag
+   bejelölése bekapcsolja a moduljait és a közös eszközöket (PDF-szerkesztő, Dokumentum → MD); alatta a modulok
+   egyenként is ki-be kapcsolhatók. A „Mind” és az „Egyik sem” gomb mindet be- vagy kikapcsolja. A Beállítások
+   (AI-kapcsolatok, cégadatok) mindig elérhetők.
 4. **Telepítés helye.** Alapértelmezés: `%LOCALAPPDATA%\Programs\GeodeziaTervezes`. Másik mappát a „Tallózás…” gombbal
    választhat (üres vagy új mappa legyen). Itt kapcsolható ki a „Parancsikon az Asztalon” és a „Parancsikon a Start
    menüben”. A lap mutatja a szükséges és a szabad helyet. Kattintson a „Telepítés” gombra.
@@ -83,13 +91,13 @@ megvédte a számítógépet”). Ilyenkor:
 Tömeges vagy próbatelepítéshez a telepítő parancssorból, ablak nélkül is futtatható:
 
 ```
-GeodeziaTervezes_telepito_<verzió>.exe --csendes --modulok bemeres,geo,eing [--cel MAPPA] [--nincs-parancsikon] [--nincs-regisztracio] [--indit]
+GeodeziaTervezes_telepito_<verzió>.exe --csendes --modulok geodezia [--cel MAPPA] [--nincs-parancsikon] [--nincs-regisztracio] [--indit]
 ```
 
 | Kapcsoló | Jelentés |
 |---|---|
 | `--csendes` | telepítés párbeszédablak nélkül |
-| `--modulok` | a bekapcsolt modulok vesszővel: `bemeres`, `geo`, `eing`, `kituzes`, `kozmu`, `utcakep`, `pdf`, `md`, vagy `mind` (alapértelmezés: mind) |
+| `--modulok` | csomag (`geodezia`, `tervezes`) és / vagy modulok vesszővel: `bemeres`, `geo`, `eing`, `kituzes`, `foto`, `tervezes`, `kozmu`, `utcakep`, `pdf`, `md`, vagy `mind` (alapértelmezés: mind). A csomagnév a csomag moduljait és a közös eszközöket jelenti |
 | `--cel MAPPA` | a telepítési mappa (alapértelmezés: `%LOCALAPPDATA%\Programs\GeodeziaTervezes`) |
 | `--nincs-parancsikon` | nem készül parancsikon az Asztalon és a Start menüben |
 | `--nincs-regisztracio` | nem kerül a „Telepített alkalmazások” listájába |
@@ -104,8 +112,9 @@ naplók) a frissítés után is megmaradnak.
 
 ### Kézi keresés
 
-1. Nyissa meg a Beállítások › Névjegy lapot.
-2. Kattintson a „Frissítések keresése” gombra.
+1. Kattintson a kezdőlap alján a **„Frissítések keresése”** feliratra, vagy egy modulban a fejléc jobb oldalán a
+   frissítés ikonra (két körbeforgó nyíl). Ugyanez a Beállítások › Névjegy lapon is megtalálható.
+2. A keresés a háttérben fut (a felirat ilyenkor „Keresés…”).
 3. Ha a program naprakész, ezt írja ki: „A program naprakész (<verzió>).” Ha van újabb, „Új változat érhető el:
    <verzió>”, és megnyílik a „Frissítés” ablak a kiadás leírásával.
 4. A „Frissítés most” gombbal a program a hivatalos kiadási oldalról letölti az új telepítőt (haladásjelzővel), majd
@@ -425,6 +434,23 @@ DXF-rajzot lapokra osztva, jegyzőkönyvet, nyilatkozatot, műszaki leírást, k
 - Mérési fájl (.txt vagy .csv), soronként: `pontszám, Y (E), X (N), magasság, kód`. Elválasztó: pontosvessző, vessző,
   tabulátor vagy szóköz. Az első, nem értelmezhető sort (fejléc) a program kihagyja.
 - Nem kötelező: szakági terv vagy alaptérkép DXF-ben – a bemérés rajzához hozzáolvasztja.
+- Nem kötelező: GNSS-minőségi adat – NMEA-napló (GGA/GSA/GST mondatok) vagy a vezérlő exportja (CSV/TXT fejléccel:
+  pontszám, PDOP, HRMS/VRMS, megoldás / státusz). Ha üres, a program a mérési fájl saját minőségi oszlopait nézi
+  (ha vannak).
+
+### GNSS-minőségszűrés
+
+Betöltéskor a program pontonként ellenőrzi a megoldás típusát (fix / float / egyéb), a PDOP-t és a vízszintes
+RMS-t. A küszöbök az „Adatok” keret alján állíthatók („GNSS-szűrés: PDOP ≤ 3”, „vízszintes RMS ≤ 0,05 m”). A gyenge
+pontok a „Pontok” fülön narancs színnel jelennek meg, az „Ellenőrző jelentés” végén pedig „GNSS-MINŐSÉG” szakasz
+sorolja fel őket az okkal együtt.
+
+A **„gyenge (float, nagy PDOP / RMS) pontok kihagyása”** kapcsolóval a gyenge pontok sem a rajzba, sem a
+jegyzőkönyvekbe nem kerülnek; a jelentés felsorolja a kihagyottakat. Alapból ki van kapcsolva: a program jelez, de
+nem dönt Ön helyett.
+
+> **Tipp:** NMEA-naplónál a pontokat a program helyzet szerint párosítja (a mért pont közelében rögzített epochák
+> átlaga). A vezérlő exportjánál a pontszám szerint.
 
 > **Tipp:** Az oszlopelválasztót (pontosvessző, tabulátor, vessző, szóköz) és a tizedesjelet (pont vagy vessző) a program
 > felismeri; a tizedes rész nem vész el, akkor sem, ha a vessző egyszerre elválasztó és tizedesjel. Ha mégis
@@ -449,6 +475,11 @@ A program a kódokat kis- és nagybetűtől, ékezettől függetlenül ismeri fe
 | Akna külső körvonala | aknab, aknak |
 
 Az Ön által besorolt új kódokat a program megjegyzi, és a későbbi méréseknél is használja.
+
+**Elgépelt kódok.** Ha egy ismeretlen kód nagyon hasonlít egy ismertre (pl. `OSZLPO` → `oszlop`, `nyomvnal` →
+`nyomvonal`), a „Kódok” fülön mellette „elgépelés? → …” javaslat áll. A **„Hasonló kódok javítása”** gomb egy
+kattintással beállítja mindet; a „Besorolás alkalmazása” véglegesíti. Bekötött AI esetén az „Ismeretlen kódok
+besorolása” a maradékra is javaslatot tesz.
 
 ### A képernyő
 
@@ -1115,7 +1146,25 @@ keresztezési pontokat, a gázvezeték mellé védőtávolság-pontokat ad.
    koordináták; figyelmeztet a 45°-nál laposabb keresztezésre).
 5. Nézze át a jobb oldali **„Kitűzendő pontok”** listát és az előnézetet. A felesleges pontok a „Kijelölt pontok
    törlése (Delete)” gombbal törölhetők, a „Törölt pontok vissza” visszahozza őket.
-6. **„Mentés (CSV + xlsx + ellenőrző)…”**.
+6. **„Kitűzési csomag…”** (egy kattintással mindent egy mappába), vagy **„Mentés (CSV + xlsx + ellenőrző)…”**
+   (csak a koordinátalista és a kísérőfájlok).
+
+### Kitűzési csomag
+
+A „Kitűzési csomag…” gomb a választott mappába egyszerre elkészíti:
+
+| Fájl | Tartalom |
+|---|---|
+| `<rajz>_kituzes.csv` | a GNSS-vezérlőbe tölthető lista (Point Name, E, N, Elev, Code) |
+| `<rajz>_kituzes_koord_list.txt` | táblázat fejléccel (Pontszám, EOV Y, EOV X, mBf, Pontkód) |
+| `<rajz>_kituzes.xlsx` | a pontok táblázata |
+| `<rajz>_kituzes_pontok.dxf`, `_ellenorzes.scr` | ellenőrzéshez a tervre rátölthető pontok |
+| `<rajz>_kituzes_vazlat.pdf` | terepi kitűzési vázlat: áttekintő lap, sűrű területen 1:1000-es részletlapok, a végén pontlista |
+
+A **„Sorszámozott pontkódok a csomagban”** kapcsolóval a pontkód kategóriánként sorszámozott: `KIT_OSZLOP_01`,
+`KIT_AKNA_01`, `KIT_SZEKRENY_01`, `KIT_MEGSZAKITO_01`, `KIT_TORES_01` (nyomvonal-töréspont), `KIT_KERESZT_GAZ_01`
+(közműkeresztezés), `KIT_VT_GAZ_01` (védőtávolság határa). A pontszám nem változik. A kategóriát a program a pont
+kódjából, rétegéből és forrásából ismeri fel.
 
 > **Figyelem:** A védőtávolságot mindig a vonatkozó előírás és az üzemeltető nyilatkozata szerint ellenőrizze.
 
@@ -1144,6 +1193,119 @@ KITUZES_PSZ, közműpontok KITUZES_KOZMU_<fajta> rétegen), és ha kérte: `_koz
 | „Ismétlődő pontszám: …” | ellenőrizze az attribútumból vett pontszámokat |
 | „A rajzban nincs valódi tervmagasság…” | a kimenetben a magasság üresen marad |
 | „A DWG átalakításához CAD-program kell…” | mentse a rajzot DXF-be, és azt adja meg |
+
+## Fotódokumentáció
+
+### Mire való?
+
+A terepen készített fényképek (telefon, fényképezőgép) helyadatából (EXIF GPS) EOV-koordinátát számol, a fényképet a
+legközelebbi bemért ponthoz vagy oszlophoz rendeli, és fényképes mellékletet készít. A Geodéziai csomag része.
+
+### Munkamenet
+
+
+1. **„Fényképek kiválasztása…”** – a helyadatot (GPS) tartalmazó fényképek.
+2. **„Bemért pontok”** (nem kötelező): koordinátajegyzék (txt/csv) vagy DXF (pontok, blokkok). A program minden
+   fényképhez a legközelebbi pontot ajánlja (legfeljebb a megadott távolságon belül). A telefonos helymeghatározás
+   3–10 m pontos, ezért a párosítás javaslat: a bizonytalanokat „?” jelöli.
+3. Kimenetek: **PDF-melléklet** (fénykép, sorszám, pont, távolság, EOV, irány, dátum, kis helyszínrajz),
+   **DOCX-melléklet**, és **fotójelek a rajzba** (DXF: `FOTO` blokk az irány szerint elforgatva, felirattal; ha a
+   pontok DXF-ből jöttek, annak másolatába).
+
+## Tervezés
+
+### Mire való?
+
+Tervrajzból (DXF, vagy DWG a gépen lévő CAD-programmal átalakítva) három feladat, külön füleken: műszaki leírás,
+helyrajzi szám-érintettség és szelvényezett tervlapok. Több fülön is van élő kapcsolat a
+futó CAD-programmal.
+
+### Műszaki leírás
+
+1. **„Tervrajz (DXF / DWG)”** – a terv. **„Leírás típusa”**: tervezési, geodéziai vagy általános (mennyiségek).
+2. **„Rétegprofil”** (jobbra): melyik réteg vagy blokk mit jelent (gerinc, leágazás, légkábel, földkábel, alépítmény,
+   védőcső, oszlop, akna, kötés, szekrény, igényhely, mért pont, helyrajzi szám, utcanév, meglévő közmű, közút).
+   Minták `;` jellel, `*` helyettesítővel, kis- és nagybetűtől függetlenül (pl. `*gerinc*; T_KABEL*`). A program az
+   e-közmű-kódos (`HI1_…`, `2CON_…`) és a nyilvántartott (`inv_…`) rétegeket nem számítja tervezettnek – ezek a
+   „meglévő közmű” kategóriába tartozhatnak. „Alapértékek”: a beépített minták.
+3. Töltse ki az **„Adatok”** mezőit (projekt, megrendelő, település, tervező, jogosultság…).
+4. **„Adatok kinyerése a rajzból”**: a hosszak, darabszámok, helyrajzi számok, utcák és a keresztezések (a tervezett
+   nyomvonal és a meglévő közművek / közutak metszéspontjai) a „Kinyert adatok” mezőbe kerülnek. Ellenőrizze őket.
+5. **„Műszaki leírás készítése…”**: DOCX-dokumentum (szövegszerkesztővel nyitható). A szöveg csak a rajzból kiolvasott tényekből és a megadott
+   mezőkből áll – amit a rajz nem tartalmaz, azt a program nem írja bele.
+
+**Saját forma.** A „Saját DOCX-minta” mezőben megadott dokumentumba a program a `{{helyőrző}}` alakú mezőket tölti ki
+(lista: „Használható helyőrzők”). A `{{tartalom}}`, `{{mennyisegek}}`, `{{hrsz_tabla}}`, `{{keresztezesek}}`
+helyőrzőt külön bekezdésbe írja: ezek helyére egész fejezet, illetve táblázat kerül. A **„Mintából sablon…”** egy kész,
+kitöltött műszaki leírásból készít sablont: megadja, milyen szöveg áll a mintában az egyes adatok helyén, és a
+program ezeket helyőrzőre cseréli (AI nélkül). A kitöltetlenül maradt helyőrzőket a program a végén felsorolja.
+
+### Hrsz-érintettség
+
+**Telekforrás.** A telkek két helyről jöhetnek:
+- **„Telkek GML-ből”** – az ingatlan-nyilvántartási adatszolgáltatás GML-állománya (amelyet az E-ING modul is
+  megnyit). Ebben a földrészletek eleve zárt sokszögek, helyrajzi számmal: lezárás és feliratkeresés nem kell, az
+  eredmény a legpontosabb. A nyomvonal a tervrajzból jön; ha a nyomvonal az adatszolgáltatás területén kívül is
+  halad, a program ezt jelzi (ott az érintettség nem állapítható meg).
+- **A tervrajz telekhatár- és hrsz-rétegei** – ha nincs GML. Ilyenkor a program a vonalakból épít zárt telkeket
+  (lásd lent).
+
+1. Adja meg a tervrajzot és a rétegeket: **telekhatár**, **helyrajzi szám** feliratok, **nyomvonal**. A
+   „Rétegjavaslat” a rétegnevek alapján kitölti őket (ellenőrizze!); a „CAD-kijelölésből” a CAD-programban kijelölt
+   elemek rétegeit veszi át.
+2. **„Védősáv (fél szélesség)”**: a nyomvonal két oldalán ennyi méter számít érintett területnek.
+3. **Közterületek lezárása.** Az utcák sarkainál nyitva maradt telektömböket a program az úthálózatból képzett
+   sávval zárja le (a sáv fél szélessége 5 m):
+   - **„Útrétegek a rajzból”** (internet nélkül): a rajz útburkolat-, közút- vagy úttengely-rétegei (pl. `*BURKOLAT*;
+     KOZUT*`). Ha a rajzban van ilyen, ez a megbízhatóbb.
+
+   A sávba eső, illetve a széles utcáknál a sáv és a telkek közé eső keskeny (az úttól legfeljebb 15 m-re lévő),
+   helyrajzi szám nélküli sokszögeket a program közterületnek veszi; a valódi telkeket (helyrajzi számmal) nem
+   sorolja át.
+   - **„… OpenStreetMap-úthálózattal is”**: az OpenStreetMap-úthálózat, elsősorban a **helyi kivonatból** (internet
+     nélkül, lásd lent). Ha nincs helyi kivonat, és a „ha nincs helyi kivonat: élő lekérdezés” be van kapcsolva, a
+     program élőben kérdez: csak a terület befoglaló téglalapja megy ki, egyetlen lekérdezéssel; az eredményt a program 30 napig megőrzi, és ugyanarra a
+     területre nem kérdez újra. A szervereket kíméli: két lekérdezés között legalább 10 másodperc telik el, a
+     „túl sok kérés” vagy túlterhelés választ adó szervert a megadott ideig (legalább 5 percig) nem keresi, túl nagy
+     területre nem kérdez, és ha a szerver nem válaszol, legfeljebb egyszer próbálja a tartalék szervereket – így a
+     program miatt nem kerül letiltásra. Ha egyik sem érhető el (kb. 75 másodpercen belül), OSM nélkül számol és ezt
+     jelzi. Használatakor a kimeneten feltünteti: „© OpenStreetMap-közreműködők (ODbL)”.
+4. **„Számítás és mentés…”**: a program a telekhatárokból zárt telkeket épít, és csak az a telek érvényes, amelyben
+   pontosan egy helyrajzi szám áll. A 0 vagy 2+ feliratú telket nem találgatja, hanem „ELLENŐRIZENDŐ” sorként és a
+   rajzon piros körrel jelöli. A nyomvonal zárt telken kívül futó részét is jelzi.
+5. Kimenetek: táblázat (xlsx: szelvény-tól/-ig, hrsz, hossz, terület, megjegyzés; „Ellenőrizendő” munkalap), a rajz
+   másolata az érintett telkek sraffozásával és a hibahelyekkel (DXF), és földgömb-nézegetőben megnyitható KMZ.
+6. **„Hibahelyek berajzolása a CAD-programba”**: a futó CAD-program nyitott rajzába rajzolja a hibahelyeket az
+   `ELLENORZENDO_HRSZ` rétegre, és odanagyít. A rajzot nem menti.
+
+**Helyi OSM-kivonat (internet nélkül).** Töltse le egyszer az OpenStreetMap-adatok országos kivonatát
+shapefile-formában (a fájl neve jellemzően `hungary-latest-free.shp.zip`, kb. 630 MB; az OpenStreetMap-kivonatokat
+közlő letöltőoldalakon naponta frissül), majd a Hrsz-érintettség fülön kattintson a **„Helyi OSM-kivonat
+importálása…”** gombra, és válassza ki a ZIP-et. A program csak az úthálózat-réteget csomagolja ki (kb. 450 MB a
+gépen) és indexeli (kb. 1–2 perc). Ezután a lezárás internet és lekérdező szerver nélkül fut, egy település
+környékére néhány tized másodperc alatt; a forrásmegjelölésben „helyi kivonat (<dátum>)” áll. Frissítéshez töltse le
+és importálja újra (pl. évente).
+
+> **Tipp:** Tapasztalat egy valódi településen (12 km tervezett nyomvonal, 277 érintett telek): a helyi kivonattal az
+> ellenőrizendő helyek száma 39-ről 19-re csökkent, az érintett telkek listája nem változott, a számítás kb. 3,5
+> másodperc.
+
+> **Figyelem:** Ingyenes, országos, hivatalos telekhatár-adat nincs; a telkek a rajz telekhatár-rétegéből (a
+> munkához kapott alaptérképből) jönnek. Az OpenStreetMap csak az utcák helyét adja, telekhatárt nem.
+
+### Tervlapok (papírtér)
+
+1. Adja meg a tervrajzot, a **nyomvonal-rétegeket**, és ha kell, a **közút-rétegeket** (vonalak vagy zárt felületek).
+2. Mód: **„a teljes nyomvonal”**, vagy **„csak a közutat érintő szakaszok”** (a közúttól a „Közút-távolság”-on
+   belül futó részek, a „Ráhagyás”-sal meghosszabbítva).
+3. Papír (A4–A1 fekvő), méretarány, átfedés a lapok között, szelvényjel-köz, és hogy a lapok a nyomvonal irányába
+   forduljanak-e.
+4. **„Tervlapok készítése…”**: a rajz másolatába a modelltérben lapkeretek (`TERVLAP_KERET`, lapszámmal) és
+   szelvényjelek (`SZELVENY`, `0+000`, `0+100` …), és minden laphoz egy papírtér (`L01`, `L02` …) nézetablakkal,
+   lapszámmal, szelvénytartománnyal, méretaránnyal és északjellel. Ha a nyomvonal több különálló részből áll,
+   mindegyik saját szelvényezést kap („2. rész 0+000”).
+
+> **Tipp:** Ha a lista „a nyomvonal kilóg!” jelzést ad, válasszon kisebb méretarányszámot vagy nagyobb papírt.
 
 ## e-közmű SHP → DXF
 

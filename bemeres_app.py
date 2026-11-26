@@ -16,6 +16,9 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
+import hibauzenet
+hibauzenet.telepit()                       # érthető hibaüzenetek (pl. „a fájl nyitva van egy másik programban”)
+
 import bemeres as B
 import geo_lap
 import kituzes_lap
@@ -56,6 +59,7 @@ SZIN = {"nyomvonal": "#2a6fb0", "vedocso": "#c0392b", "vedocso_marker": "#c0392b
         "n1": "#1e8449", "n2": "#6c3483", "oszlop": "#555555", "akna": "#555555"}
 MEZOK = [  # kulcs, felirat, alapérték, tallózás
     ("meres", "Mérési fájl (txt/csv)", "", "fajl"),
+    ("minoseg", "GNSS-minőségi adat (nem kötelező)", "", "fajl"),
     ("alapterkep", "Szakági terv / alaptérkép (DXF)", "", "dxf"),
     ("ki", "Kimeneti mappa", "", "mappa"),
     ("telepules", "Település", "", None),
@@ -287,6 +291,7 @@ class Folap:
         self.beall_sor = self._link(lab, "", "Beállítások", lambda: self.select(modulok.BEALLITAS_SORSZAM))
         self.sugo_sor = self._link(lab, "", "Súgó", self.sugo, oldal="right")
         self.vissza_sor = self._link(lab, "", "Visszajelzés, hibajelentés", self.visszajelzes, oldal="right")
+        self.friss_sor = self._link(lab, "", "Frissítések keresése", self.frissites_kattint, oldal="right")
         self.ai_sor = None
         # ---- modulnézet
         self.modul = T.regisztral(tk.Frame(app), "hatter")
@@ -306,6 +311,8 @@ class Folap:
                                    tipp="Súgó (használati útmutató)")
         self.sav_vissza = self._link(self.sav, "", "", self.visszajelzes, oldal="right", szerep="oldalsav",
                                      tipp="Visszajelzés, hibajelentés")
+        self.sav_friss = self._link(self.sav, "", "", self.frissites_kattint, oldal="right", szerep="oldalsav",
+                                    tipp="Frissítések keresése")
         T.regisztral(tk.Frame(self.modul, height=1), "keret").pack(fill="x")
         kulso = ttk.Frame(self.modul, padding=(T.P(12), T.P(10), T.P(12), 0))
         kulso.pack(fill="both", expand=True)
@@ -450,6 +457,31 @@ class Folap:
         x.bind("<Button-1>", lambda e: s.destroy())
         self._friss_sav = s
 
+    def frissites_kattint(self):
+        """Frissítések keresése kattintásra: új változatnál a frissítési ablak, különben rövid visszajelzés."""
+        import modulok as MOD_
+        if getattr(self, "_friss_folyik", False):
+            return
+        self._friss_folyik = True
+        try:
+            self.friss_sor["szoveg"].configure(text="Keresés…")
+        except (AttributeError, KeyError, TypeError, tk.TclError):
+            pass
+
+        def kesz(r):
+            self._friss_folyik = False
+            try:
+                self.friss_sor["szoveg"].configure(text="Frissítések keresése")
+            except (AttributeError, KeyError, TypeError, tk.TclError):
+                pass
+            if isinstance(r, Exception):
+                messagebox.showwarning("Frissítések", f"A keresés nem sikerült:\n{r}", parent=self.app)
+            elif r is None:
+                messagebox.showinfo("Frissítések", f"A program naprakész ({MOD_.VERZIO}).", parent=self.app)
+            else:
+                self.app.frissites_ablak(r)
+        self.app.frissites_keres(kezi=True, kesz=kesz)
+
     def visszajelzes(self):
         import visszajelzes
         visszajelzes.ablak(self.app, self.app, hibanaplo=HERE / "bemeres_app_hiba.log")
@@ -489,7 +521,7 @@ class Folap:
             e["szoveg"].configure(fg=c["szoveg"])
             e["leiras"].configure(fg=c["halvany"])
         for e in (self.tema_sor, self.beall_sor, self.vissza_sor, self.sugo_sor, self.vissza, self.fs_sor,
-                  self.sav_beall, self.sav_vissza, self.sav_sugo):
+                  self.sav_beall, self.sav_vissza, self.sav_sugo, self.friss_sor, self.sav_friss):
             hat = c["nav_hover"] if e["hover"] else c[e["szerep"]]
             for w in (e["sor"], e["ikon"], e["szoveg"]):
                 w.configure(bg=hat)
@@ -512,9 +544,8 @@ class App(tk.Tk):
         super().__init__()
         T.skala_beallit(self)
         self.title(modulok.NEV)
-        if IKON.exists():
-            with contextlib.suppress(tk.TclError):
-                self.iconbitmap(str(IKON))
+        import logo
+        logo.ablak_ikon(self, IKON)                 # minden ablakon (párbeszédablakok is) a program ikonja
         w, h = min(T.P(1320), self.winfo_screenwidth() - 60), min(T.P(840), self.winfo_screenheight() - 90)
         self.geometry(f"{w}x{h}+20+10")
         self.minsize(T.P(1000), T.P(620))
@@ -684,6 +715,12 @@ class App(tk.Tk):
         self.folap.add(self.beall, "Beállítások", "", leiras=LEIRAS.get("Beállítások", ""), lent=True)
         self.eing = eing_lap.EingLap(self.folap.tartalom, self, str(HERE))
         self.folap.add(self.eing, "E-ING változás", "", leiras=LEIRAS.get("E-ING változás", ""), menu_elott=2)
+        import tervezes_lap
+        self.tervezes = tervezes_lap.TervezesLap(self.folap.tartalom, self, str(HERE))
+        self.folap.add(self.tervezes, "Tervezés", "", leiras=LEIRAS.get("Tervezés", ""), menu_elott=3)
+        import foto_lap
+        self.fotodok = foto_lap.FotoLap(self.folap.tartalom, self, str(HERE))
+        self.folap.add(self.fotodok, "Fotódokumentáció", "", leiras=LEIRAS.get("Fotódokumentáció", ""), menu_elott=2)
         self.folap.elrejt(modulok.rejtett_sorszamok(modulok.betolt()))   # a telepítéskor / beállításokban választott modulok
         lat = self.folap.latható_modulok()
         if len(lat) == 1:                                            # egyetlen modul: rögtön az nyílik meg
@@ -692,7 +729,7 @@ class App(tk.Tk):
         bal.pack(side="left", fill="y")
         urlap = ttk.LabelFrame(bal, text="Adatok", padding=10, style="Card.TLabelframe")
         urlap.pack(fill="x")
-        hosszu = [m for m in MEZOK if m[0] in ("meres", "alapterkep", "ki", "telepules", "projekt", "hely")]
+        hosszu = [m for m in MEZOK if m[0] in ("meres", "minoseg", "alapterkep", "ki", "telepules", "projekt", "hely")]
         rovid = [m for m in MEZOK if m not in hosszu]
         for i, (k, felirat, alap, tall) in enumerate(hosszu):
             ttk.Label(urlap, text=felirat).grid(row=i, column=0, sticky="w", pady=2)
@@ -709,6 +746,19 @@ class App(tk.Tk):
             ttk.Label(urlap, text=felirat).grid(row=r, column=c, sticky="w", pady=2, padx=(0 if c == 0 else 8, 0))
             self.v[k] = tk.StringVar(value=self.allapot.get("mezok", {}).get(k, alap))
             ttk.Entry(urlap, textvariable=self.v[k], width=13).grid(row=r, column=c + 1, sticky="we", padx=4)
+        # GNSS-minőségszűrés: küszöbök és a gyenge pontok kihagyása
+        gq = self.allapot.setdefault("gnss_minoseg", {"pdop": "3", "hrms": "0.05", "kihagy": False})
+        sor = ttk.Frame(urlap, style="Card.TFrame")
+        sor.grid(row=len(hosszu) + (len(rovid) + 1) // 2, column=0, columnspan=6, sticky="w", pady=(6, 0))
+        ttk.Label(sor, text="GNSS-szűrés: PDOP ≤").pack(side="left")
+        self.gq_pdop = tk.StringVar(value=gq.get("pdop", "3"))
+        ttk.Entry(sor, textvariable=self.gq_pdop, width=5).pack(side="left", padx=(4, 10))
+        ttk.Label(sor, text="vízszintes RMS ≤ [m]").pack(side="left")
+        self.gq_hrms = tk.StringVar(value=gq.get("hrms", "0.05"))
+        ttk.Entry(sor, textvariable=self.gq_hrms, width=6).pack(side="left", padx=(4, 10))
+        self.gq_kihagy = tk.BooleanVar(value=bool(gq.get("kihagy", False)))
+        ttk.Checkbutton(sor, text="gyenge (float, nagy PDOP / RMS) pontok kihagyása", variable=self.gq_kihagy,
+                        style="Card.TCheckbutton").pack(side="left")
         gombok = ttk.LabelFrame(bal, text="Műveletek", padding=10, style="Card.TLabelframe")
         gombok.pack(fill="x", pady=10)
         gombok.columnconfigure((0, 1), weight=1, uniform="g")
@@ -758,6 +808,7 @@ class App(tk.Tk):
             self.tabla.heading(c, text=t)
             self.tabla.column(c, width=w, anchor="w" if c in ("kod", "jelleg") else "e")
         T.ujrarajzolo(lambda: self.tabla.tag_configure("ismeretlen", background=T.SZ["rossz_sor"]))()
+        T.ujrarajzolo(lambda: self.tabla.tag_configure("gyenge", foreground=T.SZ["figyelem"]))()
         sb = ttk.Scrollbar(f1, command=self.tabla.yview)
         self.tabla.configure(yscrollcommand=sb.set)
         sb.pack(side="right", fill="y")
@@ -846,8 +897,10 @@ class App(tk.Tk):
         try:
             kezdo = int(self.v["kezdo_pontszam"].get() or 1)
             fo = self._formatum()
+            self.gnss = self._gnss_minoseg(f, fo)
+            self.kizar = set(self.gnss["gyenge"]) if self.gnss and self.gq_kihagy.get() else set()
             self.pts, self.a, figy = B.elemez(f, self.kod_extra, kezdo=kezdo, elvalaszto=fo["elvalaszto"],
-                                              tizedes=fo["tizedes"])
+                                              tizedes=fo["tizedes"], kizar=self.kizar)
         except Exception as e:
             messagebox.showerror("Hiba", str(e))
             return
@@ -861,6 +914,9 @@ class App(tk.Tk):
         else:
             self.lapok = []
             self.jelentes = "Nincs nyomvonal-pont a mérésben. Nézd meg a Kódok fület – az ismeretlen kódokat be kell sorolni."
+        if self.gnss:
+            import gnss_minoseg as GQ
+            self.jelentes += "\n\nGNSS-MINŐSÉG\n" + "\n".join(GQ.jelentes_sorok(self.gnss))
         self._ir(self.jel_txt, self.jelentes)
         self._tabla()
         self._kodlap()
@@ -872,12 +928,37 @@ class App(tk.Tk):
         if ism:
             self.fulek.select(self.kodlap)
 
+    def _gnss_minoseg(self, meres, fo):
+        """A GNSS-minőség ellenőrzése: a megadott NMEA / kontroller-export, vagy a mérési fájl saját minőségi
+        oszlopai alapján. Vissza: az eredmény, vagy None (nincs minőségi adat)."""
+        import gnss_minoseg as GQ
+        try:
+            kuszob = {"pdop": float(self.gq_pdop.get().replace(",", ".") or 3),
+                      "hrms": float(self.gq_hrms.get().replace(",", ".") or 0.05)}
+        except ValueError:
+            raise B.Hiba("A GNSS-szűrés küszöbei számok legyenek (pl. PDOP 3, RMS 0,05).")
+        self.allapot["gnss_minoseg"] = {"pdop": self.gq_pdop.get(), "hrms": self.gq_hrms.get(),
+                                        "kihagy": bool(self.gq_kihagy.get())}
+        nyers = B.beolvas(meres, lambda m: None, self.kod_extra, fo["elvalaszto"], fo["tizedes"])
+        forras = self.v["minoseg"].get().strip()
+        try:
+            r = GQ.ellenoriz(nyers, forras or meres, kuszob)
+        except Exception as e:
+            if forras:
+                raise B.Hiba(f"A GNSS-minőségi adat nem olvasható: {e}")
+            return None
+        if not forras and len(r.get("nincs_adat", [])) == len(nyers):
+            return None                                   # a mérési fájlban nincs minőségi oszlop: nincs mit jelezni
+        return r
+
     def _tabla(self):
         self.tabla.delete(*self.tabla.get_children())
         szam = {c["meres"]: c for c in self.a["csomopontok"] if c["meres"]}
+        gyenge = set((getattr(self, "gnss", None) or {}).get("gyenge", []))
         for p in self.pts:
             c = szam.get(p["psz"])
-            self.tabla.insert("", "end", tags=() if p["fajta"] else ("ismeretlen",), values=(
+            self.tabla.insert("", "end", tags=(() if p["fajta"] else ("ismeretlen",)) + (("gyenge",) if p["psz"] in gyenge
+                                                                                          else ()), values=(
                 c["n"] if c else "", p["psz"], f"{p['y']:.3f}", f"{p['x']:.3f}", f"{p['z']:.3f}", p["kod"],
                 c["jelleg"] if c else FAJTA_NEV.get(p["fajta"] or "", "") if p["fajta"] else "ISMERETLEN KÓD"))
 
@@ -887,6 +968,7 @@ class App(tk.Tk):
         ttk.Label(self.kodlap, text="A mérésben előforduló kódok és besorolásuk. A módosítás megmarad a következő "
                                     "mérésekhez is.").grid(row=0, column=0, columnspan=4, sticky="w", pady=(0, 6))
         self.kodvalaszto = {}
+        self.kod_hasonlo = {}
         db = {}
         for p in self.pts:
             db[p["kod"]] = db.get(p["kod"], 0) + 1
@@ -899,9 +981,27 @@ class App(tk.Tk):
             cb.grid(row=i, column=2, padx=6, pady=1)
             self.kodvalaszto[kod] = var
             if fajta is None:
-                ttk.Label(self.kodlap, text="ismeretlen", style="Hiba.TLabel").grid(row=i, column=3, sticky="w")
-        ttk.Button(self.kodlap, text="Besorolás alkalmazása", command=self.kod_alkalmaz).grid(
-            row=len(db) + 1, column=2, sticky="e", pady=8)
+                h = B.hasonlo_kod(kod, self.kod_extra)
+                if h:
+                    self.kod_hasonlo[kod] = h
+                    ttk.Label(self.kodlap, text=f"elgépelés? → {h[0]} ({FAJTA_NEV.get(h[1], h[1])})",
+                              style="Figy.TLabel").grid(row=i, column=3, sticky="w")
+                else:
+                    ttk.Label(self.kodlap, text="ismeretlen", style="Hiba.TLabel").grid(row=i, column=3, sticky="w")
+        g = ttk.Frame(self.kodlap)
+        g.grid(row=len(db) + 1, column=0, columnspan=4, sticky="e", pady=8)
+        if self.kod_hasonlo:
+            ttk.Button(g, text=f"Hasonló kódok javítása ({len(self.kod_hasonlo)})", command=self.kod_hasonlo_elfogad
+                       ).pack(side="left", padx=(0, 6))
+        ttk.Button(g, text="Besorolás alkalmazása", command=self.kod_alkalmaz).pack(side="left")
+
+    def kod_hasonlo_elfogad(self):
+        """Az elgépeltnek látszó kódok besorolása a hasonló ismert kód szerint (a Besorolás alkalmazása véglegesíti)."""
+        for kod, (_, fajta, _) in self.kod_hasonlo.items():
+            if kod in self.kodvalaszto and fajta in FAJTA_NEV:
+                self.kodvalaszto[kod].set(FAJTA_NEV[fajta])
+        self.statusz.set(f"{len(self.kod_hasonlo)} elgépeltnek látszó kód besorolva a hasonló ismert kód szerint – "
+                         "nézd át, majd „Besorolás alkalmazása”.")
 
     def kod_alkalmaz(self):
         for kod, var in self.kodvalaszto.items():
@@ -975,7 +1075,8 @@ class App(tk.Tk):
                 befejezes=B.datum(m["befejezes"]) if m["befejezes"] else None,
                 alapterkep=m["alapterkep"] or None, kezdo_pontszam=int(m["kezdo_pontszam"] or 1),
                 cso=m["cso"], vedocso=m["vedocso"], csatl_tav=2.5, sablon=str(SABLON_MAPPA), sajat_sablon=str(HERE), ki=m["ki"] or None,
-                kod_extra=self.kod_extra, elvalaszto=self._formatum()["elvalaszto"], tizedes=self._formatum()["tizedes"])
+                kod_extra=self.kod_extra, elvalaszto=self._formatum()["elvalaszto"], tizedes=self._formatum()["tizedes"],
+                kizar=set(getattr(self, "kizar", set()) or ()))
         except ValueError as e:
             messagebox.showerror("Hibás adat", f"Dátum vagy szám formátuma hibás: {e}")
             return

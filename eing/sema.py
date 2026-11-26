@@ -83,7 +83,8 @@ def ellenoriz(xml_bajtok):
                  f'<import namespace="{GML_NS}" schemaLocation="{_uri(os.path.join(ITT, "sema", "gml", "3.1.1", "base", "gml.xsd"))}"/>'
                  '</schema>')
         _sema = etree.XMLSchema(etree.fromstring(burok.encode("utf-8"), base_url=_uri(os.path.join(ITT, "sema", "burok.xsd"))))
-    doc = etree.fromstring(xml_bajtok, etree.XMLParser(huge_tree=True))
+    doc = etree.fromstring(xml_bajtok, etree.XMLParser(huge_tree=True, resolve_entities=False, load_dtd=False,
+                                                           no_network=True))
     _sema.validate(doc)
     return [(h.line, _magyarit(h.message)) for h in _sema.error_log]
 

@@ -3,6 +3,7 @@
 """A program jelvénye (Geodézia és Tervezés támogató alkalmazás): kék tervrajz-háttér (rácsvonalak) előtt fehér háromlábú műszerállvány mérőműszerrel – a
 geodézia –, mögötte narancssárga tervezett nyomvonal töréspontokkal – a tervezés. Egy helyen rajzolva: a kezdőlap,
 a telepítő és az ikon is ezt használja (Tk vászonra vagy PIL-képre)."""
+import os
 
 HATTER = "#1c4f8c"          # tervrajzkék
 RACS = "#2f66a6"            # a tervrajz rácsa
@@ -89,3 +90,24 @@ def ico(ut):
     kepek = [kep(m) for m in meretek]
     kepek[-1].save(ut, format="ICO", sizes=[(m, m) for m in meretek], append_images=kepek[:-1])
     return ut
+
+
+def ablak_ikon(gyoker, ico_ut=None):
+    """A program ikonja a gyökérablakon és MINDEN később nyíló ablakon (párbeszédablakok, súgó, visszajelzés…).
+    Az .ico fájl (ha van) a címsorhoz és a tálcához; mellé a beépített jelvényből képikon is – így forrásból futtatva,
+    .ico nélkül sem a Tk alapértelmezett ikonja látszik. Vissza: a képikonok (hivatkozásként meg kell tartani)."""
+    import tkinter as tk
+    if ico_ut and os.path.exists(str(ico_ut)):
+        try:
+            gyoker.iconbitmap(default=str(ico_ut))
+        except tk.TclError:
+            pass
+    kepek = []
+    try:
+        from PIL import ImageTk
+        kepek = [ImageTk.PhotoImage(kep(m), master=gyoker) for m in (64, 32, 16)]
+        gyoker.iconphoto(True, *kepek)
+    except Exception:                          # képikon nélkül is működik (az .ico marad)
+        kepek = []
+    gyoker._ablak_ikonok = kepek
+    return kepek

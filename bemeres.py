@@ -727,10 +727,39 @@ def main():
         sys.exit(str(e))
 
 
-def elemez(meres, kod_extra=None, csatl_tav=2.5, kezdo=1, elvalaszto="auto", tizedes="auto"):
-    """Beolvasás + feldolgozás rajz nélkül (előnézethez, ellenőrzéshez). Vissza: pts, a, figyelmeztetések."""
+def hasonlo_kod(kod, kod_extra=None, kuszob=0.75):
+    """Elgépelt mérési kód javaslata (pl. „OSZLPO” → „oszlop”): a legjobban hasonlító ismert kód és a fajtája,
+    vagy None. Csak javaslat – a kezelő hagyja jóvá."""
+    import difflib
+    n = norm(kod or "")
+    if not n or n in KODOK or (kod_extra and kod in kod_extra):
+        return None
+    ismert = {k: v for k, v in KODOK.items() if v is not None}
+    for k, v in (kod_extra or {}).items():
+        if v:
+            ismert.setdefault(norm(k), v)
+    legjobb, pont = None, 0.0
+    for k in ismert:
+        if len(k) < 3:
+            continue
+        r = difflib.SequenceMatcher(None, n, k).ratio()
+        if sorted(n) == sorted(k) and len(n) >= 4:          # betűcsere (OSZLPO ↔ OSZLOP)
+            r = max(r, 0.9)
+        if r > pont:
+            legjobb, pont = k, r
+    return (legjobb, ismert[legjobb], round(pont, 2)) if legjobb and pont >= kuszob else None
+
+
+def elemez(meres, kod_extra=None, csatl_tav=2.5, kezdo=1, elvalaszto="auto", tizedes="auto", kizar=None):
+    """Beolvasás + feldolgozás rajz nélkül (előnézethez, ellenőrzéshez). kizar: kihagyandó pontszámok (pl. a gyenge
+    GNSS-minőségűek). Vissza: pts, a, figyelmeztetések."""
     figy = []
     pts = beolvas(meres, figy.append, kod_extra, elvalaszto, tizedes)
+    if kizar:
+        ki = [p["psz"] for p in pts if p["psz"] in kizar]
+        pts = [p for p in pts if p["psz"] not in kizar]
+        if ki:
+            figy.append(f"{len(ki)} gyenge GNSS-minőségű pont kihagyva: " + ", ".join(ki[:30]) + (" …" if len(ki) > 30 else ""))
     if not pts:
         raise Hiba("A mérési fájlban nem találtam pontot.")
     a = feldolgoz(pts, csatl_tav, kezdo, figy.append)
@@ -741,7 +770,8 @@ def keszit(o):
     """A teljes dokumentáció elkészítése. o: a parancssori kapcsolóknak megfelelő mezők (+ kod_extra).
     Vissza: {'ki': kimeneti mappa, 'dxf': rajz, 'jelentes': szöveg}"""
     pts, a, figy = elemez(o.meres, getattr(o, "kod_extra", None), o.csatl_tav, o.kezdo_pontszam,
-                          getattr(o, "elvalaszto", "auto") or "auto", getattr(o, "tizedes", "auto") or "auto")
+                          getattr(o, "elvalaszto", "auto") or "auto", getattr(o, "tizedes", "auto") or "auto",
+                          getattr(o, "kizar", None))
     if not a["lancok"]:
         raise Hiba("Nincs nyomvonal-pont a mérésben – kódok: " + ", ".join(sorted({p['kod'] for p in pts})))
     T, sab = o.telepules, Path(o.sablon)

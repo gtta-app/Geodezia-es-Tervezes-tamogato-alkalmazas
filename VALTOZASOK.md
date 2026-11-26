@@ -1,5 +1,30 @@
 # Változások
 
+## 1.1.0 – 2026-11-26
+
+Új funkciók és javítások.
+
+- Új **Fotódokumentáció** modul (Geodéziai csomag): a fényképek GPS-helye EOV-ban, párosítás a bemért pontokkal,
+  fényképes melléklet (PDF, DOCX) és fotójelek a rajzba (DXF).
+- Új **Tervezés** modul: műszaki leírás tervrajzból (tervezési, geodéziai, általános; saját DOCX-mintába vagy
+  semleges formába, mintából sablon), helyrajzi szám-érintettség (zárt telkek, szigorú 1 telek = 1 hrsz ellenőrzés,
+  közterületek lezárása a rajz útrétegeivel és / vagy OpenStreetMap-úthálózattal – internet nélkül a letöltött
+  országos OSM-kivonatból, vagy szerverkímélő, gyorsítótárazott élő lekérdezéssel; xlsx, jelölt DXF, KMZ), szelvényezett tervlapok papírterekkel (teljes nyomvonal vagy csak a közutas
+  szakaszok).
+- Hrsz-érintettség a földhivatali adatszolgáltatás (GML) zárt földrészleteiből is.
+- A program ikonja minden ablakon (párbeszédablakok, mellékablakok) megjelenik.
+- Élő CAD-kapcsolat: a CAD-programban kijelölt elemek rétegeinek átvétele, hibahelyek berajzolása a nyitott rajzba.
+- Kitűzés: egykattintásos kitűzési csomag – kategóriánként sorszámozott pontkódok (KIT_OSZLOP_01 …), vezérlő-CSV,
+  TXT, xlsx, ellenőrző DXF és terepi kitűzési vázlat (áttekintő és részletlapok, pontlista).
+- Bemérés: GNSS-minőségszűrés (NMEA-napló, vezérlő-export vagy a mérési fájl oszlopai; PDOP, RMS, fix / float), a
+  gyenge pontok jelölése és kérésre kihagyása; az elgépelt pontkódok javítása hasonlóság alapján.
+- Telepítés csomagonként: Geodéziai csomag, Tervezési csomag (a közös eszközökkel); frissítéskor az új modul a
+  felhasználó csomagja szerint kapcsol be.
+- Kattintható frissítéskeresés a kezdőlapon és a modulok fejlécében.
+- Ha egy kimeneti fájl (Word, Excel, DXF, PDF) nyitva van egy másik programban, a program nyers rendszerhiba helyett
+  érthetően jelzi, melyik fájlt kell bezárni.
+- Az E-ING GML-állományok beolvasása külső hivatkozást és entitást nem tölt be (biztonsági megerősítés).
+
 ## 1.0.1 – 2026-11-26
 
 Javítások.

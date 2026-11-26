@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: EUPL-1.2
 # Copyright (c) 2026 Csóka Dávid
-"""Egyszerű vektoros PDF-író (vonal, felület, szöveg) beágyazott TrueType-betűkészlettel (magyar ékezetek).
+"""Egyszerű vektoros PDF-író (vonal, felület, szöveg, JPEG-kép) beágyazott TrueType-betűkészlettel (magyar ékezetek).
 A betűkészlet a Windows Arial (vagy a megadott TTF); a fontTools-szal részhalmazként kerül a PDF-be.
 Mértékegység: mm, origó a lap bal alsó sarka."""
 import io, os, zlib
@@ -63,6 +63,14 @@ class Lap:
     def __init__(self, pdf, szel_mm, mag_mm):
         self.pdf, self.w, self.h = pdf, szel_mm, mag_mm
         self.ops = []
+        self.kepek = []                       # (név, JPEG-bájtok, px szélesség, px magasság, színcsatornák)
+
+    def kep(self, x, y, w, h, jpeg_bytes, px_w, px_h, csatorna=3):
+        """JPEG-kép beágyazása (/DCTDecode képobjektum) a (x, y) bal alsó sarokkal, w × h mm méretben.
+        csatorna: 3 = RGB, 1 = szürkeárnyalatos."""
+        nev = f"Im{sum(len(l.kepek) for l in self.pdf.lapok) + 1}"
+        self.kepek.append((nev, bytes(jpeg_bytes), int(px_w), int(px_h), int(csatorna)))
+        self.ops.append(f"q {w * PT:.2f} 0 0 {h * PT:.2f} {x * PT:.2f} {y * PT:.2f} cm /{nev} Do Q")
 
     def _p(self, x, y):
         return f"{x * PT:.2f} {y * PT:.2f}"
@@ -210,9 +218,18 @@ class Pdf:
         for l in self.lapok:
             tart = zlib.compress("\n".join(l.ops).encode("latin-1"))
             c = add((f"<< /Length {len(tart)} /Filter /FlateDecode >>", tart))
+            xobj = ""
+            if getattr(l, "kepek", None):
+                kep_ids = []
+                for nev, adat, pw, ph, cs in l.kepek:
+                    szin = "/DeviceGray" if cs == 1 else "/DeviceRGB"
+                    kep_ids.append((nev, add((f"<< /Type /XObject /Subtype /Image /Width {pw} /Height {ph} "
+                                              f"/ColorSpace {szin} /BitsPerComponent 8 /Filter /DCTDecode "
+                                              f"/Length {len(adat)} >>", adat))))
+                xobj = " /XObject << " + " ".join(f"/{n} {i} 0 R" for n, i in kep_ids) + " >>"
             lap_ids.append(add(f"<< /Type /Page /Parent {lapok_id} 0 R /MediaBox [0 0 {l.w * PT:.2f} {l.h * PT:.2f}] "
                                f"/Contents {c} 0 R /Resources << /Font << /F1 {betu_ids[False]} 0 R "
-                               f"/F2 {betu_ids[True]} 0 R >> >> >>"))
+                               f"/F2 {betu_ids[True]} 0 R >>{xobj} >> >>"))
         obj[katalogus - 1] = f"<< /Type /Catalog /Pages {lapok_id} 0 R >>"
         obj[lapok_id - 1] = f"<< /Type /Pages /Kids [{' '.join(f'{i} 0 R' for i in lap_ids)}] /Count {len(lap_ids)} >>"
         # dokumentum-információ: csak a hívó által megadott cím/szerző – nincs Producer/Creator (programjelölés)

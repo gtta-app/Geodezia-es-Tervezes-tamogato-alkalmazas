@@ -45,7 +45,9 @@ def pump(s):
     while time.time() - t < s: app.update(); time.sleep(0.02)
 pump(1)
 print("nagyítás (SKALA):", T.SKALA)
-chk("9 menüpont (az E-ING-gel)", len(app.folap.lapok) == 9 and app.folap.lapok[8]["cim"] == "E-ING változás", [l["cim"] for l in app.folap.lapok])
+chk("11 menüpont (az E-ING-gel, a Tervezéssel és a Fotódokumentációval)", len(app.folap.lapok) == 11
+    and app.folap.lapok[8]["cim"] == "E-ING változás" and app.folap.lapok[9]["cim"] == "Tervezés"
+    and app.folap.lapok[10]["cim"] == "Fotódokumentáció", [l["cim"] for l in app.folap.lapok])
 from PIL import ImageGrab
 
 # --- közmű, beépített motor

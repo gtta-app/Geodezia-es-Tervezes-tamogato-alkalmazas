@@ -43,7 +43,19 @@ try:
     ell(False, "ismeretlen modulnév elutasítva")
 except ValueError:
     ell(True, "ismeretlen modulnév elutasítva")
-ell(M.rejtett_sorszamok(["bemeres", "eing"]) == {1, 2, 3, 4, 5, 6}, "rejtett sorszámok")
+ell(M.rejtett_sorszamok(["bemeres", "eing"]) == {1, 2, 3, 4, 5, 6, 9, 10}, "rejtett sorszámok")
+# csomagok
+ell(M.ertelmez("geodezia") == ["bemeres", "geo", "eing", "kituzes", "pdf", "md", "foto"], "Geodéziai csomag: modulok (a fotódokumentációval) + közös eszközök")
+ell(set(M.ertelmez("tervezes")) == {"tervezes", "kozmu", "utcakep", "pdf", "md"}, "Tervezési csomag: modulok + közös eszközök")
+ell(set(M.ertelmez("geodezia,tervezes")) == set(M.KULCSOK), "mindkét csomag = minden modul")
+# frissítés korábbi változatról: az új modul a felhasználó csomagja szerint kapcsolódik be
+(TMP / "regi1.json").write_text(json.dumps({"verzio": "1.0.0", "modulok": ["kozmu", "pdf"]}), encoding="utf-8")
+(TMP / "regi2.json").write_text(json.dumps({"verzio": "1.0.0", "modulok": ["bemeres", "geo"]}), encoding="utf-8")
+ell("tervezes" in M.betolt(TMP / "regi1.json") and "tervezes" not in M.betolt(TMP / "regi2.json")
+    and "foto" in M.betolt(TMP / "regi2.json") and "foto" not in M.betolt(TMP / "regi1.json"),
+    "frissítéskor az új modulok a felhasználó csomagja szerint kapcsolnak be (Tervezés / Fotódokumentáció)")
+M.ment(["bemeres"], TMP / "uj.json")
+ell(M.betolt(TMP / "uj.json") == ["bemeres"], "a mentett választás (az ismert modulokkal) változatlanul tér vissza")
 
 # ---- telepítés egy kis próbacsomagból
 cs = TMP / "csomag.zip"

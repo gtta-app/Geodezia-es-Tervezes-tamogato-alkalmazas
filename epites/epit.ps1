@@ -24,7 +24,7 @@ python -m PyInstaller --noconfirm --clean --onedir --windowed --name GeodeziaTer
     --hidden-import pypdfium2 --hidden-import pypdf --hidden-import xlrd --hidden-import ekozmu --hidden-import md_motor `
     --hidden-import pdf_motor --collect-all pypdfium2 --collect-all pypdfium2_raw `
     --hidden-import lxml.etree --hidden-import lxml._elementpath --collect-submodules eing --hidden-import eing_lap `
-    --hidden-import beallitas_lap --hidden-import modulok --hidden-import eltavolito --hidden-import sablonok --hidden-import logo --hidden-import visszajelzes --hidden-import frissites --hidden-import sugo `
+    --hidden-import beallitas_lap --hidden-import modulok --hidden-import eltavolito --hidden-import sablonok --hidden-import logo --hidden-import visszajelzes --hidden-import frissites --hidden-import sugo --hidden-import hibauzenet --hidden-import tervezes_lap --hidden-import foto_lap --hidden-import muszaki_leiras --hidden-import erintettseg --hidden-import osm_kivonat --hidden-import tervlap --hidden-import foto_dok --hidden-import gnss_minoseg --hidden-import cad_kapcsolat --hidden-import kituzes_csomag --hidden-import koordinata_olvaso `
     --add-data "$forras\eing\eing_kodok.json;eing" --add-data "$forras\eing\sema;eing\sema" `
     --exclude-module pymupdf --exclude-module fitz --exclude-module pymupdf4llm --exclude-module onnxruntime `
     --exclude-module matplotlib `

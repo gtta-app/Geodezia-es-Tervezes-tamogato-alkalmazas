@@ -51,7 +51,7 @@ TESZTEK = {
     "t_tema": ("alap", []), "t_utcakep": ("alap", []),
     # E-ING változási állomány, vázrajz
     "t_eing": ("alap", []), "t_eing_gui": ("alap", []), "t_eing_eszkozok": ("alap", []), "t_rajzlap": ("alap", []), "t_cad": ("alap", []),
-    "t_telepito": ("alap", []), "t_eing_menu": ("alap", []), "t_sablon_ak": ("alap", []), "t_eing_extra": ("alap", []), "t_visszajelzes": ("alap", []), "t_eing_kapcsolat": ("alap", []), "t_frissites": ("alap", []), "t_koordinata_olvaso": ("alap", []), "t_ai_opcionalis": ("alap", []), "t_sugo": ("alap", []),   # modulrendszer, telepítő, eltávolítás
+    "t_telepito": ("alap", []), "t_eing_menu": ("alap", []), "t_sablon_ak": ("alap", []), "t_eing_extra": ("alap", []), "t_visszajelzes": ("alap", []), "t_eing_kapcsolat": ("alap", []), "t_frissites": ("alap", []), "t_koordinata_olvaso": ("alap", []), "t_ai_opcionalis": ("alap", []), "t_hibauzenet": ("alap", []), "t_cad_kapcsolat": ("alap", []), "t_muszaki_leiras": ("alap", []), "t_erintettseg": ("alap", []), "t_tervlap": ("alap", []), "t_kituzes_csomag": ("alap", []), "t_foto_dok": ("alap", []), "t_gnss_minoseg": ("alap", []), "t_tervezes_lap": ("alap", []), "t_bemeres_gnss": ("alap", []), "t_osm_udvarias": ("alap", []), "t_osm_kivonat": ("alap", []), "t_erintettseg_gml": ("alap", []), "t_sugo": ("alap", []),   # modulrendszer, telepítő, eltávolítás
     # helyi AI-modell kell
     "t_ai": ("ai", []), "t_ai2": ("ai", []), "t_ai3": ("ai", []), "t_ai4": ("ai", []),
     # böngésző / CAD-program indul

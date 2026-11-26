@@ -8,7 +8,8 @@ alkalmazások” listájába a felhasználó saját ágán (HKCU) regisztrál. F
 cégadatok, aláírásképek, naplók) megmaradnak; egy korábbi eltávolításkor megőrzött adatokat visszaveszi.
 
 Csendes mód (próbához, tömeges telepítéshez):
-  GeodeziaTervezes_telepito.exe --csendes [--cel MAPPA] [--modulok bemeres,geo,eing|mind] [--nincs-parancsikon]
+  GeodeziaTervezes_telepito.exe --csendes [--cel MAPPA] [--modulok geodezia|tervezes|bemeres,geo,eing|mind]
+                       [--nincs-parancsikon]
                        [--nincs-regisztracio] [--csomag csomag.zip] [--varj PID] [--indit]
 """
 import argparse, datetime, json, os, shutil, subprocess, sys, tempfile, threading, time, zipfile
@@ -207,7 +208,7 @@ class Varazslo:
             import ctypes
             ctypes.windll.shcore.SetProcessDpiAwareness(1)
         with __import__("contextlib").suppress(tk.TclError):
-            r.iconbitmap(str(ITT / "geodezia_tervezes.ico"))
+            r.iconbitmap(default=str(ITT / "geodezia_tervezes.ico"))
         st = ttk.Style(r)
         with __import__("contextlib").suppress(tk.TclError):
             st.theme_use("vista")
@@ -289,15 +290,38 @@ class Varazslo:
                         command=self._gombok).pack(anchor="w", pady=(8, 0))
 
     def p_modulok(self, f):
-        ttk = self.ttk
-        ttk.Label(f, text="Jelölje be a szükséges modulokat. A Beállítások (AI-kapcsolatok, cégadatok) mindig "
-                          "elérhetők.", wraplength=470).pack(anchor="w", pady=(0, 8))
-        for k, _, nev, leiras in MOD.MODULOK:
+        """Csomagválasztás (Geodéziai / Tervezési); alatta a csomagok moduljai egyenként is ki-be kapcsolhatók."""
+        ttk, tk = self.ttk, self.tk
+        ttk.Label(f, text="Válassza ki a telepítendő csomagot vagy csomagokat. A közös eszközök (PDF-szerkesztő, "
+                          "Dokumentum → MD) és a Beállítások mindkettővel települnek; a modulok egyenként is "
+                          "ki-be kapcsolhatók.", wraplength=470).pack(anchor="w", pady=(0, 6))
+        if not hasattr(self, "v_cs"):
+            self.v_cs = {k: tk.BooleanVar(value=any(self.v_mod[m].get() for m in mod)) for k, _, _, mod in MOD.CSOMAGOK}
+        nevek = {k: (n, l) for k, _, n, l in MOD.MODULOK}
+
+        def csomag_valt(k):
+            mod = next(m for c, _, _, m in MOD.CSOMAGOK if c == k)
+            for m in mod:
+                self.v_mod[m].set(self.v_cs[k].get())
+            kell = any(v.get() for v in self.v_cs.values())
+            for m in MOD.KOZOS:
+                self.v_mod[m].set(kell)
+            self._gombok()
+        for k, nev, leiras, mod in MOD.CSOMAGOK:
+            ttk.Checkbutton(f, text=nev, variable=self.v_cs[k], style="Modul.TCheckbutton",
+                            command=lambda k=k: csomag_valt(k)).pack(anchor="w", pady=(6, 0))
+            ttk.Label(f, text=leiras, style="Halvany.TLabel", wraplength=440).pack(anchor="w", padx=(22, 0))
             s = ttk.Frame(f)
-            s.pack(fill="x", pady=1)
-            ttk.Checkbutton(s, text=nev, variable=self.v_mod[k], style="Modul.TCheckbutton",
-                            command=self._gombok).pack(anchor="w")
-            ttk.Label(s, text=leiras, style="Halvany.TLabel").pack(anchor="w", padx=(22, 0))
+            s.pack(anchor="w", padx=(22, 0))
+            for i, m in enumerate(mod):
+                ttk.Checkbutton(s, text=nevek[m][0], variable=self.v_mod[m], command=self._gombok).grid(
+                    row=i // 2, column=i % 2, sticky="w", padx=(0, 14))
+        ttk.Label(f, text="Közös eszközök", style="Halvany.TLabel").pack(anchor="w", pady=(8, 0))
+        s = ttk.Frame(f)
+        s.pack(anchor="w", padx=(22, 0))
+        for i, m in enumerate(MOD.KOZOS):
+            ttk.Checkbutton(s, text=nevek[m][0], variable=self.v_mod[m], command=self._gombok).grid(
+                row=0, column=i, sticky="w", padx=(0, 14))
         g = ttk.Frame(f)
         g.pack(anchor="w", pady=(8, 0))
         ttk.Button(g, text="Mind", command=lambda: self._mind(True)).pack(side="left")
@@ -305,6 +329,8 @@ class Varazslo:
 
     def _mind(self, x):
         for v in self.v_mod.values():
+            v.set(x)
+        for v in getattr(self, "v_cs", {}).values():
             v.set(x)
         self._gombok()
 
