@@ -32,6 +32,9 @@ $sha = (Get-FileHash $telepito -Algorithm SHA256).Hash.ToLower()
 $shaFajl = "$telepito.sha256"
 Set-Content -Path $shaFajl -Value "$sha  $(Split-Path $telepito -Leaf)" -Encoding ascii -NoNewline
 "Telepito: $telepito`nSHA256: $sha"
+$utmutato = Join-Path $forras "kiadas\Hasznalati_utmutato_$verzio.html"
+python -c "import sys; sys.path.insert(0, r'$forras'); import sugo; sugo.html_keszit(r'$forras\docs\HASZNALATI_UTMUTATO.md', r'$utmutato')"
+if (-not (Test-Path $utmutato)) { throw "Nem keszult el a HTML-utmutato." }
 
 # 3) a nyilvanos tarolo: a munkatarolo aktualis allapota (csak a kovetett fajlok), uj commit
 if (-not (Test-Path (Join-Path $nyilt ".git"))) { throw "Nincs nyilvanos tarolo: $nyilt" }
@@ -58,5 +61,5 @@ if ($ElsoKiadas) {
 git -C $nyilt push origin "v$verzio"
 $jegyzetFajl = Join-Path $env:TEMP "gtta_jegyzet.md"
 Set-Content -Path $jegyzetFajl -Value "$jegyzet`n`nSHA256: $sha" -Encoding utf8
-& $gh release create "v$verzio" $telepito $shaFajl --repo $tarolo --title "$nev $verzio" --notes-file $jegyzetFajl
+& $gh release create "v$verzio" $telepito $shaFajl $utmutato --repo $tarolo --title "$nev $verzio" --notes-file $jegyzetFajl
 "Kesz: https://github.com/$tarolo/releases/tag/v$verzio"

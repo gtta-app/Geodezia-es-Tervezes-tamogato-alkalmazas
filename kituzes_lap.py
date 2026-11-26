@@ -7,6 +7,7 @@ import os, re, threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
+import ai_beallitas as AI
 import kituzes as K
 import kozmu_keresztezes as KK
 import tema as TM
@@ -84,7 +85,9 @@ class KituzesLap(ttk.Frame):
         ttk.Label(sav, text="Keresés:").pack(side="left")
         ttk.Entry(sav, textvariable=self.szuro, width=16).pack(side="left", padx=4)
         for t, fn in (("Javasolt", self.javasolt), ("Egyik sem", self.egyik_sem), ("AI-javaslat", self.ai_javaslat)):
-            ttk.Button(sav, text=t, command=fn, padding=(8, 4)).pack(side="left", padx=2)
+            gomb = ttk.Button(sav, text=t, command=fn, padding=(8, 4))
+            gomb.pack(side="left", padx=2)
+        AI.figyel(lambda b, g=gomb: AI.mutat(g, b))           # az utolsó: AI-javaslat
         osz = ("ki", "reteg", "blokk", "vonal", "pont", "kod", "suritas")
         self.tabla = ttk.Treeview(rk, columns=osz, show="headings", selectmode="extended", height=12)
         for c, cim, w, a in (("ki", "✓", 30, "center"), ("reteg", "Réteg", 170, "w"), ("blokk", "Blokk", 46, "e"), ("vonal", "Vonal", 46, "e"),
@@ -175,7 +178,7 @@ class KituzesLap(ttk.Frame):
         ttk.Label(kk, textvariable=self.kk_info, style="CardMuted.TLabel", wraplength=520, justify="left").pack(
             side="bottom", fill="x", pady=(6, 0))
         ttk.Label(kk, text="A nyomvonal = a kitűzendő rétegek vonalai. ✓: be/ki · dupla kattintás a Fajta vagy Védőtáv cellán: "
-                           "egy rétegre szóló eltérés. Védőtávolság: a keresztezéstől a nyomvonal mentén ±d (a Szentgál-minta szerint); "
+                           "egy rétegre szóló eltérés. Védőtávolság: a keresztezéstől a nyomvonal mentén ±d; "
                            "keresztezés nélküli megközelítésnél a sáv eleje és vége. Ellenőrizd az üzemeltetői előírással!",
                   style="CardMuted.TLabel", wraplength=520, justify="left").pack(side="bottom", fill="x", pady=(6, 0))
         sb.pack(side="right", fill="y")

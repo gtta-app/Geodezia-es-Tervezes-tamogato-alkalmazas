@@ -109,21 +109,22 @@ class Hiba(Exception):
     """Felhasználónak szóló, a futást megállító hiba."""
 
 
-def beolvas(path, warn, kod_extra=None):
-    """kod_extra: {mérési kód: fajta} – a beépített KODOK táblát egészíti ki / írja felül."""
+def beolvas(path, warn, kod_extra=None, elvalaszto="auto", tizedes="auto"):
+    """kod_extra: {mérési kód: fajta} – a beépített KODOK táblát egészíti ki / írja felül. elvalaszto / tizedes: az
+    oszlopelválasztó és a tizedesjel („auto”: felismerés, lásd koordinata_olvaso)."""
+    import koordinata_olvaso as KO
     kodok = dict(KODOK)
     kodok.update({norm(k): v for k, v in (kod_extra or {}).items() if v})
     raw = Path(path).read_text(encoding="utf-8-sig", errors="replace")
+    elv, tiz = KO.felismer(raw.splitlines(), elvalaszto, tizedes)
     pts = []
     for ln, line in enumerate(raw.splitlines(), 1):
         line = line.strip()
         if not line:
             continue
-        parts = [p.strip() for p in re.split(r"[;,\t]", line)]
-        if len(parts) < 4:
-            parts = line.split()
+        parts = KO.bont(line, elv, tiz)
         try:
-            y, x, z = (float(parts[i].replace(",", ".")) for i in (1, 2, 3))
+            y, x, z = (KO.szam(parts[i], tiz) for i in (1, 2, 3))
         except (ValueError, IndexError):
             if ln > 1:
                 warn(f"{ln}. sor nem értelmezhető, kihagyva: {line}")
@@ -564,7 +565,7 @@ def xlsx_keszit(a, pts, adat, ki):
 
 
 # ----------------------------------------------------------------------------- DOCX (sablon-kitöltés)
-P_RE = re.compile(r"<w:p[ >].*?</w:p>", re.S)
+P_RE = re.compile(r"<w:p(?:\s[^>]*)?(?<!/)>.*?</w:p>", re.S)     # önzáró <w:p …/> nem nyit bekezdést
 T_RE = re.compile(r"(<w:t)([^>]*)(>)([^<]*)(</w:t>)")
 
 
@@ -726,10 +727,10 @@ def main():
         sys.exit(str(e))
 
 
-def elemez(meres, kod_extra=None, csatl_tav=2.5, kezdo=1):
+def elemez(meres, kod_extra=None, csatl_tav=2.5, kezdo=1, elvalaszto="auto", tizedes="auto"):
     """Beolvasás + feldolgozás rajz nélkül (előnézethez, ellenőrzéshez). Vissza: pts, a, figyelmeztetések."""
     figy = []
-    pts = beolvas(meres, figy.append, kod_extra)
+    pts = beolvas(meres, figy.append, kod_extra, elvalaszto, tizedes)
     if not pts:
         raise Hiba("A mérési fájlban nem találtam pontot.")
     a = feldolgoz(pts, csatl_tav, kezdo, figy.append)
@@ -739,14 +740,15 @@ def elemez(meres, kod_extra=None, csatl_tav=2.5, kezdo=1):
 def keszit(o):
     """A teljes dokumentáció elkészítése. o: a parancssori kapcsolóknak megfelelő mezők (+ kod_extra).
     Vissza: {'ki': kimeneti mappa, 'dxf': rajz, 'jelentes': szöveg}"""
-    pts, a, figy = elemez(o.meres, getattr(o, "kod_extra", None), o.csatl_tav, o.kezdo_pontszam)
+    pts, a, figy = elemez(o.meres, getattr(o, "kod_extra", None), o.csatl_tav, o.kezdo_pontszam,
+                          getattr(o, "elvalaszto", "auto") or "auto", getattr(o, "tizedes", "auto") or "auto")
     if not a["lancok"]:
         raise Hiba("Nincs nyomvonal-pont a mérésben – kódok: " + ", ".join(sorted({p['kod'] for p in pts})))
     T, sab = o.telepules, Path(o.sablon)
     sab.mkdir(parents=True, exist_ok=True)              # friss telepítésben / klónban még nincs sablonmappa
     ceg = dict(CEG_ALAP)
     if (sab / "ceg.json").exists():
-        ceg.update(json.loads((sab / "ceg.json").read_text(encoding="utf-8")))
+        ceg.update(json.loads((sab / "ceg.json").read_text(encoding="utf-8-sig")))
     else:
         (sab / "ceg.json").write_text(json.dumps(ceg, ensure_ascii=False, indent=2), encoding="utf-8")
     cso, vcs = [s.strip() for s in o.cso.split(",")], [s.strip() for s in o.vedocso.split(",")]

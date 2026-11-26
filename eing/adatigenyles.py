@@ -32,7 +32,7 @@ def igenyles_adatai(a=None, kijelolt=(), **mezok):
         f0 = fr[0]
         kod = f0.szam("TELEPULES_ID")
         ad.update(telepules=K.telepules_nev(kod) or "", telepules_kod=str(kod or ""),
-                  fekves=K.fekvesek().get(f0.szam("FEKVES"), ""), hrsz=", ".join(o.get("HRSZ") for o in fr))
+                  fekves=K.fekvesek().get(f0.szam("FEKVES"), ""), hrsz=", ".join(o.get("HRSZ") for o in fr if o.get("HRSZ")))
     ad.update({k: v for k, v in mezok.items() if v is not None})
     return ad
 
@@ -141,7 +141,7 @@ def kicsomagol(ut, cel_mappa):
     with zipfile.ZipFile(ut) as z:
         for n in z.namelist():
             p = (cel / n).resolve()
-            if not str(p).startswith(str(cel.resolve())):       # ne írhasson a mappán kívülre
+            if not p.is_relative_to(cel.resolve()):              # ne írhasson a mappán kívülre
                 continue
             if n.endswith("/"):
                 p.mkdir(parents=True, exist_ok=True)
@@ -165,7 +165,12 @@ class Figyelo:
 
     def __init__(self, mappa=None):
         self.mappa = Path(mappa or letoltesi_mappa())
-        self.ismert = {p: p.stat().st_mtime for p in self._jeloltek()}
+        self.ismert = {}
+        for p in self._jeloltek():
+            try:
+                self.ismert[p] = p.stat().st_mtime
+            except OSError:                                # közben törölték / áthelyezték
+                pass
         self._meretek = {}
 
     def _jeloltek(self):

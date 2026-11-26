@@ -63,12 +63,14 @@ def betolt(allapot, mentes=None):
         CFG["felho_api"] = "openai"
     CFG["felho"] = "api"
     _mentes = mentes
+    ertesit()
 
 
 def ment(allapot):
     allapot["ai"] = dict(CFG)
     if _mentes:
         _mentes()
+    ertesit()
 
 
 # ------------------------------------------------------------------ titkosított kulcstárolás (DPAPI)
@@ -94,6 +96,7 @@ def kulcs_ment(kulcs):
     os.makedirs(os.path.dirname(KULCS_FAJL), exist_ok=True)
     with open(KULCS_FAJL, "wb") as f:
         f.write(_dpapi(kulcs.strip().encode("utf-8"), True))
+    ertesit()
 
 
 def kulcs_torol():
@@ -101,6 +104,7 @@ def kulcs_torol():
         os.remove(KULCS_FAJL)
     except FileNotFoundError:
         pass
+    ertesit()
 
 
 def kulcs():
@@ -216,6 +220,61 @@ def felho_hasznalhato():
 
 def helyi_hasznalhato():
     return CFG["mod"] != "felho" and CFG["helyi_tipus"] != "nincs"
+
+
+def bekotve():
+    """Van-e bekötött AI (helyi modell vagy engedélyezett, kulcsos felhős modell). Ha nincs, az AI-elemek nem látszanak,
+    és minden funkció a beépített, szabályalapú megoldással működik."""
+    return helyi_hasznalhato() or felho_hasznalhato()
+
+
+_FIGYELOK = []
+
+
+def figyel(fn):
+    """fn(bekotve) – azonnal, majd minden AI-beállítás-változáskor (a felületi elemek mutatása / elrejtése)."""
+    _FIGYELOK.append(fn)
+    _hiv(fn)
+
+
+def ertesit():
+    for fn in list(_FIGYELOK):
+        _hiv(fn)
+
+
+def _hiv(fn):
+    try:
+        fn(bekotve())
+    except Exception:                                  # megszűnt ablak vagy elem: kimarad
+        try:
+            _FIGYELOK.remove(fn)
+        except ValueError:
+            pass
+
+
+def mutat(w, lathato):
+    """Egy felületi elem mutatása / elrejtése; a pack-elrendezésben az eredeti helyére kerül vissza."""
+    mgr = w.winfo_manager()
+    if not lathato:
+        if mgr == "pack":
+            testverek = w.master.pack_slaves()
+            i = testverek.index(w) if w in testverek else len(testverek)
+            w._ai_pack = (w.pack_info(), testverek[i + 1:])
+            w.pack_forget()
+        elif mgr == "grid":
+            w._ai_grid = True
+            w.grid_remove()
+        return
+    if mgr:
+        return
+    if getattr(w, "_ai_pack", None):
+        info, utana = w._ai_pack
+        info = dict(info)
+        info["in_"] = info.pop("in", w.master)
+        elott = next((s for s in utana if s.winfo_exists() and s.winfo_manager() == "pack"), None)
+        w.pack(**info, **({"before": elott} if elott is not None else {}))
+    elif getattr(w, "_ai_grid", False):
+        w.grid()
 
 
 def felho_cim(protokoll=None):

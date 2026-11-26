@@ -47,6 +47,11 @@ adatokból (változás típusa, előtte és utána állapot, területek). Két r
 "Telekfelosztás"); 2) "Műszaki leírás:" 3–6 mondatban. Csak a kapott számokat használd, ne találj ki adatot."""
 
 
+def _van_ai():
+    import ai_beallitas as AI
+    return AI.bekotve()
+
+
 def _kerdez(system, prompt, max_tokens=600, hosszu=False):
     import ai_beallitas as AI
     return AI.kerdez(system, prompt, max_tokens=max_tokens, hosszu=hosszu)
@@ -211,6 +216,8 @@ def hibak_magyarazata(hibak):
     if not hibak:
         return "Az ellenőrzés nem talált hibát.", "–"
     sorok = "\n".join(f"- [{h.szint}] {h.kod}: {h.uzenet}" for h in hibak[:60])
+    if not _van_ai():
+        return hibak_teendoi(hibak), "beépített teendőlista"
     try:
         return _kerdez(SYSTEM_HIBAK, sorok, 700, hosszu=True)
     except Exception as e:                       # nincs alkalmas AI: a beépített teendőlista
@@ -223,6 +230,8 @@ def valtozas_leirasa(allomany, naplo, elotte, utana, valtozastipus=None):
             f"{x['betu'] or '–'} {K.muvelesi_agak().get(x['muv'], '')} {x['ter']} m²" for x in d["alr"]) + ")" if d["alr"] else "")
             for d in lista)
     prompt = (f"Napló: {' | '.join(naplo[-20:])}\nVáltozás előtt: {sor(elotte)}\nVáltozás után: {sor(utana)}")
+    if not _van_ai():
+        return leiras_sablon(valtozastipus, elotte, utana), "sablon"
     try:
         return _kerdez(SYSTEM_LEIRAS, prompt, 500, hosszu=True)
     except Exception as e:
@@ -281,7 +290,10 @@ def parancs_vegyes(szoveg, allomany, kijelolt=()):
     """Előbb a szabályalapú értelmező; ha az nem egyértelmű, az AI (ha van alkalmas beállítás)."""
     t = szabaly_ertelmez(szoveg)
     if t is not None:
-        return t, "szabályalapú értelmező (AI nélkül)"
+        return t, "szabályalapú értelmező"
+    if not _van_ai():
+        raise ValueError("A parancsot nem ismertem fel. Fogalmazza meg így, például: „a 103-at oszd fel 3 egyenlő "
+                         "részre”, „vond össze a 101-et és a 102-t”, „a 105 művelési ága legyen szántó 3”.")
     return parancs(szoveg, allomany, kijelolt)
 
 

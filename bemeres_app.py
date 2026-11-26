@@ -518,7 +518,7 @@ class App(tk.Tk):
         w, h = min(T.P(1320), self.winfo_screenwidth() - 60), min(T.P(840), self.winfo_screenheight() - 90)
         self.geometry(f"{w}x{h}+20+10")
         self.minsize(T.P(1000), T.P(620))
-        self.allapot = json.loads(ALLAPOT.read_text(encoding="utf-8")) if ALLAPOT.exists() else {}
+        self.allapot = json.loads(ALLAPOT.read_text(encoding="utf-8-sig")) if ALLAPOT.exists() else {}
         AI.betolt(self.allapot, lambda: self._ment())
         self.kod_extra = dict(self.allapot.get("kod_extra", {}))        # megtanult kód -> fajta
         self.pts = self.a = None
@@ -546,8 +546,8 @@ class App(tk.Tk):
             try:
                 k = frissites.legujabb()
                 r = k if k and frissites.ujabb(k["verzio"]) else None
-            except OSError as e:
-                r = e
+            except Exception as e:                      # bármilyen hiba: üzenet, ne álljon le csendben a szál
+                r = e if isinstance(e, OSError) else OSError(f"váratlan hiba: {e}")
             def vissza():
                 self._ment()
                 if isinstance(r, dict):
@@ -594,11 +594,16 @@ class App(tk.Tk):
                 try:
                     ut = frissites.letolt(kiadas, haladas=lambda x: self.sor.put(lambda x=x: pb.configure(value=x * 1000)))
                     def tovabb():
+                        try:
+                            frissites.telepit(ut)
+                        except OSError as e:
+                            allapot.config(text=f"A telepítő nem indult el: {e}")
+                            bt.state(["!disabled"])
+                            return
                         allapot.config(text="Telepítés indul – a program bezárul, majd újraindul.")
-                        frissites.telepit(ut)
                         self.after(800, self._bezar)
                     self.sor.put(tovabb)
-                except OSError as e:
+                except Exception as e:                  # bármilyen hiba: üzenet, a gomb újra használható
                     self.sor.put(lambda e=e: (allapot.config(text=f"Nem sikerült: {e}"), bt.state(["!disabled"])))
             threading.Thread(target=munka, daemon=True).start()
         bt = ttk.Button(g, text="Frissítés most" if frissites.telepitett() else "Kiadási oldal megnyitása",
@@ -696,6 +701,9 @@ class App(tk.Tk):
             if tall:
                 ttk.Button(urlap, text="…", width=3, padding=(4, 4),
                            command=lambda k=k, t=tall: self._talloz(k, t)).grid(row=i, column=4)
+            if k == "meres":
+                ttk.Button(urlap, text="Formátum…", padding=(6, 4), command=self.meres_formatum).grid(row=i, column=5,
+                                                                                                    padx=(4, 0))
         for j, (k, felirat, alap, _) in enumerate(rovid):           # a rövid mezők két oszlopban
             r, c = len(hosszu) + j // 2, (j % 2) * 2
             ttk.Label(urlap, text=felirat).grid(row=r, column=c, sticky="w", pady=2, padx=(0 if c == 0 else 8, 0))
@@ -715,6 +723,7 @@ class App(tk.Tk):
         ai = ttk.LabelFrame(bal, text="Segédeszközök", padding=10,
                             style="Card.TLabelframe")
         ai.pack(fill="x")
+        AI.figyel(lambda b, ai=ai: AI.mutat(ai, b))         # AI nélkül nem látszik (minden működik nélküle is)
         self.ai_allapot = ttk.Label(ai, text="Helyi modell: …")
         self.ai_allapot.pack(anchor="w")
         self.felugy_allapot = ttk.Label(ai, text="Külső ellenőrzés: nincs kérés", style="CardMuted.TLabel")
@@ -812,6 +821,23 @@ class App(tk.Tk):
         threading.Thread(target=fut, daemon=True).start()
 
     # ---------------------------------------------------------------- mérés betöltése
+    def _formatum(self):
+        return self.allapot.setdefault("meres_formatum", {"elvalaszto": "auto", "tizedes": "auto"})
+
+    def meres_formatum(self):
+        """A mérési fájl oszlopelválasztója és tizedesjele (előnézettel); a program megjegyzi."""
+        import koordinata_olvaso as KO
+        f = self.v["meres"].get().strip()
+        if not f or not os.path.exists(f):
+            messagebox.showinfo("Formátum", "Előbb válaszd ki a mérési fájlt.")
+            return
+        fo = self._formatum()
+        v = KO.beallito_ablak(self, f, fo["elvalaszto"], fo["tizedes"], cim="Mérési fájl formátuma")
+        if v is not None:
+            fo["elvalaszto"], fo["tizedes"] = v
+            self._ment()
+            self.betolt()
+
     def betolt(self):
         f = self.v["meres"].get().strip()
         if not f or not os.path.exists(f):
@@ -819,7 +845,9 @@ class App(tk.Tk):
             return
         try:
             kezdo = int(self.v["kezdo_pontszam"].get() or 1)
-            self.pts, self.a, figy = B.elemez(f, self.kod_extra, kezdo=kezdo)
+            fo = self._formatum()
+            self.pts, self.a, figy = B.elemez(f, self.kod_extra, kezdo=kezdo, elvalaszto=fo["elvalaszto"],
+                                              tizedes=fo["tizedes"])
         except Exception as e:
             messagebox.showerror("Hiba", str(e))
             return
@@ -947,7 +975,7 @@ class App(tk.Tk):
                 befejezes=B.datum(m["befejezes"]) if m["befejezes"] else None,
                 alapterkep=m["alapterkep"] or None, kezdo_pontszam=int(m["kezdo_pontszam"] or 1),
                 cso=m["cso"], vedocso=m["vedocso"], csatl_tav=2.5, sablon=str(SABLON_MAPPA), sajat_sablon=str(HERE), ki=m["ki"] or None,
-                kod_extra=self.kod_extra)
+                kod_extra=self.kod_extra, elvalaszto=self._formatum()["elvalaszto"], tizedes=self._formatum()["tizedes"])
         except ValueError as e:
             messagebox.showerror("Hibás adat", f"Dátum vagy szám formátuma hibás: {e}")
             return
@@ -988,14 +1016,20 @@ class App(tk.Tk):
     # ---------------------------------------------------------------- AI
     def _ai_figyelo(self):
         def nez():
-            el = ai_el()
+            helyi = AI.helyi_hasznalhato()
+            el = ai_el() if helyi else False
 
             def mutat():
                 self.ai_el_e = el
-                self.ai_allapot.config(text="Helyi modell: fut" if el else "Helyi modell: nem fut",
-                                       style="Ok.TLabel" if el else "Hiba.TLabel")
-                self.folap.ai_jelez("Helyi modell: fut" if el else "Helyi modell: nem fut", "ok" if el else "hiba")
-                self.g["ai_ind"].state(["disabled"] if el else ["!disabled"])
+                if helyi:
+                    szoveg, stilus = ("Helyi modell: fut", "Ok.TLabel") if el else ("Helyi modell: nem fut", "Hiba.TLabel")
+                elif AI.felho_hasznalhato():
+                    szoveg, stilus = "AI: felhős modell", "Ok.TLabel"
+                else:
+                    szoveg, stilus = "", "CardMuted.TLabel"       # nincs AI bekötve: nincs mit jelezni
+                self.ai_allapot.config(text=szoveg, style=stilus)
+                self.folap.ai_jelez(szoveg, "ok" if stilus == "Ok.TLabel" else ("hiba" if helyi else "halvany"))
+                self.g["ai_ind"].state(["disabled"] if el or not helyi else ["!disabled"])
             self.sor.put(mutat)
         threading.Thread(target=nez, daemon=True).start()
         self.after(5000, self._ai_figyelo)
@@ -1055,7 +1089,7 @@ class App(tk.Tk):
             nev = self.kodvalaszto[kod].get() if kod in getattr(self, "kodvalaszto", {}) else ""
             kodok[kod] = {"pontok_szama": n, "javasolt_fajta": NEV_FAJTA.get(nev, "NINCS BESOROLVA"),
                           "forras": "beépített tábla" if B.KODOK.get(B.norm(kod)) else "szabály / helyi modell / kezelő"}
-        s = json.loads(FELUGYELET.read_text(encoding="utf-8")) if FELUGYELET.exists() else {"keresek": []}
+        s = json.loads(FELUGYELET.read_text(encoding="utf-8-sig")) if FELUGYELET.exists() else {"keresek": []}
         az = datetime.datetime.now().strftime("k%Y%m%d-%H%M%S")
         s["keresek"].append({"id": az, "allapot": "var", "meres": self.v["meres"].get(),
                              "telepules": self.v["telepules"].get(), "kodok": kodok, "jelentes": self.jelentes[:12000]})
@@ -1071,7 +1105,7 @@ class App(tk.Tk):
         if not az:
             return
         try:
-            s = json.loads(FELUGYELET.read_text(encoding="utf-8"))
+            s = json.loads(FELUGYELET.read_text(encoding="utf-8-sig"))
             q = next((q for q in s["keresek"] if q["id"] == az), None)
         except (OSError, ValueError):
             q = None

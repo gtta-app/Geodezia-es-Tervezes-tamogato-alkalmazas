@@ -170,7 +170,7 @@ class BeallitasLap(ttk.Frame):
         k.columnconfigure(1, weight=1)
         adat = {}
         try:
-            adat = json.loads(self.ceg_fajl().read_text(encoding="utf-8"))
+            adat = json.loads(self.ceg_fajl().read_text(encoding="utf-8-sig"))
         except (OSError, ValueError):
             pass
         self.ceg_v = {}
@@ -442,5 +442,13 @@ class BeallitasLap(ttk.Frame):
         self.app.frissites_keres(kezi=True, kesz=kesz)
 
     def _eltavolit(self):
-        subprocess.Popen([sys.executable, "--eltavolitas"], close_fds=True)
+        """Előbb itt kérdez (Mégse esetén a program nyitva marad), majd a csendes eltávolítás a kilépés után töröl."""
+
+        if not messagebox.askyesno("Eltávolítás", f"Eltávolítja a programot erről a gépről?\n\n{MOD.NEV}",
+                                   icon="warning", parent=self):
+            return
+        tart = messagebox.askyesno("Eltávolítás", "Megtartja a saját adatait (beállítások, cégadatok, aláírásképek, "
+                                   "naplók, kulcsok)?\nEgy későbbi telepítés visszaveszi őket.", parent=self)
+        subprocess.Popen([sys.executable, "--eltavolitas", "--csendes"] + ([] if tart else ["--adatokkal"]),
+                         close_fds=True)
         self.app.after(200, self.app.destroy)

@@ -166,21 +166,18 @@ def dxf_import(ut, retegek=tuple(SZERK)):
     return ki
 
 
-def koordinatak_be(ut):
-    """Koordinátajegyzék: {pontszám: (E, N)}. Az oszlopsorrendet (Y X vagy X Y) az EOV-tartomány dönti el."""
+def koordinatak_be(ut, elvalaszto="auto", tizedes="auto"):
+    """Koordinátajegyzék: {pontszám: (E, N)}. Az oszlopelválasztó és a tizedesjel választható („auto”: felismerés,
+    lásd koordinata_olvaso); az oszlopsorrendet (Y X vagy X Y) az EOV-tartomány dönti el."""
+    import koordinata_olvaso as KO
     ki = {}
-    for enc in ("utf-8-sig", "cp1250"):
-        try:
-            sorok = open(ut, encoding=enc).read().splitlines()
-            break
-        except UnicodeDecodeError:
-            continue
-    for s in sorok:
-        r = [x for x in re.split(r"[;,\t ]+", s.strip()) if x]
+    sorok, _, tiz = KO.tablazat(KO.szoveg_olvas(ut), elvalaszto, tizedes)
+    for r in sorok:
+        r = [x for x in r if x != ""]
         if len(r) < 3:
             continue
         try:
-            a, b = float(r[1].replace(",", ".")), float(r[2].replace(",", "."))
+            a, b = KO.szam(r[1], tiz), KO.szam(r[2], tiz)
         except ValueError:
             continue
         e, n = (b, a) if a < 400000 < b else (a, b)

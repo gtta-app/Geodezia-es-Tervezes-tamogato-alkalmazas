@@ -74,6 +74,46 @@ ell((cel / "sablon" / "kepek" / "a.png").exists() and (cel / "bemeres_app.json")
 ell(not (cel / "regi_szemet.txt").exists(), "frissítés: a régi programfájlok törölve")
 ell(M.betolt(cel / "modulok.json") == ["geo"], "frissítés: az új modulválasztás érvényes")
 
+# ---- hibás frissítés (kibontás közben hiba): a régi telepítés érintetlen marad
+_eredeti_extract = zipfile.ZipFile.extract
+_db = {"n": 0}
+
+
+def _rossz_extract(self, tag, ut=None, pwd=None):
+    _db["n"] += 1
+    if _db["n"] > 1:
+        raise OSError("lemez megtelt (próba)")
+    return _eredeti_extract(self, tag, ut, pwd)
+
+
+zipfile.ZipFile.extract = _rossz_extract
+try:
+    TP.telepit(cel, ["bemeres"], cs, asztal=False, start=False, regisztracio=False, naplo=naplo.append)
+    ell(False, "hibás frissítés: hibát jelez")
+except OSError:
+    ell(True, "hibás frissítés: hibát jelez")
+finally:
+    zipfile.ZipFile.extract = _eredeti_extract
+ell((cel / "GeodeziaTervezes.exe").exists() and (cel / "sablon" / "ceg.json").exists()
+    and M.betolt(cel / "modulok.json") == ["geo"], "hibás frissítés: a régi telepítés és az adatok érintetlenek")
+ell(not cel.with_name(cel.name + ".uj").exists() and not cel.with_name(cel.name + ".regi").exists(),
+    "hibás frissítés: nem marad átmeneti mappa")
+
+# ---- a háttérbeli törlő ékezetes, aposztrófos úton is működik, és megvárja a program kilépését
+import subprocess, time
+ekez = TMP / "Árvíztűrő Józsi's" / "Programs" / "GeodeziaTervezes"
+(ekez / "_internal").mkdir(parents=True)
+(ekez / "_internal" / "a.dll").write_bytes(b"x")
+var = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(2)"])
+EL.torlo_indit(ekez, var.pid)
+time.sleep(0.8)
+ell(ekez.exists(), "törlő: a program kilépéséig vár")
+t0 = time.time()
+while ekez.exists() and time.time() - t0 < 30:
+    time.sleep(0.3)
+ell(not ekez.exists(), "törlő: ékezetes, aposztrófos programmappa törölve")
+ell(TP._ps("C:\\O'Brien\\x") == "C:\\O''Brien\\x", "parancsikon: aposztróf a PowerShell-szövegben")
+
 # ---- idegen, nem üres mappába nem telepít
 idegen = TMP / "idegen"
 idegen.mkdir()

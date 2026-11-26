@@ -83,7 +83,7 @@ megvédte a számítógépet”). Ilyenkor:
 Tömeges vagy próbatelepítéshez a telepítő parancssorból, ablak nélkül is futtatható:
 
 ```
-GeodeziaTervezes_telepito_1.0.0.exe --csendes --modulok bemeres,geo,eing [--cel MAPPA] [--nincs-parancsikon] [--nincs-regisztracio] [--indit]
+GeodeziaTervezes_telepito_<verzió>.exe --csendes --modulok bemeres,geo,eing [--cel MAPPA] [--nincs-parancsikon] [--nincs-regisztracio] [--indit]
 ```
 
 | Kapcsoló | Jelentés |
@@ -118,8 +118,9 @@ A Névjegy lapon az „Induláskor naponta egyszer keressen frissítést” nég
 induláskor, naponta legfeljebb egyszer, a háttérben keres. Ha talál újabb változatot, a kezdőlap tetején megjelenik
 az „Új változat érhető el” értesítés a „Frissítés most” gombbal (a ✕ bezárja).
 
-> **Tipp:** A program semmit nem tölt le és nem telepít az Ön jóváhagyása nélkül. Ha a kiadásban ellenőrzőösszeg is van,
-> a letöltött telepítőt a program ellenőrzi, és eltérés esetén nem futtatja.
+> **Tipp:** A program semmit nem tölt le és nem telepít az Ön jóváhagyása nélkül. A letöltött telepítőt az
+> ellenőrzőösszege alapján ellenőrzi, és eltérés esetén nem futtatja. Ha a frissítés közben hiba történik, a korábbi
+> telepítés érintetlen marad.
 
 > **Figyelem:** Ha a program nem a telepítővel került a gépre, helyben nem frissíthető: ilyenkor a gomb „Kiadási oldal
 > megnyitása” feliratú, és a böngészőben a kiadási oldal nyílik meg. Sikertelen frissítéskor a részletek a
@@ -211,6 +212,11 @@ Az AI (mesterséges intelligencia) a programban **nem kötelező**. Néhány sz�
 kódok besorolására tesz javaslatot, összefoglalót ír, rétegneveket sorol be, ellenőrzési hibákat magyaráz, dokumentumot
 foglal össze. A geometria, a számítások, a területek és az iratok tartalma minden esetben determinisztikus, AI nélkül
 készül; az AI javaslatait mindig Önnek kell jóváhagynia.
+
+> **Tipp:** Amíg nincs AI bekötve, a program nem mutat AI-gombokat, -paneleket vagy „nem fut” jelzést: minden funkció a
+> beépített, szabályalapú megoldással működik (a hibák magyarázata beépített teendőlistával, a változás leírása
+> sablonból, a szöveges parancsok kulcsszavak alapján). Ha itt beköt egy helyi vagy felhős modellt, az AI-elemek
+> azonnal megjelennek.
 
 A lap négy részből áll.
 
@@ -420,8 +426,9 @@ DXF-rajzot lapokra osztva, jegyzőkönyvet, nyilatkozatot, műszaki leírást, k
   tabulátor vagy szóköz. Az első, nem értelmezhető sort (fejléc) a program kihagyja.
 - Nem kötelező: szakági terv vagy alaptérkép DXF-ben – a bemérés rajzához hozzáolvasztja.
 
-> **Figyelem:** A koordinátákban tizedespontot használjon. A vessző mindig elválasztónak számít, ezért a tizedesvesszős
-> számok szétesnek.
+> **Tipp:** Az oszlopelválasztót (pontosvessző, tabulátor, vessző, szóköz) és a tizedesjelet (pont vagy vessző) a program
+> felismeri; a tizedes rész nem vész el, akkor sem, ha a vessző egyszerre elválasztó és tizedesjel. Ha mégis
+> másképp kell, a **„Formátum…”** gombbal választható, előnézettel; a program megjegyzi.
 
 Ha egy pontnál Y < X, a program a két koordinátát felcseréli (EOV-ban Y > X), és ezt a jelentésben jelzi.
 
@@ -451,7 +458,7 @@ Az Ön által besorolt új kódokat a program megjegyzi, és a későbbi mérés
   típus, átmérő), „Védőcső megírása” (alapból `KPE,110,26`). A hosszú mezők mellett „…” tallózógomb van.
 - **„Műveletek”** keret: „1. Mérés betöltése”, „2. Dokumentáció készítése”, „Kimeneti mappa” (megnyitja), „Megnyitás
   CAD-programban” (a DXF-et a .dxf fájlokhoz társított programmal nyitja meg).
-- **„Segédeszközök”** keret: a helyi modell állapota („Helyi modell: fut” / „nem fut”), „Modell indítása”, „Ismeretlen
+- **„Segédeszközök”** keret (csak bekötött AI esetén látszik): az AI állapota („Helyi modell: fut” / „nem fut”), „Modell indítása”, „Ismeretlen
   kódok besorolása”, „Összefoglaló”, „Külső ellenőrzés kérése”.
 - Jobb oldalt **előnézet**: a nyomvonal, a védőcsövek, a szekrények és markerek, az ismeretlen kódú pontok piros ×-szel,
   a lapkiosztás szaggatott kerettel (A1 lap 1:500).
@@ -533,7 +540,7 @@ dokumentáció.
 ### Felépítés
 
 - **Felső sáv:** „Állomány” (a betöltött állományok közti váltás), „Megnyitás…”, „Mentés”, „Dokumentáció készítése”.
-- **Bal oldal:** összecsukható menücsoportok (▾/▸), alul az „AI-SEGÉD” doboz.
+- **Bal oldal:** összecsukható menücsoportok (▾/▸), alul a „GYORS PARANCS” doboz (bekötött AI esetén „AI-SEGÉD”).
 - **Jobb oldal fent:** állapotsor (pontok, álláspontok, mérések, DTM-háromszögek száma), alatta a fülek:
   - „Koordináták”: Pontszám, E (Y), N (X), Z, Kód, Állapot (előzetes/végleges), középhibák. Dupla kattintással
     szerkeszthető; az előzetes koordináták figyelmeztető színnel látszanak.
@@ -629,12 +636,12 @@ szintezés-középhiba, vetületi redukció, átlagos magasság, irány-súlyoz�
 A területkimutatásba a „Terület…” számítással meghatározott területek kerülnek. A PDF-változathoz a gépen .docx-ből
 PDF-et menteni tudó irodai szövegszerkesztő kell; ha nincs, csak a .docx fájlok készülnek.
 
-### AI-SEGÉD
+### Gyors parancs (AI-SEGÉD)
 
 A „Mit számoljak?” mezőbe írt kérést („Mehet”) a program kulcsszavak alapján a megfelelő számításhoz rendeli (elírást
 is tűr); ha nem egyértelmű és fut a helyi modell, az választ. A számítást mindig Ön hagyja jóvá. Az „Automatikus
 feldolgozás” szabályalapúan végigviszi: ellenőrzés → tájékozás → előzetes koordináták → hálózatkiegyenlítés →
-részletpontok. A „Külső felügyelet kérése” a számítási jegyzőkönyvet a külső ellenőrző eszköz kérési sorába teszi.
+részletpontok. A „Külső felügyelet kérése” (csak bekötött AI esetén látszik) a számítási jegyzőkönyvet a külső ellenőrző eszköz kérési sorába teszi.
 
 ### Gyakori hibák
 
@@ -936,8 +943,8 @@ Az ellenőrzések (zárójelben a beállításokban látható név):
 „Mégse”). A program megjegyzi. A kikapcsolt ellenőrzések üzenetei nem jelennek meg – leadás előtt ajánlott mindet
 bekapcsolni.
 
-> **Figyelem:** Mentéskor és a vázrajz készítésekor a program a teljes ellenőrzést futtatja, ezért a „Mented így is?”
-> kérdés a kikapcsolt ellenőrzések hibáit is beszámíthatja.
+> **Figyelem:** A beállítás mindenhol érvényes: az ellenőrzésnél, mentéskor („Mented így is?”), a vázrajz
+> készítésekor és a hibák magyarázatánál is.
 
 **„Hibák magyarázata (szövegesen)”:** a hibák közérthető magyarázata és teendői a Napló fülre. Beállított AI esetén az AI
 fogalmaz, AI nélkül a beépített teendőlista jelenik meg.
@@ -1054,8 +1061,8 @@ oldala. A letöltések figyelése automatikusan bekapcsol.
 E-ING › „Igénylések naplója…”: Dátum, Munkaszám, Település, Hrsz, Munka jellege, Állapot („előkészítve”, illetve
 „megérkezett (dátum)”).
 
-> **Figyelem:** A megérkezett adatszolgáltatás a naplóban mindig a legutóbbi „előkészítve” állapotú igénylésnél kerül
-> „megérkezett” állapotba. Több párhuzamos igénylésnél ellenőrizze, melyikhez tartozik.
+> **Tipp:** A megérkezett adatszolgáltatást a program a helyrajzi számok (és a település) alapján kapcsolja a
+> megfelelő igényléshez, így párhuzamos igényléseknél sem keveredik.
 
 ### Ismert korlátok
 
@@ -1063,7 +1070,8 @@ E-ING › „Igénylések naplója…”: Dátum, Munkaszám, Település, Hrsz,
   (1 m²-en belül) ellenőrzi.
 - Az új részletpontok jelkulcsa az állomány meglévő részletpontjaitól öröklődik.
 - Az EÖI-k, a jogok és tények területei csak megjelennek és ellenőrződnek; szerkesztésük kézi munka.
-- A koordinátajegyzék betöltésekor a vessző oszlopelválasztó: tizedespontot használjon.
+- A koordinátajegyzék betöltésekor a program megkérdezi az oszlopelválasztót és a tizedesjelet (előnézettel,
+  felismert alapértékkel); a választást megjegyzi.
 - Az első éles munkánál érdemes a kimenetet az FTTR ellenőrzésével összevetni.
 
 ### Gyakori üzenetek
@@ -1094,7 +1102,7 @@ keresztezési pontokat, a gázvezeték mellé védőtávolság-pontokat ad.
 2. **„3. Kitűzendő rétegek”** fül: jelölje be a kitűzendő rétegeket (kattintás a ✓ oszlopban, vagy szóköz).
    - „Javasolt”: a program kijelöli a tipikus kitűzendő rétegeket (pl. `T_` kezdetű vagy „kitűz” nevű rétegek).
    - „Egyik sem”: mindet kikapcsolja.
-   - „AI-javaslat”: a helyi modell besorolja a bizonytalan rétegneveket – nézze át, a modell tévedhet.
+   - „AI-javaslat” (csak bekötött AI esetén látszik): a helyi modell besorolja a bizonytalan rétegneveket – nézze át, a modell tévedhet.
    - Dupla kattintás a „Kód a kimenetben” vagy a „Sűrítés [m]” cellán: szerkesztés.
    - Pontot ad: a blokk beszúrási pontja, a pont, a kör és ív középpontja, a vonalak töréspontjai (sűrítéssel adott
      távolságonként is). Az „Összevonási tűrés”-en belüli pontokat a program összevonja.
@@ -1367,8 +1375,11 @@ engedélyezése” négyzetet, és a mód nem lehet „Csak helyi modell”. Az 
 **A DWG nem töltődik be.**
 A DWG-hez COM-felülettel elérhető CAD-program kell a gépen. Ha nincs, mentse a rajzot DXF-be a CAD-programban.
 
-**A koordináták szétesnek beolvasáskor.**
-Használjon tizedespontot; a vessző több helyen oszlopelválasztó.
+**A koordináták rosszul olvasódnak be.**
+Állítsa be kézzel az oszlopelválasztót és a tizedesjelet: Bemérésnél a mérési fájl melletti **„Formátum…”** gombbal,
+Geodéziai számításokban az *Állomány › Koordinátajegyzék beolvasása (oszlopelválasztó, tizedesjel)…* menüponttal,
+E-ING-ben a koordinátajegyzék betöltésekor megjelenő ablakban. Az előnézet mutatja, hogyan bontja a program a
+sorokat.
 
 **Az E-ING mentés hibát jelez.**
 Futtassa az ellenőrzést (F9), lépkedjen a „Következő hiba” paranccsal, kérjen „Hibák magyarázata”-t. A végső

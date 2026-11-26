@@ -4,12 +4,13 @@
 
 - Keresés: a kiadási oldal legutóbbi kiadása (verziószám, leírás, a telepítő fájl); kérésre, vagy induláskor naponta
   egyszer (Beállítások › Névjegy).
-- Letöltés: a telepítő az ideiglenes mappába; ha a kiadásban van ellenőrzőösszeg (<telepítő>.sha256 vagy
-  „SHA256: …” sor a leírásban), a letöltött fájlt a program ellenőrzi, és eltérésnél nem futtatja.
+- Letöltés: a telepítő az ideiglenes mappába; a kiadásnak ellenőrzőösszeget kell tartalmaznia (<telepítő>.sha256
+  vagy „SHA256: …” sor a leírásban): a program ellenőrzi a letöltött fájlt, eltérésnél vagy hiányzó összegnél nem
+  futtatja. Félbemaradt letöltést töröl.
 - Telepítés: a program elindítja a telepítőt csendes módban ugyanabba a mappába, ugyanazokkal a modulokkal; a telepítő
   megvárja, amíg a program kilép, frissít (a saját adatok megmaradnak), majd újraindítja a programot.
 Semmit nem tölt le és nem telepít a felhasználó jóváhagyása nélkül."""
-import hashlib, json, os, re, subprocess, sys, tempfile, urllib.error, urllib.request
+import hashlib, http.client, json, os, re, subprocess, sys, tempfile, urllib.error, urllib.request
 from pathlib import Path
 
 import modulok as MOD
@@ -19,8 +20,16 @@ FELHASZNALO_UGYNOK = f"{MOD.AZONOSITO}-frissites"
 
 
 def verzio_ertek(s):
-    """„v1.2.3” / „1.2” → (1, 2, 3) összehasonlításhoz."""
-    return tuple(int(x) for x in re.findall(r"\d+", str(s))[:4]) or (0,)
+    """„v1.2.3” / „1.2” → összehasonlítható érték: ((1, 2, 3), 1). A záró nullák nem számítanak (1.0 = 1.0.0), az
+    előzetes változat (1.1.0-beta, 1.1.0rc1) régebbi a véglegesnél."""
+    m = re.match(r"\s*[vV]?(\d+(?:\.\d+)*)(.*)", str(s or ""))
+    if not m:
+        return ((0,), 1)
+    sz = [int(x) for x in m.group(1).split(".")][:4]
+    while len(sz) > 1 and sz[-1] == 0:
+        sz.pop()
+    elozetes = re.match(r"\s*[-_.+]?\s*(a|b|rc|alpha|beta|pre|dev|preview)", m.group(2), re.I)
+    return (tuple(sz), 0 if elozetes else 1)
 
 
 def ujabb(uj, regi=None):
@@ -47,6 +56,15 @@ def legujabb(tarolo=None, olvaso=_get):
         raise OSError(f"A kiadási oldal hibát adott ({e.code}).") from e
     except urllib.error.URLError as e:
         raise OSError(f"Nincs kapcsolat a kiadási oldallal: {e.reason}") from e
+    except (http.client.HTTPException, ValueError) as e:
+        raise OSError(f"A kiadási oldal válasza hibás: {e}") from e
+    try:
+        return _kiadas(v, olvaso)
+    except (AttributeError, KeyError, TypeError, ValueError, http.client.HTTPException) as e:
+        raise OSError(f"A kiadási oldal válasza nem értelmezhető: {e}") from e
+
+
+def _kiadas(v, olvaso):
     eszkozok = v.get("assets") or []
     telepito = next((a for a in eszkozok if re.search(r"_telepito_.*\.exe$", a.get("name", ""), re.I)), None)
     sha = None
@@ -56,7 +74,7 @@ def legujabb(tarolo=None, olvaso=_get):
             try:
                 sha = re.search(r"[0-9a-fA-F]{64}", olvaso(osszeg["browser_download_url"]).decode("utf-8",
                                                                                                 "replace")).group(0)
-            except (OSError, AttributeError):
+            except (OSError, AttributeError, http.client.HTTPException):
                 sha = None
     if not sha:
         m = re.search(r"SHA-?256\s*[:=]\s*([0-9a-fA-F]{64})", v.get("body") or "", re.I)
@@ -73,6 +91,9 @@ def letolt(kiadas, cel_mappa=None, haladas=lambda x: None, nyito=None):
     t = kiadas.get("telepito")
     if not t:
         raise OSError("A kiadásban nincs telepítő.")
+    if not kiadas.get("sha256"):
+        raise OSError("A kiadáshoz nincs ellenőrzőösszeg, ezért a telepítőt nem töltöm le. Töltse le kézzel a "
+                      "kiadási oldalról.")
     cel = Path(cel_mappa or tempfile.mkdtemp(prefix="frissites_")) / t["nev"]
     cel.parent.mkdir(parents=True, exist_ok=True)
     req = urllib.request.Request(t["url"], headers={"User-Agent": FELHASZNALO_UGYNOK})
@@ -90,9 +111,17 @@ def letolt(kiadas, cel_mappa=None, haladas=lambda x: None, nyito=None):
                 kesz += len(blokk)
                 if ossz:
                     haladas(kesz / ossz)
-    except urllib.error.URLError as e:
-        raise OSError(f"A letöltés nem sikerült: {e.reason}") from e
-    if kiadas.get("sha256") and h.hexdigest() != kiadas["sha256"]:
+    except BaseException as e:
+        cel.unlink(missing_ok=True)                        # félbemaradt letöltés
+        if isinstance(e, urllib.error.URLError):
+            raise OSError(f"A letöltés nem sikerült: {e.reason}") from e
+        if isinstance(e, (http.client.HTTPException, ValueError)):
+            raise OSError(f"A letöltés nem sikerült: {e}") from e
+        raise
+    if ossz and kesz < ossz:
+        cel.unlink(missing_ok=True)
+        raise OSError("A letöltés félbemaradt – a fájlt töröltem.")
+    if h.hexdigest() != kiadas["sha256"].lower():
         cel.unlink(missing_ok=True)
         raise OSError("A letöltött telepítő ellenőrzőösszege nem egyezik – a fájlt töröltem, nem futtatom.")
     return cel
@@ -104,7 +133,7 @@ def telepit(telepito, program_mappa=None, inditas=True, futtato=subprocess.Popen
     prog = Path(program_mappa or MOD.program_mappa())
     info = {}
     try:
-        info = json.loads((prog / "telepites.json").read_text(encoding="utf-8"))
+        info = json.loads((prog / "telepites.json").read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
         pass
     arg = [str(telepito), "--csendes", "--cel", str(prog), "--modulok", ",".join(MOD.betolt()), "--varj", str(os.getpid())]

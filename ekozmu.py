@@ -3,7 +3,7 @@
 # Copyright (c) 2026 Csóka Dávid
 """e-közmű shape -> DXF konverter.
 
-A kimenet a Nagyvenyim mintarajz szabályait követi:
+A kimenet a beépített szabálytábla (kozmu_szabalyok) szerint készül:
   * rétegnevek: HI1_Vezeték_vezetékes hírközlés_föld feletti_helyi (elosztó) hálózat, EL1_Vezeték_szabadvezeték_elosztó_KIF ...
   * a távközlési vezetékek / alépítmények szolgáltatónként KÜLÖN rétegre kerülnek előtaggal
     (MTA_ = Telekom, 2CON_ = 2Connect, Pro-M_, MAVIR_ ...), szolgáltató-specifikus vonaltípussal
@@ -92,7 +92,7 @@ def config_konyvtar():
 
 class Szabalyok:
     def __init__(self):
-        with open(os.path.join(config_konyvtar(), "szabalyok.json"), encoding="utf-8") as f:
+        with open(os.path.join(config_konyvtar(), "szabalyok.json"), encoding="utf-8-sig") as f:
             self.r = json.load(f)
 
     def kod(self, tipus, mezo, ertek):
@@ -687,7 +687,7 @@ class Konverter:
             for k in sorted(self.varhato):
                 f.write(f"  {self.varhato[k]:7d}  {k}\n")
             if self.kovetkeztetett:
-                f.write("\nKÖVETKEZTETETT kódok (a Nagyvenyim-mintában nem szerepeltek; ellenőrizd!):\n")
+                f.write("\nKÖVETKEZTETETT kódok (a szabálytáblában nem szerepeltek; ellenőrizd!):\n")
                 for (t, m, k, s), n in sorted(self.kovetkeztetett.items()):
                     f.write(f"  {t} {m}={k} -> '{s}'  ({n} elem)\n")
             if self.ismeretlen:

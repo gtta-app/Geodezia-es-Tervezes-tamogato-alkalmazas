@@ -128,7 +128,7 @@ MEZOK = [
 ]
 MEZONEV = {k: n for k, n, _ in MEZOK}
 TOKEN_RE = re.compile(r"\{\{\s*([a-z_]+)\s*\}\}")
-P_RE = re.compile(r"<w:p[ >].*?</w:p>", re.S)
+P_RE = re.compile(r"<w:p(?:\s[^>]*)?(?<!/)>.*?</w:p>", re.S)     # önzáró <w:p …/> nem nyit bekezdést
 T_RE = re.compile(r"(<w:t)([^>]*)(>)([^<]*)(</w:t>)")
 
 

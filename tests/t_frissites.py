@@ -27,6 +27,8 @@ def ell(felt, szoveg):
 
 ell(F.ujabb("v1.0.1", "1.0.0") and not F.ujabb("1.0.0", "1.0.0") and F.ujabb("1.10.0", "1.9.9")
     and not F.ujabb("0.9", "1.0.0"), "verzió-összehasonlítás")
+ell(not F.ujabb("1.0", "1.0.0") and not F.ujabb("1.0.0", "1.0") and not F.ujabb("1.1.0-beta", "1.1.0")
+    and F.ujabb("1.1.0", "1.1.0-rc1") and F.ujabb("1.1.0-beta", "1.0.9"), "verzió: záró nullák, előzetes változat")
 ell(MOD.FRISSITES_TAROLO == "gtta-app/Geodezia-es-Tervezes-tamogato-alkalmazas", "kiadási tároló")
 
 # ---- helyi próbaszerver: kiadás-leíró + telepítő + ellenőrzőösszeg
@@ -82,6 +84,50 @@ except OSError as e:
 k2 = F.legujabb("x/y", olvaso=lambda u, idotullepes=20: json.dumps(dict(kiadas_json, assets=kiadas_json["assets"][:1],
                                                                           body="SHA256: " + "a" * 64)).encode())
 ell(k2["sha256"] == "a" * 64, "ellenőrzőösszeg a kiadás leírásából")
+# ellenőrzőösszeg nélkül nem tölt le
+try:
+    F.letolt(dict(k, sha256=None), TMP / "n")
+    ell(False, "ellenőrzőösszeg nélkül nem tölt le")
+except OSError:
+    ell(not any((TMP / "n").glob("*.exe")) if (TMP / "n").exists() else True, "ellenőrzőösszeg nélkül nem tölt le")
+# hibás válasz a kiadási oldaltól: OSError (a szál nem hal el csendben)
+try:
+    F.legujabb("x/y", olvaso=lambda u, idotullepes=20: b"nem json")
+    ell(False, "hibás válasz: OSError")
+except OSError:
+    ell(True, "hibás válasz: OSError")
+try:
+    F.legujabb("x/y", olvaso=lambda u, idotullepes=20: json.dumps({"assets": [{"name": "A_telepito_1.exe"}]}).encode())
+    ell(False, "hiányos kiadás: OSError")
+except OSError:
+    ell(True, "hiányos kiadás: OSError")
+
+
+# félbemaradt letöltés: a részfájl törölve
+class _Felbe:
+    headers = {"Content-Length": str(len(TELEPITO))}
+
+    def __init__(self):
+        self.n = 0
+
+    def read(self, _):
+        self.n += 1
+        if self.n == 1:
+            return TELEPITO[:10]
+        raise ConnectionResetError("megszakadt")
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+try:
+    F.letolt(k, TMP / "f", nyito=lambda req, timeout=60: _Felbe())
+    ell(False, "félbemaradt letöltés: hiba")
+except OSError:
+    ell(not any((TMP / "f").glob("*.exe")), "félbemaradt letöltés: a részfájl törölve")
 srv.shutdown()
 
 # ---- a telepítő indítása: paraméterek
@@ -141,4 +187,14 @@ app.beall.nb.select(4)
 pump(0.3)
 ell(hasattr(app.beall, "friss_auto") and app.beall.friss_auto.get(), "Névjegy: automatikus frissítéskeresés bekapcsolva")
 app.destroy()
+# a felhasználó által szerkeszthető JSON-fájlok (ceg.json, beállítások) BOM-mal mentve is beolvashatók
+import re as _re
+_rossz = []
+for _f in Path(PROJ).glob("**/*.py"):
+    if "tests" in _f.parts or not (Path(PROJ) / ".git").exists():
+        continue
+    for _n, _s in enumerate(_f.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+        if _re.search(r'json\.loads\(.*read_text\(encoding="utf-8"\)', _s):
+            _rossz.append(f"{_f.name}:{_n}")
+ell(not _rossz, "JSON-olvasás BOM-tűrő (utf-8-sig) " + ", ".join(_rossz[:5]))
 print("HIBÁS LÉPÉSEK:", ", ".join(hibak) if hibak else "nincs")

@@ -52,13 +52,26 @@ def fut_e(cel):
         return False
 
 
+def _ps(s):
+    """PowerShell egyszeres idézőjeles szöveg (az aposztróf megkettőzve, pl. O'Brien mappanévnél)."""
+    return str(s).replace("'", "''")
+
+
+def _letezo_os(p):
+    p = Path(p).resolve()
+    while not p.exists() and p.parent != p:
+        p = p.parent
+    return p
+
+
 def parancsikon(lnk, cel_exe, ikon):
     """.lnk a WScript.Shell COM-objektummal (PowerShellen át; a név Unicode-ja base64-ben megy át)."""
     import base64
     ps = (f"$s=New-Object -ComObject WScript.Shell;"
           f"$l=$s.CreateShortcut([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('"
           f"{base64.b64encode(str(lnk).encode('utf-8')).decode()}')));"
-          f"$l.TargetPath='{cel_exe}';$l.WorkingDirectory='{Path(cel_exe).parent}';$l.IconLocation='{ikon}';$l.Save()")
+          f"$l.TargetPath='{_ps(cel_exe)}';$l.WorkingDirectory='{_ps(Path(cel_exe).parent)}';"
+          f"$l.IconLocation='{_ps(ikon)}';$l.Save()")
     subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], check=True,
                    creationflags=0x08000000, capture_output=True, timeout=60)
     return Path(lnk).exists()
@@ -73,31 +86,55 @@ def telepit(cel, modulok, csomag, asztal=True, start=True, regisztracio=True, na
         info = csomag_info(z)
         tagok = [t for t in z.infolist() if t.filename != "csomag.json"]
         osszes = sum(t.file_size for t in tagok) or 1
-        if cel.exists() and any(cel.iterdir()):
-            regi = cel / "GeodeziaTervezes.exe"
-            if not regi.exists() and not (cel / "telepites.json").exists():
-                raise RuntimeError(f"A célmappa nem üres, és nem a program korábbi telepítése: {cel}")
-            naplo("Korábbi telepítés: a saját adatok átmentése, a régi programfájlok törlése…")
-            atm = Path(tempfile.mkdtemp(prefix="bemeres_frissites_"))
-            EL.adatok_ment(cel, atm)
-            for f in list(cel.iterdir()):
-                (shutil.rmtree if f.is_dir() else os.remove)(f)
-        else:
-            atm = None
-        cel.mkdir(parents=True, exist_ok=True)
-        szabad = shutil.disk_usage(cel).free
+        frissites = cel.exists() and any(cel.iterdir())
+        if frissites and not (cel / "GeodeziaTervezes.exe").exists() and not (cel / "telepites.json").exists():
+            raise RuntimeError(f"A célmappa nem üres, és nem a program korábbi telepítése: {cel}")
+        # előbb a hely ellenőrzése, a régi fájlokhoz addig nem nyúl
+        szabad = shutil.disk_usage(_letezo_os(cel)).free
         if szabad < osszes * 1.1:
             raise RuntimeError(f"Kevés a szabad hely: {szabad // 2**20} MB van, {osszes // 2**20} MB kell.")
+        # kibontás egy átmeneti mappába a célmappa mellett (ugyanazon a meghajtón: a csere egy átnevezés)
+        cel.parent.mkdir(parents=True, exist_ok=True)
+        uj = cel.with_name(cel.name + ".uj")
+        regi = cel.with_name(cel.name + ".regi")
+        for m in (uj, regi):
+            if m.exists():
+                shutil.rmtree(m, ignore_errors=True)
         naplo(f"Programfájlok kibontása ({len(tagok)} fájl, {osszes // 2**20} MB)…")
-        kesz = 0
-        for t in tagok:
-            z.extract(t, cel)
-            kesz += t.file_size
-            haladas(kesz / osszes)
-    if atm:
-        EL.adatok_vissza(cel, atm, felulir=True)
-        shutil.rmtree(atm, ignore_errors=True)
-        naplo("A saját adatok visszaállítva.")
+        try:
+            uj.mkdir()
+            kesz = 0
+            for t in tagok:
+                z.extract(t, uj)
+                kesz += t.file_size
+                haladas(kesz / osszes)
+        except BaseException:
+            shutil.rmtree(uj, ignore_errors=True)
+            raise
+    if frissites:
+        naplo("Korábbi telepítés: a saját adatok átvétele, a programfájlok cseréje…")
+        try:
+            EL.adatok_vissza(uj, cel, felulir=True)        # a saját adatok a régi mappából az újba
+        except OSError:
+            shutil.rmtree(uj, ignore_errors=True)
+            raise
+        try:
+            os.replace(cel, regi)
+        except OSError as e:
+            shutil.rmtree(uj, ignore_errors=True)
+            raise RuntimeError(f"A programmappa nem cserélhető (valamelyik fájlja nyitva van?): {e}") from e
+        try:
+            os.replace(uj, cel)
+        except OSError:
+            os.replace(regi, cel)                           # visszaállítás: a régi telepítés érintetlen
+            shutil.rmtree(uj, ignore_errors=True)
+            raise
+        shutil.rmtree(regi, ignore_errors=True)
+        naplo("A saját adatok átvéve.")
+    else:
+        if cel.exists():
+            cel.rmdir()                                     # üres mappa
+        os.replace(uj, cel)
     if EL.mentes_mappa().exists():
         vissza = EL.adatok_vissza(cel, EL.mentes_mappa(), felulir=False)
         if vissza:

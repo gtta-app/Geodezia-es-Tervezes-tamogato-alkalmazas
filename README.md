@@ -2,6 +2,9 @@
 
 <img src="docs/logo.png" alt="" width="128">
 
+**[📖 Használati útmutató](docs/HASZNALATI_UTMUTATO.md)** · **[⬇ Letöltés (telepítő)](https://github.com/gtta-app/Geodezia-es-Tervezes-tamogato-alkalmazas/releases/latest)** · [Változások](VALTOZASOK.md)
+
+
 Windows-alkalmazás földmérő és távközlési tervezői munkákhoz. A Python/Tkinter program telepíthető exe-ként is
 elkészül. Induláskor a kezdőlapon a telepített modulok csempéi látszanak; a kiválasztott modul az egész ablakot
 kitölti (F11: teljes képernyő), a „Kezdőlap” gombbal lehet visszalépni. Modulok:
@@ -21,6 +24,10 @@ kitölti (F11: teljes képernyő), a „Kezdőlap” gombbal lehet visszalépni.
 - **Beállítások (fogaskerék):** AI-kapcsolatok (helyi modell – OpenAI-kompatibilis szerver vagy saját /chat végpontú
   szerver –, illetve felhős modell API-kulccsal), modulok be/ki,
   cégadatok az iratokhoz, névjegy.
+
+## Használati útmutató
+
+A teljes, lépésenkénti útmutató: [docs/HASZNALATI_UTMUTATO.md](docs/HASZNALATI_UTMUTATO.md). A programban a **Súgó** (a kezdőlap alján, a modulok fejlécében és a Beállítások › Névjegy lapon) nyitja meg, nyomtatható formában; a kiadásokhoz HTML-változatként is letölthető.
 
 ## Visszajelzés, hibajelentés
 
@@ -67,7 +74,7 @@ felhasználó saját ágán regisztrál, onnan el is távolítható.
 - Csendes telepítés:
 
   ```powershell
-  GeodeziaTervezes_telepito_1.0.0.exe --csendes --modulok bemeres,geo,eing [--cel MAPPA] [--nincs-parancsikon] [--nincs-regisztracio]
+  GeodeziaTervezes_telepito_<verzió>.exe --csendes --modulok bemeres,geo,eing [--cel MAPPA] [--nincs-parancsikon] [--nincs-regisztracio]
   ```
 
   A modulnevek: `bemeres`, `geo`, `eing`, `kituzes`, `kozmu`, `utcakep`, `pdf`, `md` vagy `mind`.
@@ -86,20 +93,6 @@ A program a hivatalos kiadási oldalról (GitHub Releases) keresi az új változ
 „Frissítések keresése”), vagy induláskor naponta egyszer. Új változatnál a kezdőlapon értesítés jelenik meg; a
 „Frissítés most” letölti a telepítőt, ellenőrzi az ellenőrzőösszegét (SHA-256), majd csendes módban, ugyanabba a
 mappába, ugyanazokkal a modulokkal telepíti, és újraindítja a programot. A saját adatok megmaradnak.
-
-### Új kiadás közzététele (karbantartóknak)
-
-1. A `modulok.py` `VERZIO` értékét emeld meg (pl. `1.0.1`), és a `VALTOZASOK.md` tetejére írd be a változásokat
-   (`## 1.0.1 – dátum`).
-2. Commitold a változásokat.
-3. Futtasd:
-
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File epites\kiadas.ps1
-   ```
-
-   A szkript megépíti a telepítőt, kiszámolja az ellenőrzőösszegét, frissíti a nyilvános tárolót, címkét tesz
-   rá, és létrehozza a GitHub-kiadást a telepítővel. A `-Proba` kapcsolóval csak előkészít, nem tölt fel.
 
 ## Tesztek
 
@@ -126,19 +119,3 @@ jogszabályszerűségéért az azokat aláíró szakember felel.
   fájlban vannak.
 - **E-ING séma és kódlisták:** a Földhivatali Portálon közzétett hivatalos műszaki leírásból származnak
   (`eing/sema/`, `eing/eing_kodok.json`), forrásmegjelöléssel.
-
-### Ami nincs a tárolóban
-
-- **Sablonok:** a tárolóban nincs senki mintájából készült irat vagy rajz. A program semleges alapsablonokat állít
-  elő (`sablonok.py`): négy Word-iratot helyőrzőkkel, és egy rajzsablont saját, egyszerű jelkulcsokkal.
-  - Mindenki a saját mintáját töltheti fel: Beállítások → Sablonok. Ehhez nem kell AI.
-  - Word-iratnál a felhasználó megadja, milyen szövegek állnak a mintájában (település, munkaszám, cégnév…), és a
-    program ezeket `{{mező}}` helyőrzőkre cseréli.
-  - Rajznál a rétegek, blokkok, stílusok és a papírtér maradnak meg, a hiányzó jelkulcsok pótlódnak.
-  - A saját sablonok az adatmappa `sablon_sajat` mappájában vannak.
-  - Az ajánlott jelkulcsok saját rajzsablonként tölthetők be; a program nem terjeszti őket.
-- **Céges adatok:** a `sablon/ceg.json` gépenként készül, és a Beállítások → Cégadatok lapon szerkeszthető.
-- **Aláírás- és bélyegzőképek:** a saját sablonokban maradnak. Az alapsablonokhoz a
-  `sablon/kepek/<sablon>_<képnév>.png` fájlokba tehetők, gépenként.
-- **Külső tesztminták:** a valódi mintaállományokat igénylő tesztek kimaradnak, ha a minták nincsenek meg.
-- **Ügyféladatok** (mérések, tervek, e-közmű csomagok): csak helyben.

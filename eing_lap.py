@@ -10,7 +10,7 @@ törölt objektumokat; 4. ellenőrzés; 5. mentés változási GML-ként, vázra
 
 A program a földmérő munkáját segíti; a változási állomány és a vázrajz szakmai tartalmáért, a jogszabályoknak való
 megfelelésért a vázrajzot aláíró földmérő felel, a záradékolás az ingatlanügyi hatóság feladata."""
-import datetime, math, os
+import datetime, math, os, re
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
@@ -674,6 +674,12 @@ class EingLap(ttk.Frame):
             else self.__dict__.setdefault("_ell_helyi", {})
         return all_.setdefault("kikapcsolt_ellenorzesek", [])
 
+    def _ellenorzes(self):
+        """Az ellenőrzés eredménye a munkaterület-figyelmeztetéssel, a kikapcsolt ellenőrzések nélkül (mindenhol ezt
+        használja a program: ellenőrzés, mentés, vázrajz, hibamagyarázat)."""
+        ki = set(self._kikapcsolt())
+        return [x for x in EC.ellenoriz(self.a) + self._munkaterulet_ellenor() if x.kod not in ki]
+
     def ellenorzes_beallitas(self):
         """Mely ellenőrzések fussanak (a program megjegyzi). A kikapcsolt ellenőrzés üzenetei nem jelennek meg."""
         ki = set(self._kikapcsolt())
@@ -820,12 +826,40 @@ class EingLap(ttk.Frame):
         except (ValueError, OSError, __import__("zipfile").BadZipFile) as e:
             messagebox.showerror("Adatszolgáltatás", str(e), parent=self)
             return None
-        for b in self._eing_all().get("igenylesek", [])[::-1]:
-            if b.get("allapot") == "előkészítve":
-                b["allapot"] = f"megérkezett ({datetime.date.today():%Y.%m.%d.})"
-                break
-        self.megnyit(str(gml))
+        if not self.megnyit(str(gml)):
+            return None
+        self._igenyles_parosit(os.path.basename(ut))
         return gml
+
+    def _igenyles_parosit(self, fajlnev=""):
+        """A megnyitott adatszolgáltatás párosítása az előkészített igénylésekkel: legalább egy helyrajzi szám egyezzen;
+        a pontszám a célterület és a többi hrsz egyezése, valamint a település; ha több illik egyformán, a legutóbbi. Vissza: a párosított naplóbejegyzés vagy None."""
+        if self.a is None:
+            return None
+        hrsz = {f.get("HRSZ") for f in self.a.tipusu("FOLDRESZLETEK")} - {None, ""}
+        er = self.a.erintett_geobj_ids
+        targy = {f.get("HRSZ") for f in self.a.tipusu("FOLDRESZLETEK") if f.geobj_id in er} if er else set()
+        from eing import kodok as K_
+        f0 = next(iter(self.a.tipusu("FOLDRESZLETEK")), None)
+        tel = (K_.telepules_nev(f0.szam("TELEPULES_ID")) or "") if f0 else ""
+        legjobb, pont = None, 0
+        for b in self._eing_all().get("igenylesek", []):
+            if b.get("allapot") != "előkészítve":
+                continue
+            kert = {x.strip() for x in re.split(r"[,;\s]+", b.get("hrsz", "")) if x.strip()}
+            kozos = kert & hrsz
+            if not kozos:                              # helyrajzi szám egyezése nélkül (csak a település) nem páros
+                continue
+            p = 3 * len(kert & targy) + len(kozos) + (2 if tel and b.get("telepules") == tel else 0)
+            if p >= pont:
+                legjobb, pont = b, p
+        if legjobb is not None:
+            legjobb["allapot"] = f"megérkezett ({datetime.date.today():%Y.%m.%d.})"
+            legjobb["adatszolgaltatas"] = fajlnev
+            if self.app is not None and hasattr(self.app, "_ment"):
+                self.app._ment()
+            self._naplo(f"Az adatszolgáltatás az igényléshez kapcsolva: {legjobb.get('munkaszam') or legjobb['datum']}\n")
+        return legjobb
 
     def letoltes_figyeles(self):
         """A letöltési mappa figyelése: az újonnan letöltött E-ING-adatszolgáltatást a program felajánlja megnyitásra."""
@@ -1043,7 +1077,7 @@ class EingLap(ttk.Frame):
                 self.sz.hrsz_atnevez(fr[0], terv["uj_hrsz"][0])
         except ValueError as e:
             self.visszavon.pop()
-            messagebox.showinfo("AI-javaslat", str(e), parent=self)
+            messagebox.showinfo("Szöveges parancs", str(e), parent=self)
             return
         self._naplo("Javaslat végrehajtva:\n" + "".join(f"  {s}\n" for s in self.sz.naplo[elotte:]))
         self.kijelolt, self.vonalak = [], [[]]
@@ -1054,12 +1088,12 @@ class EingLap(ttk.Frame):
         if not self._van():
             return
         from eing import ai_seged as AS
-        h = [x for x in EC.ellenoriz(self.a) if x.szint != "info"]
+        h = [x for x in self._ellenorzes() if x.szint != "info"]
         self._hibalista(h)
 
         def kesz(eredm):
             s, forras = eredm
-            self.ai_allapot.set(f"AI: {forras}")
+            self.ai_allapot.set(f"Forrás: {forras}")
             self._naplo(f"\nA hibák magyarázata ({forras}):\n{s.strip()}\n")
             self.nb.select(3)
         self._ai_futtat(lambda: AS.hibak_magyarazata(h), kesz)
@@ -1070,12 +1104,12 @@ class EingLap(ttk.Frame):
         from eing import ai_seged as AS
         elotte, utana = EZ.allapotok(self.a)
         if not elotte and not utana:
-            messagebox.showinfo("AI", "Még nincs változás.", parent=self)
+            messagebox.showinfo("Változás leírása", "Még nincs változás.", parent=self)
             return
 
         def kesz(eredm):
             s, forras = eredm
-            self.ai_allapot.set(f"AI: {forras}")
+            self.ai_allapot.set(f"Forrás: {forras}")
             self.ai_valtozas_leiras = s.strip()
             self._naplo(f"\nA változás leírása ({forras}; ellenőrizd!):\n{s.strip()}\n")
             self.nb.select(3)
@@ -1111,13 +1145,21 @@ class EingLap(ttk.Frame):
         from collections import Counter
         self._naplo(f"DXF-ből a segédrajzba: {', '.join(f'{k}: {n}' for k, n in Counter(e['reteg'] for e in ents).items())}\n")
 
-    def koord_be(self, ut=None):
+    def koord_be(self, ut=None, kerdez=None):
+        kerdez = ut is None if kerdez is None else kerdez
         from eing import cad_csere as CC
         ut = ut or filedialog.askopenfilename(parent=self, title="Koordinátajegyzék",
                                               filetypes=[("Koordinátajegyzék", "*.txt *.csv *.coo"), ("Minden fájl", "*.*")])
         if not ut:
             return
-        self.kulso_pontok = CC.koordinatak_be(ut)
+        import koordinata_olvaso as KO
+        all_ = self._eing_all().setdefault("koord_formatum", {"elvalaszto": "auto", "tizedes": "auto"})
+        if kerdez:
+            v = KO.beallito_ablak(self, ut, all_["elvalaszto"], all_["tizedes"])
+            if v is None:
+                return
+            all_["elvalaszto"], all_["tizedes"] = v
+        self.kulso_pontok = CC.koordinatak_be(ut, all_["elvalaszto"], all_["tizedes"])
         self.kulso_v.set(f"Betöltött pontok: {len(self.kulso_pontok)} ({os.path.basename(ut)})")
         self.rajzol()
 
@@ -1183,13 +1225,14 @@ class EingLap(ttk.Frame):
         ut = ut or filedialog.askopenfilename(parent=self, title="E-ING adatszolgáltatás (GML)",
                                               filetypes=[("GML", "*.gml *.xml"), ("Minden fájl", "*.*")])
         if not ut:
-            return
+            return False
         try:
             a = EA.Allomany.megnyit(ut)
         except Exception as e:
             messagebox.showerror("E-ING", f"Nem sikerült beolvasni:\n{e}", parent=self)
-            return
+            return False
         self._betolt(a, ut)
+        return True
 
     def proba(self):
         if self.a is not None and not messagebox.askyesno(
@@ -1231,7 +1274,7 @@ class EingLap(ttk.Frame):
     def ment(self):
         if not self._van():
             return
-        h = EC.ellenoriz(self.a)
+        h = self._ellenorzes()
         hibak = [x for x in h if x.szint == "hiba"]
         self._hibalista(h)
         if hibak and not messagebox.askyesno("Változási GML", f"Az ellenőrzés {len(hibak)} hibát talált "
@@ -1370,8 +1413,7 @@ class EingLap(ttk.Frame):
     def ellenoriz(self, csendes=False):
         if not self._van():
             return
-        ki = set(self._kikapcsolt())
-        h = [x for x in EC.ellenoriz(self.a) + self._munkaterulet_ellenor() if x.kod not in ki]
+        h = self._ellenorzes()
         self._hibalista(h)
         self._ellenorzott = self._valtozas_szam()
         self._naplo(f"Ellenőrzés: {EC.osszegzes(h)}\n")
@@ -1456,7 +1498,7 @@ class EingLap(ttk.Frame):
     def vazrajz(self):
         if not self._van():
             return
-        h = EC.ellenoriz(self.a)
+        h = self._ellenorzes()
         self._hibalista(h)
         if any(x.szint == "hiba" for x in h) and not messagebox.askyesno(
                 "Vázrajz", "Az ellenőrzés hibát talált. Elkészíted a vázrajzot így is (munkapéldánynak)?", parent=self):
@@ -1608,7 +1650,7 @@ class EingLap(ttk.Frame):
         if self.rl.nezet is None:
             messagebox.showinfo("Nyomtatás", "Nincs mit nyomtatni.", parent=self)
             return
-        lap = simpledialog.askstring("Nyomtatás PDF-be", "Lapméret (A4, A3, A2, A1) és tájolás (álló / fekvő), "
+        lap = simpledialog.askstring("Nyomtatás PDF-be", "Lapméret (A4, A3, A2, A1, A0) és tájolás (álló / fekvő), "
                                      "pl. „A3 fekvő”; méretarány üresen hagyva: a nézethez igazítva, vagy pl. 1:500",
                                      initialvalue="A3 fekvő", parent=self)
         if not lap:

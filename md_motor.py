@@ -127,7 +127,7 @@ def _ocr_kepek(kepek: list[Path], nyelvek: str = "hu,en") -> list[str]:
         if pr.returncode != 0 or not ki.exists():
             hiba = (pr.stderr or pr.stdout or "ismeretlen hiba").strip().splitlines()
             raise KonvertHiba("OCR nem sikerült: " + (hiba[0] if hiba else "ismeretlen hiba"))
-        adat = json.loads(ki.read_text(encoding="utf-8"))
+        adat = json.loads(ki.read_text(encoding="utf-8-sig"))
     if adat and isinstance(adat[0], list) and adat[0] and isinstance(adat[0][0], str):
         adat = [adat]  # egyetlen kép esetén a PowerShell kilapítja a listát
     oldalak = []

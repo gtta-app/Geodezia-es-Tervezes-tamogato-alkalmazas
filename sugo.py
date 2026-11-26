@@ -47,8 +47,9 @@ def _sorbeli(szoveg):
     s = html.escape(s, quote=False)
     # hivatkozások: [szöveg](cím), <http://…>, e-mail-cím
     s = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)",
-               lambda m: f'<a href="{html.escape(m.group(2))}">{m.group(1)}</a>', s)
-    s = re.sub(r"&lt;((?:https?|mailto):[^\s&]+)&gt;", lambda m: f'<a href="{m.group(1)}">{m.group(1)}</a>', s)
+               lambda m: f'<a href="{html.escape(html.unescape(m.group(2)))}">{m.group(1)}</a>', s)
+    s = re.sub(r"&lt;((?:https?|mailto):(?:(?!&gt;)\S)+)&gt;",
+               lambda m: f'<a href="{html.escape(html.unescape(m.group(1)))}">{m.group(1)}</a>', s)
     s = re.sub(r"(?<![\w.@/:\">])([\w.+-]+@[\w-]+(?:\.[\w-]+)+)(?![\w\"])", r'<a href="mailto:\1">\1</a>', s)
     s = re.sub(r"\*\*(?=\S)(.+?)(?<=\S)\*\*", r"<strong>\1</strong>", s)
     s = re.sub(r"(?<![\w*])\*(?=[^\s*])(.+?)(?<=[^\s*])\*(?![\w*])", r"<em>\1</em>", s)

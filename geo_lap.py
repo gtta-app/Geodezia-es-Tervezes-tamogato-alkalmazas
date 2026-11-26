@@ -7,6 +7,7 @@ import datetime, json, math, os, re, unicodedata
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
+import ai_beallitas as AI
 import geo_mag as G
 import geo_dtm as D
 import geo_io as IO
@@ -207,7 +208,9 @@ class GeoLap(ttk.Frame):
         ai = ttk.Frame(bal, style="Card.TFrame", padding=(12, 8, 12, 12))
         ai.pack(side="bottom", fill="x")
         ttk.Separator(bal).pack(side="bottom", fill="x")
-        ttk.Label(ai, text="AI-SEGÉD", style="Csoport.TLabel").pack(anchor="w", pady=(0, 6))
+        cim = ttk.Label(ai, text="GYORS PARANCS", style="Csoport.TLabel")
+        cim.pack(anchor="w", pady=(0, 6))
+        AI.figyel(lambda b, c=cim: c.config(text="AI-SEGÉD" if b else "GYORS PARANCS"))
         self.parancs = tk.StringVar()
         sor = ttk.Frame(ai, style="Card.TFrame")
         sor.pack(fill="x")
@@ -218,8 +221,9 @@ class GeoLap(ttk.Frame):
         ttk.Button(sor, text="Mehet", command=self.ai_parancs, padding=(8, 4)).pack(side="left", padx=(6, 0))
         ttk.Button(ai, text="Automatikus feldolgozás", command=self.automatikus, style="Muvelet.TButton").pack(
             fill="x", pady=(6, 0))
-        ttk.Button(ai, text="Külső felügyelet kérése", command=self.felugyelet_ker, style="Muvelet.TButton").pack(
-            fill="x")
+        fb = ttk.Button(ai, text="Külső felügyelet kérése", command=self.felugyelet_ker, style="Muvelet.TButton")
+        fb.pack(fill="x")
+        AI.figyel(lambda b, fb=fb: AI.mutat(fb, b))
         self.felugy_allapot = ttk.Label(ai, text="", style="CardMuted.TLabel", wraplength=TM.P(200))
         self.felugy_allapot.pack(anchor="w")
 
@@ -330,10 +334,11 @@ class GeoLap(ttk.Frame):
         return [
             ("Állomány", False, [
                 ("Új állomány", self.uj_allomany), ("Megnyitás…", self.megnyit),
+                ("Koordinátajegyzék beolvasása (oszlopelválasztó, tizedesjel)…", self.koord_beolvas),
                 ("A bemérés pontjainak átvétele", self.bemeres_atvesz), None,
                 ("Mentés (.geo/.coo állomány)", self.ment), ("Mentés másként…", lambda: self.ment(True)),
                 ("Export", [("Koordinátajegyzék – CSV…", lambda: self.export("coo_csv")),
-                            ("Koordinátajegyzék – GeoCalc (.eov)…", lambda: self.export("geocalc")),
+                            ("Koordinátajegyzék – EOV-fájl (.eov)…", lambda: self.export("geocalc")),
                             ("Mérési jegyzőkönyv – CSV…", lambda: self.export("mer_csv")),
                             ("HTML…", lambda: self.export("html")), ("RTF (Word)…", lambda: self.export("rtf")),
                             ("DXF…", lambda: self.export("dxf")), ("GNU Gama XML…", lambda: self.export("gama")),
@@ -510,6 +515,27 @@ class GeoLap(ttk.Frame):
             self.ir(f"\nBetöltve: {ut}\n  {megj}; {s['pontok']} pont, {s['allaspontok']} álláspont, {s['meresek']} mérés")
         return self.ad
 
+    def koord_beolvas(self, ut=None):
+        """Koordinátajegyzék (txt/csv) beolvasása választható oszlopelválasztóval és tizedesjellel, előnézettel."""
+        import koordinata_olvaso as KO
+        ut = ut or filedialog.askopenfilename(parent=self, initialdir=self.adatmappa, title="Koordinátajegyzék",
+                                              filetypes=[("Szöveg / CSV", "*.csv *.txt *.dmp"), ("Minden fájl", "*.*")])
+        if not ut:
+            return None
+        v = KO.beallito_ablak(self, ut, *getattr(self, "_koord_formatum", ("auto", "auto")))
+        if v is None:
+            return None
+        self._koord_formatum = v                       # csak az ablak alapértéke; a sima Megnyitás automatikus marad
+        try:
+            ad, megj = IO.coo_szoveg_olvas(ut, elvalaszto=v[0], tizedes=v[1])
+        except (G.Hiba, OSError, ValueError) as e:
+            messagebox.showwarning("Nem tölthető be", f"{os.path.basename(ut)}\n\n{e}", parent=self)
+            return None
+        self.adatmappa = os.path.dirname(ut)
+        self._hozzaad(ad)
+        self.ir(f"\nBetöltve: {ut}\n  koordinátajegyzék – {megj}; {len(ad.coo)} pont")
+        return ad
+
     def bemeres_atvesz(self):
         pts = getattr(self.app, "pts", None)
         if not pts:
@@ -631,7 +657,7 @@ class GeoLap(ttk.Frame):
         ceg = {}
         for mappa in (os.path.join(self.adatmappa0, "sablon"), os.path.join(os.path.dirname(os.path.abspath(__file__)), "sablon")):
             try:
-                with open(os.path.join(mappa, "ceg.json"), encoding="utf-8") as f:
+                with open(os.path.join(mappa, "ceg.json"), encoding="utf-8-sig") as f:
                     ceg = json.load(f)
                 break
             except (OSError, ValueError):
@@ -658,7 +684,7 @@ class GeoLap(ttk.Frame):
             ("igen", "teljes", "Teljes dokumentáció egy fájlban (előlappal, nyomtatáshoz)", True),
             ("igen", "pdf", "PDF-változat is (a Word készíti el)", geo_dok.word_van())],
             "A munkarészek külön Word-fájlokba kerülnek. A számítási jegyzőkönyvbe a jobb oldali jegyzőkönyv tartalma kerül; "
-            "a területkimutatásba a Számítás → Terület menüben számolt területek.")
+            "a területkimutatásba a Számítások → Terület menüben számolt területek.")
         if not v:
             return
         try:
@@ -1489,7 +1515,7 @@ class GeoLap(ttk.Frame):
                               anchor="w", font=("Segoe UI", 8), fill=szin if p in self.kijelolt else Z["halvany"])
         if not any(k.get("E") is not None for k in ad.coo.values()):
             c.create_text(c.winfo_width() / 2, c.winfo_height() / 2, fill=Z["halvany"], font=TM.BETU["alap"],
-                          text="Nincs megjeleníthető pont. Nyiss meg egy állományt a Fájl menüben.")
+                          text="Nincs megjeleníthető pont. Nyiss meg egy állományt az Állomány menüben.")
 
     def _kattint(self, ev):
         if not self.ad or self.nezet is None:
@@ -1664,8 +1690,9 @@ class GeoLap(ttk.Frame):
                 self._valaszto(s, next(t for t in self.PARANCSOK if t[2] == metodus))
             self.app._hatter("A helyi modell értelmezi a kérést…", munka, kesz)
         else:
-            self.ir(f"\nAI-segéd: „{s}” – nem ismertem fel egyértelműen" + ("" if getattr(self.app, "ai_el_e", False)
-                    else " (a helyi modell most nem fut)") + ".", "ai")
+            self.ir(f"\n„{s}” – nem ismertem fel egyértelműen" + (
+                " (a helyi modell most nem fut)" if AI.helyi_hasznalhato() and not getattr(self.app, "ai_el_e", False)
+                else "") + ".", "ai")
             self._valaszto(s, tipp)
 
     def _valaszto(self, keres, tipp=None):
@@ -1732,7 +1759,7 @@ class GeoLap(ttk.Frame):
             messagebox.showinfo("Felügyelet", "Nincs mit átnézni: a számítási jegyzőkönyv üres.", parent=self)
             return
         try:
-            s = json.loads(self.felugy_fajl.read_text(encoding="utf-8")) if self.felugy_fajl.exists() else {"keresek": []}
+            s = json.loads(self.felugy_fajl.read_text(encoding="utf-8-sig")) if self.felugy_fajl.exists() else {"keresek": []}
         except (OSError, ValueError):
             s = {"keresek": []}
         az = datetime.datetime.now().strftime("g%Y%m%d-%H%M%S")
@@ -1752,7 +1779,7 @@ class GeoLap(ttk.Frame):
         if not self.varo_keres:
             return
         try:
-            s = json.loads(self.felugy_fajl.read_text(encoding="utf-8"))
+            s = json.loads(self.felugy_fajl.read_text(encoding="utf-8-sig"))
             q = next((q for q in s["keresek"] if q["id"] == self.varo_keres), None)
         except (OSError, ValueError):
             q = None

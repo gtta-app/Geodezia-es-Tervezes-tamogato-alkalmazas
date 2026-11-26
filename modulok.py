@@ -8,7 +8,7 @@ modul füle nem jelenik meg a menüben; a program maga egységes, így egy modul
 import json, os, sys
 from pathlib import Path
 
-VERZIO = "1.0.0"
+VERZIO = "1.0.1"
 NEV = "Geodézia és Tervezés támogató alkalmazás"      # a program neve
 NEV_SOROK = ("Geodézia és Tervezés", "támogató alkalmazás")   # két sorban (kezdőlap, telepítő)
 TAMOGATAS_EMAIL = "gttasupport@gmail.com"        # visszajelzés, hibajelentés
@@ -42,7 +42,7 @@ def _tamogatas_betolt():
             try:
                 d = tamogatas_dekodol(ut.read_bytes())
                 TAMOGATAS_URL, TAMOGATAS_KULCS = str(d.get("url") or ""), str(d.get("kulcs") or "")
-            except (ValueError, KeyError, TypeError):
+            except (OSError, ValueError, KeyError, TypeError):
                 pass
             return
 AZONOSITO = "GeodeziaTervezes"                    # fájl- és mappanevekben (ékezet nélkül)

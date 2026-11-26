@@ -89,7 +89,7 @@ def regisztracio_torol():
 
 def telepites_info(prog):
     try:
-        return json.loads((Path(prog) / "telepites.json").read_text(encoding="utf-8"))
+        return json.loads((Path(prog) / "telepites.json").read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
         return {}
 
@@ -116,17 +116,29 @@ def eltavolit(prog, adatokkal=False, varj_pid=None):
     if varj_pid is None:
         shutil.rmtree(prog, ignore_errors=True)
         return None
-    bat = Path(tempfile.gettempdir()) / "bemeres_eltavolitas.cmd"
-    bat.write_text(
-        "@echo off\r\n"
-        ":var\r\n"
-        f'tasklist /fi "PID eq {int(varj_pid)}" 2>nul | find "{int(varj_pid)}" >nul && '
-        "(timeout /t 1 /nobreak >nul & goto var)\r\n"
-        f'for /l %%i in (1,1,10) do (if exist "{prog}" (rmdir /s /q "{prog}" & timeout /t 1 /nobreak >nul))\r\n'
-        '(goto) 2>nul & del "%~f0"\r\n', encoding="cp1250")
-    subprocess.Popen(["cmd", "/c", str(bat)], creationflags=0x08000000 | 0x00000008,   # ablak nélkül, leválasztva
-                     close_fds=True, cwd=tempfile.gettempdir())
-    return bat
+    return torlo_indit(prog, varj_pid)
+
+
+def torlo_parancs(prog, varj_pid):
+    """A háttérben futó törlés PowerShell-szkriptje: megvárja a program kilépését, majd törli a mappát (újrapróbálva).
+    Az út Unicode-ban megy át (-EncodedCommand), így ékezetes felhasználónévnél is működik."""
+    ut = str(prog).replace("'", "''")
+    return (f"try {{ Wait-Process -Id {int(varj_pid)} -Timeout 600 -ErrorAction Stop }} catch {{}}\n"
+            f"$p = '{ut}'\n"
+            "for ($i = 0; $i -lt 15 -and (Test-Path -LiteralPath $p); $i++) {\n"
+            "  Remove-Item -LiteralPath $p -Recurse -Force -ErrorAction SilentlyContinue\n"
+            "  if (Test-Path -LiteralPath $p) { Start-Sleep -Seconds 1 }\n"
+            "}\n")
+
+
+def torlo_indit(prog, varj_pid):
+    import base64
+    kod = base64.b64encode(torlo_parancs(prog, varj_pid).encode("utf-16-le")).decode("ascii")
+    return subprocess.Popen(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+                             "-EncodedCommand", kod],
+                            creationflags=0x08000000 | 0x00000200,         # ablak nélkül, saját folyamatcsoport
+                            # (DETACHED_PROCESS-szel a PowerShell konzol nélkül el sem indul)
+                            close_fds=True, cwd=tempfile.gettempdir())
 
 
 def fut(argv):

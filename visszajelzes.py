@@ -73,11 +73,15 @@ def melleklet(diag_szoveg, kepernyokep=None, mappa=None):
 
 
 def kepernyokep(ablak):
-    """Az alkalmazás ablakának képe (csak az ablaké, nem az egész képernyőé)."""
-    from PIL import ImageGrab
-    ablak.update_idletasks()
-    x, y = ablak.winfo_rootx(), ablak.winfo_rooty()
-    return ImageGrab.grab((x, y, x + ablak.winfo_width(), y + ablak.winfo_height()))
+    """Az alkalmazás ablakának képe (csak az ablaké, nem az egész képernyőé; második monitoron is). Ha nem készíthető,
+    None – a visszajelzés kép nélkül megy tovább."""
+    try:
+        from PIL import ImageGrab
+        ablak.update_idletasks()
+        x, y = ablak.winfo_rootx(), ablak.winfo_rooty()
+        return ImageGrab.grab((x, y, x + ablak.winfo_width(), y + ablak.winfo_height()), all_screens=True)
+    except Exception:
+        return None
 
 
 # ------------------------------------------------------------------ küldés
@@ -168,11 +172,23 @@ def mapi_kuld(cimzett, targy_, szoveg, mellekletek=(), hwnd=0):
 
 
 def mailto_url(cimzett, targy_, szoveg, max_hossz=1800):
-    """mailto: hivatkozás (a túl hosszú szöveg rövidítve – a levelezők korlátja miatt)."""
-    if len(szoveg) > max_hossz:
-        szoveg = szoveg[:max_hossz] + "\n[…] (a teljes leírás a mellékletben)"
-    q = urllib.parse.urlencode({"subject": targy_, "body": szoveg}, quote_via=urllib.parse.quote)
-    return f"mailto:{cimzett}?{q}"
+    """mailto: hivatkozás; a kódolt hossz (az ékezetek háromszorosra nőnek) legfeljebb kb. max_hossz·1,1 – a túl hosszú
+    szöveg rövidítve, a levelezők és a Windows korlátja miatt."""
+    def url(sz):
+        q = urllib.parse.urlencode({"subject": targy_, "body": sz}, quote_via=urllib.parse.quote)
+        return f"mailto:{cimzett}?{q}"
+    jegy = "\n[…] (a teljes leírás a mellékletben)"
+    teljes = url(szoveg)
+    if len(teljes) <= max_hossz * 1.1:
+        return teljes
+    also, felso = 0, len(szoveg)                         # a leghosszabb elférő eleje (felezéses keresés)
+    while also < felso:
+        k = (also + felso + 1) // 2
+        if len(url(szoveg[:k] + jegy)) <= max_hossz * 1.1:
+            also = k
+        else:
+            felso = k - 1
+    return url(szoveg[:also] + jegy)
 
 
 def kuld(tipus, uzenet, valaszcim="", diag_szoveg=None, kep=None, hwnd=0, megnyito=None, mapi=mapi_kuld):

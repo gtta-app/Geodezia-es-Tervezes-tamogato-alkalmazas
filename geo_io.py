@@ -74,7 +74,7 @@ def geo_olvas(ut):
     if os.path.exists(alap + ".bem"):                    # saját kiegészítő: mely pontok számított részletpontok
         try:
             import json
-            for p in json.loads(Path(alap + ".bem").read_text(encoding="utf-8")).get("reszlet", []):
+            for p in json.loads(Path(alap + ".bem").read_text(encoding="utf-8-sig")).get("reszlet", []):
                 if p in ad.coo:
                     ad.coo[p]["reszlet"] = True
         except (OSError, ValueError):
@@ -152,15 +152,23 @@ def _szam(s):
         return False
 
 
-def coo_szoveg_olvas(ut, sorrend=None):
+# a koordinátajegyzék beolvasásának alapbeállítása (a felület módosítja): „auto” vagy a jel
+OLVASAS = {"elvalaszto": "auto", "tizedes": "auto"}
+
+
+def coo_szoveg_olvas(ut, sorrend=None, elvalaszto=None, tizedes=None):
     """Koordinátajegyzék szövegfájlból (CSV/TXT). sorrend: pl. 'pont,E,N,Z,kod' – ha nincs megadva, a fejlécből vagy
-    az értékekből állapítja meg (EOV: a 400 000 fölötti érték az E/Y, az alatti az N/X).
+    az értékekből állapítja meg (EOV: a 400 000 fölötti érték az E/Y, az alatti az N/X). elvalaszto / tizedes: az
+    oszlopelválasztó és a tizedesjel („auto”: felismerés; lásd koordinata_olvaso).
     Vissza: (Adat, megjegyzés)."""
+    import koordinata_olvaso as KO
     sorok = [s for s in _szoveg(ut).splitlines() if s.strip() and not s.lstrip().startswith(("#", "//"))]
     if not sorok:
         raise Hiba("A fájl üres.")
-    e = _elvalaszto(sorok)
-    resz = [[x.strip().strip('"') for x in (s.split(e) if e else s.split())] for s in sorok]
+    e, tiz = KO.felismer(sorok, elvalaszto or OLVASAS["elvalaszto"], tizedes or OLVASAS["tizedes"])
+    resz = [KO.bont(s, e, tiz) for s in sorok]
+    _f = lambda s: KO.szam(s, tiz)                     # noqa: E731 – a tizedesjel szerint
+    _szam = lambda s: KO._szam_e(s, tiz)               # noqa: E731
     megj = ""
     oszl = None
     if sorrend:
@@ -216,6 +224,7 @@ def coo_szoveg_olvas(ut, sorrend=None):
         megj += f"; {rossz} nem koordinátás sor kimaradt"
     if dupla:
         megj += f"; {dupla} ismétlődő pontszám kimaradt (az első érték maradt meg)"
+    megj += f"; elválasztó: {'szóköz' if e == ' ' else 'tabulátor' if e == chr(9) else e}, tizedesjel: {tiz}"
     return ad, megj
 
 

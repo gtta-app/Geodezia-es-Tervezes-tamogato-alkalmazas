@@ -51,7 +51,7 @@ TESZTEK = {
     "t_tema": ("alap", []), "t_utcakep": ("alap", []),
     # E-ING változási állomány, vázrajz
     "t_eing": ("alap", []), "t_eing_gui": ("alap", []), "t_eing_eszkozok": ("alap", []), "t_rajzlap": ("alap", []), "t_cad": ("alap", []),
-    "t_telepito": ("alap", []), "t_eing_menu": ("alap", []), "t_sablon_ak": ("alap", []), "t_eing_extra": ("alap", []), "t_visszajelzes": ("alap", []), "t_eing_kapcsolat": ("alap", []), "t_frissites": ("alap", []), "t_sugo": ("alap", []),   # modulrendszer, telepítő, eltávolítás
+    "t_telepito": ("alap", []), "t_eing_menu": ("alap", []), "t_sablon_ak": ("alap", []), "t_eing_extra": ("alap", []), "t_visszajelzes": ("alap", []), "t_eing_kapcsolat": ("alap", []), "t_frissites": ("alap", []), "t_koordinata_olvaso": ("alap", []), "t_ai_opcionalis": ("alap", []), "t_sugo": ("alap", []),   # modulrendszer, telepítő, eltávolítás
     # helyi AI-modell kell
     "t_ai": ("ai", []), "t_ai2": ("ai", []), "t_ai3": ("ai", []), "t_ai4": ("ai", []),
     # böngésző / CAD-program indul
