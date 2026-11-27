@@ -8,7 +8,7 @@ modul füle nem jelenik meg a menüben; a program maga egységes, így egy modul
 import json, os, sys
 from pathlib import Path
 
-VERZIO = "1.1.1"
+VERZIO = "1.2.0"
 NEV = "Geodézia és Tervezés támogató alkalmazás"      # a program neve
 NEV_SOROK = ("Geodézia és Tervezés", "támogató alkalmazás")   # két sorban (kezdőlap, telepítő)
 TAMOGATAS_EMAIL = "gttasupport@gmail.com"        # visszajelzés, hibajelentés

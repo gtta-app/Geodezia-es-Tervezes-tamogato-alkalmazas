@@ -27,6 +27,7 @@ class TervezesLap(ttk.Frame):
         self._leiras_ful()
         self._erintettseg_ful()
         self._tervlap_ful()
+        self._nyomtatas_ful()
 
     # ------------------------------------------------------------------ közös
     def _all(self):
@@ -697,3 +698,150 @@ class TervezesLap(ttk.Frame):
                                                 "nézze át. Megnyissam a mappát?", parent=self):
                 self._megnyit(os.path.dirname(fajlok[0]))
         self._hatter("A fényképek feldolgozása…", munka, kesz)
+
+    # ================================================================== 4. nyomtatási nézet
+    def _nyomtatas_ful(self):
+        import nyomtatasi_nezet as NY
+        f = ttk.Frame(self.nb, padding=12)
+        self.nb.add(f, text="Nyomtatási nézet")
+        al = self._all().setdefault("nyomtatas", {})
+        self.ny_rajz = tk.StringVar(value=al.get("rajz", ""))
+        self.ny_nyom = tk.StringVar(value=al.get("nyom", ""))
+        self.ny_vastag = tk.StringVar(value=al.get("vastag", "0.70"))
+        self.ny_egyeb = tk.StringVar(value=al.get("egyeb", "fekete"))
+        self.ny_kitoltes = tk.BooleanVar(value=al.get("kitoltes", True))
+        self.ny_jm = tk.BooleanVar(value=al.get("jm", True))
+        self.ny_cim = tk.StringVar(value=al.get("cim", "Jelmagyarázat"))
+        self.ny_beall = dict(al.get("retegek", {}))           # réteg → {"szin": ACI, "felirat": str}
+        k = self._kartya(f, "Rajz és nyomvonal")
+        self._fajl_sor(k, "Tervrajz (DXF / DWG)", self.ny_rajz)
+        s = ttk.Frame(k, style="Card.TFrame")
+        s.pack(fill="x", pady=2)
+        ttk.Label(s, text="Nyomvonal-rétegek", width=26).pack(side="left")
+        ttk.Entry(s, textvariable=self.ny_nyom).pack(side="left", fill="x", expand=True, padx=4)
+        ttk.Button(s, text="CAD-kijelölésből", command=lambda: self._cad_retegek(self.ny_nyom)).pack(side="left")
+        ttk.Button(s, text="Rétegek beolvasása", command=self.ny_beolvas).pack(side="left", padx=(6, 0))
+        k = self._kartya(f, "Megjelenés")
+        s = ttk.Frame(k, style="Card.TFrame")
+        s.pack(fill="x")
+        ttk.Label(s, text="Nyomvonal vastagsága [mm]").pack(side="left")
+        ttk.Combobox(s, textvariable=self.ny_vastag, values=["0.35", "0.50", "0.70", "1.00", "1.40"], width=6).pack(
+            side="left", padx=(4, 16))
+        ttk.Label(s, text="Minden más:").pack(side="left")
+        for ertek, cim in (("fekete", "fekete"), ("szurke", "sötétszürke")):
+            ttk.Radiobutton(s, text=cim, variable=self.ny_egyeb, value=ertek, style="Card.TRadiobutton").pack(side="left", padx=4)
+        ttk.Checkbutton(s, text="kitöltések világosszürkén", variable=self.ny_kitoltes,
+                        style="Card.TCheckbutton").pack(side="left", padx=(16, 0))
+        s = ttk.Frame(k, style="Card.TFrame")
+        s.pack(fill="x", pady=(6, 0))
+        ttk.Checkbutton(s, text="Jelmagyarázat, címe:", variable=self.ny_jm, style="Card.TCheckbutton").pack(side="left")
+        ttk.Entry(s, textvariable=self.ny_cim, width=24).pack(side="left", padx=4)
+        ttk.Button(s, text="Nyomtatási DXF készítése…", style="Accent.TButton", command=self.ny_keszit).pack(side="right")
+        ttk.Label(f, text="Nyomvonal-rétegek (dupla kattintás: a szín vagy a jelmagyarázat felirata módosítható)",
+                  style="Muted.TLabel").pack(anchor="w", pady=(4, 2))
+        osz = ("reteg", "elemek", "szin", "felirat")
+        self.ny_tabla = ttk.Treeview(f, columns=osz, show="headings", height=8)
+        for c, cim, w in (("reteg", "Réteg", 260), ("elemek", "Elemek", 80), ("szin", "Szín", 140),
+                          ("felirat", "Felirat a jelmagyarázatban", 380)):
+            self.ny_tabla.heading(c, text=cim)
+            self.ny_tabla.column(c, width=w, anchor="w")
+        self.ny_tabla.pack(fill="both", expand=True)
+        self.ny_tabla.bind("<Double-1>", self._ny_szerkeszt)
+        self.ny_info = ttk.Label(f, style="Muted.TLabel", wraplength=1000)
+        self.ny_info.pack(anchor="w", pady=(6, 0))
+
+    @staticmethod
+    def _szin_nev(aci):
+        import nyomtatasi_nezet as NY
+        return f"{NY.SZINNEVEK.get(aci, 'szín')} ({aci})"
+
+    def ny_beolvas(self):
+        import nyomtatasi_nezet as NY, muszaki_leiras as ML
+        rajz, mnt = self.ny_rajz.get().strip(), NY.mintak(self.ny_nyom.get())
+        if not rajz or not os.path.exists(rajz) or not mnt:
+            messagebox.showinfo("Nyomtatási nézet", "Adja meg a tervrajzot és a nyomvonal-rétegeket.", parent=self)
+            return
+
+        def munka():
+            doc = ML.megnyit(rajz)
+            r = NY.nyomvonal_retegek(doc, mnt)
+            return r, NY.alap_szinek(r)
+
+        def kesz(rs):
+            r, alap = rs
+            self.ny_tabla.delete(*self.ny_tabla.get_children())
+            for nev, _, db in r:
+                b = self.ny_beall.setdefault(nev, {})
+                b.setdefault("szin", alap[nev])
+                b.setdefault("felirat", nev)
+                self.ny_tabla.insert("", "end", iid=nev, values=(nev, db, self._szin_nev(b["szin"]), b["felirat"]))
+            self.ny_info.config(text=f"{len(r)} nyomvonal-réteg." if r else "A mintákra illő rétegen nincs rajzelem.")
+        self._hatter("A rétegek beolvasása…", munka, kesz)
+
+    def _ny_szerkeszt(self, ev):
+        import nyomtatasi_nezet as NY
+        sor, osz = self.ny_tabla.identify_row(ev.y), self.ny_tabla.identify_column(ev.x)
+        if not sor or osz not in ("#3", "#4"):
+            return
+        x, y, w, h = self.ny_tabla.bbox(sor, osz)
+        b = self.ny_beall.setdefault(sor, {})
+        if osz == "#3":
+            ertekek = [self._szin_nev(a) for a in NY.PALETTA]
+            v = tk.StringVar(value=self._szin_nev(b.get("szin", 1)))
+            mezo = ttk.Combobox(self.ny_tabla, textvariable=v, values=ertekek, state="readonly")
+        else:
+            v = tk.StringVar(value=b.get("felirat", sor))
+            mezo = ttk.Entry(self.ny_tabla, textvariable=v)
+        mezo.place(x=x, y=y, width=w, height=h)
+        mezo.focus_set()
+
+        def ment(_=None):
+            if osz == "#3":
+                import re as _re
+                m = _re.search(r"\((\d+)\)", v.get())
+                if m:
+                    b["szin"] = int(m.group(1))
+            else:
+                b["felirat"] = v.get().strip() or sor
+            self.ny_tabla.item(sor, values=(sor, self.ny_tabla.item(sor, "values")[1], self._szin_nev(b.get("szin", 1)),
+                                            b.get("felirat", sor)))
+            mezo.destroy()
+        mezo.bind("<Return>", ment)
+        mezo.bind("<FocusOut>", ment)
+        if osz == "#3":
+            mezo.bind("<<ComboboxSelected>>", ment)
+
+    def ny_keszit(self):
+        import nyomtatasi_nezet as NY
+        rajz, mnt = self.ny_rajz.get().strip(), NY.mintak(self.ny_nyom.get())
+        if not rajz or not os.path.exists(rajz) or not mnt:
+            messagebox.showinfo("Nyomtatási nézet", "Adja meg a tervrajzot és a nyomvonal-rétegeket.", parent=self)
+            return
+        try:
+            vastag = float(self.ny_vastag.get().replace(",", "."))
+        except ValueError:
+            messagebox.showwarning("Nyomtatási nézet", "A vastagság milliméterben megadott szám legyen.", parent=self)
+            return
+        ki = filedialog.asksaveasfilename(parent=self, initialdir=os.path.dirname(rajz),
+                                          initialfile=Path(rajz).stem + "_nyomtatas.dxf", defaultextension=".dxf",
+                                          filetypes=[("DXF", "*.dxf")])
+        if not ki:
+            return
+        self._all()["nyomtatas"] = {"rajz": rajz, "nyom": self.ny_nyom.get(), "vastag": self.ny_vastag.get(),
+                                    "egyeb": self.ny_egyeb.get(), "kitoltes": self.ny_kitoltes.get(),
+                                    "jm": self.ny_jm.get(), "cim": self.ny_cim.get(), "retegek": self.ny_beall}
+        self._ment()
+        szinek = {k: v["szin"] for k, v in self.ny_beall.items() if v.get("szin")}
+        feliratok = {k: v["felirat"] for k, v in self.ny_beall.items() if v.get("felirat")}
+        egyeb, kit, jm, cim = self.ny_egyeb.get(), self.ny_kitoltes.get(), self.ny_jm.get(), self.ny_cim.get() or "Jelmagyarázat"
+
+        def kesz(r):
+            hova = ", ".join(r["elrendezesek"]) or "–"
+            self.ny_info.config(text=f"Elkészült: {r['fajl']} – {len(r['retegek'])} nyomvonal-réteg színesen, "
+                                     f"{r['vastagsag_mm']:.2f} mm; jelmagyarázat: {hova}."
+                                     + ("  " + " ".join(r["figyelmeztetesek"]) if r["figyelmeztetesek"] else ""))
+            self.allapot.set(f"Nyomtatási nézet: {r['fajl']}")
+            if messagebox.askyesno("Nyomtatási nézet", f"Elkészült:\n{r['fajl']}\n\nMegnyissam?", parent=self):
+                self._megnyit(r["fajl"])
+        self._hatter("A nyomtatási nézet készül…", lambda: NY.keszit(rajz, ki, mnt, szinek, feliratok, vastag, egyeb, kit,
+                                                                    jm, cim), kesz)

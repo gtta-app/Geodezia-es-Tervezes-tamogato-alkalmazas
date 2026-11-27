@@ -1216,8 +1216,8 @@ legközelebbi bemért ponthoz vagy oszlophoz rendeli, és fényképes melléklet
 
 ### Mire való?
 
-Tervrajzból (DXF, vagy DWG a gépen lévő CAD-programmal átalakítva) három feladat, külön füleken: műszaki leírás,
-helyrajzi szám-érintettség és szelvényezett tervlapok. Több fülön is van élő kapcsolat a
+Tervrajzból (DXF, vagy DWG a gépen lévő CAD-programmal átalakítva) négy feladat, külön füleken: műszaki leírás,
+helyrajzi szám-érintettség, szelvényezett tervlapok és nyomtatási nézet. Több fülön is van élő kapcsolat a
 futó CAD-programmal.
 
 ### Műszaki leírás
@@ -1306,6 +1306,28 @@ környékére néhány tized másodperc alatt; a forrásmegjelölésben „helyi
    mindegyik saját szelvényezést kap („2. rész 0+000”).
 
 > **Tipp:** Ha a lista „a nyomvonal kilóg!” jelzést ad, válasszon kisebb méretarányszámot vagy nagyobb papírt.
+
+### Nyomtatási nézet
+
+A rajz nyomtatásra kész másolata: a tervezett nyomvonal színes és vastagabb, minden más fekete-fehér, és
+jelmagyarázat készül.
+
+1. Adja meg a tervrajzot és a **nyomvonal-rétegeket** (minták `;` jellel; „CAD-kijelölésből” is), majd
+   **„Rétegek beolvasása”**. A táblázatban dupla kattintással módosítható a réteg **színe** és a **felirata** a
+   jelmagyarázatban. Alapból a réteg eredeti színe marad, ha az színes; a fekete, fehér vagy szürke nyomvonal-réteg
+   egy jól elkülönülő színt kap.
+2. **Megjelenés:** a nyomvonal vastagsága (alapból 0,70 mm); a többi elem fekete vagy sötétszürke; a tömör
+   kitöltések világosszürkék, hogy ne takarjanak.
+3. **„Nyomtatási DXF készítése…”**. A program a rajz másolatában:
+   - a nyomvonal-rétegek színét és vonalvastagságát beállítja, az elemeik rétegszerinti színt és vastagságot kapnak;
+   - minden más elemről leveszi az egyedi színt (a valós színt és a szövegbe ágyazott színkódot is), így feketén
+     nyomtatódnak;
+   - a lapok nyomtatását vonalvastagsággal, színesben állítja be (stílustábla nélkül);
+   - jelmagyarázatot tesz minden használt papírtér jobb alsó sarkába (cím, a nyomvonal-rétegek vonalmintája
+     színnel és vastagsággal, felirattal, és a nyomvonal-rétegeken lévő jelek darabszámmal); ha nincs papírtér, a
+     modelltérbe, a rajz mellé.
+
+A geometria nem változik, csak a megjelenés. A kikapcsolt rétegek kikapcsolva maradnak.
 
 ## e-közmű SHP → DXF
 

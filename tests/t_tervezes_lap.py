@@ -70,7 +70,8 @@ def var_ra(lap, max_s=120):
 
 ell(app.folap.lapok[9]["cim"] == "Tervezés" and app.folap.lathato(9), "a Tervezés modul a kezdőlapon")
 ell(app.folap.lapok[10]["cim"] == "Fotódokumentáció" and app.folap.lathato(10), "a Fotódokumentáció külön modul")
-ell([app.tervezes.nb.tab(i, "text") for i in app.tervezes.nb.tabs()] == ["Műszaki leírás", "Hrsz-érintettség", "Tervlapok (papírtér)"],
+ell([app.tervezes.nb.tab(i, "text") for i in app.tervezes.nb.tabs()] == ["Műszaki leírás", "Hrsz-érintettség", "Tervlapok (papírtér)",
+                                                                        "Nyomtatási nézet"],
     "a Tervezés fülei (a fotó már nem itt)")
 app.folap.select(9)
 pump(0.3)
@@ -118,6 +119,21 @@ var_ra(L)
 info = L.tl_info.get("1.0", "end")
 ell((TMP / "lapok.dxf").exists() and "Közutas szakaszok" in info and "L01" in info, "tervlapok a közutas szakaszra")
 
+
+# ---- nyomtatási nézet
+L.ny_rajz.set(str(rajz))
+L.ny_nyom.set("Terv_*")
+L.ny_beolvas()
+var_ra(L)
+ell(L.ny_tabla.get_children() == ("Terv_legkabel",), "nyomtatási nézet: a nyomvonal-réteg beolvasva")
+L.ny_beall["Terv_legkabel"]["felirat"] = "Tervezett légkábel"
+VALASZ["ment"] = str(TMP / "nyomtatas.dxf")
+L.ny_keszit()
+var_ra(L)
+d_ = ezdxf.readfile(TMP / "nyomtatas.dxf")
+ell(d_.layers.get("Terv_legkabel").dxf.lineweight == 70 and d_.modelspace().query('LINE[layer=="Telekhatar"]')[0].dxf.color == 256
+    and "Tervezett légkábel" in [x.dxf.text for x in d_.blocks.get("JELMAGYARAZAT_NYOMTATAS").query("TEXT")],
+    "nyomtatási nézet: színes, vastag nyomvonal, fekete háttér, jelmagyarázat a felirattal")
 
 # ---- fotódokumentáció
 def dms(v):

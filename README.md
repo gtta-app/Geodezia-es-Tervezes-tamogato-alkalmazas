@@ -19,7 +19,8 @@ kitölti (F11: teljes képernyő), a „Kezdőlap” gombbal lehet visszalépni.
   egykattintásos kitűzési csomag sorszámozott pontkódokkal és terepi vázlattal.
 - **Fotódokumentáció:** a terepi fényképek GPS-helye EOV-ban, párosítás a bemért pontokkal, fényképes melléklet.
 - **Tervezés:** tervrajzból műszaki leírás (saját DOCX-mintába is), helyrajzi szám-érintettség (xlsx, DXF, KMZ),
-  szelvényezett tervlapok papírterekkel, élő kapcsolat a CAD-programmal.
+  szelvényezett tervlapok papírterekkel, nyomtatási nézet (színes nyomvonal, fekete-fehér háttér, jelmagyarázat),
+  élő kapcsolat a CAD-programmal.
 - **e-közmű SHP → DXF:** az e-közmű adatszolgáltatás rétegezett DXF-be.
 - **Utcakép:** a felhasználó saját API-kulcsával egy külső térképszolgáltató beágyazott utcaképét mutatja, és
   követi a CAD-program nézetét vagy egy megadott koordinátát.

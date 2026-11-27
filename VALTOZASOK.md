@@ -1,5 +1,11 @@
 # Változások
 
+## 1.2.0 – 2026-11-27
+
+- Tervezés › **Nyomtatási nézet**: a rajz nyomtatásra kész másolata – a nyomvonal színes és vastagabb (rétegenként
+  választható szín), minden más fekete-fehér, a kitöltések világosszürkék, a lapok vonalvastagsággal nyomtatnak;
+  jelmagyarázat a papírterekre (vonalminta, felirat, jelek darabszámmal).
+
 ## 1.1.1 – 2026-11-26
 
 Javítás.
