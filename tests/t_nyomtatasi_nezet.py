@@ -40,6 +40,12 @@ h = m.add_hatch(color=3, dxfattribs={"layer": "Epulet"})
 h.paths.add_polyline_path([(0, -40), (10, -40), (10, -35), (0, -35)], is_closed=True)
 m.add_mtext(r"\C1;Piros felirat", dxfattribs={"layer": "Epulet", "insert": (0, -50)})
 m.add_line((0, -60), (5, -60), dxfattribs={"layer": "Kikapcsolt"})
+doc.linetypes.add("SZAGGATOTT", pattern=[1.5, 1.0, -0.5])
+doc.layers.add("EL1_Vezeték_földkábel", color=1, linetype="SZAGGATOTT")
+m.add_line((0, -70), (100, -70), dxfattribs={"layer": "EL1_Vezeték_földkábel"})
+m.add_line((0, -75), (100, -75), dxfattribs={"layer": "KOZMU_gaz", "color": 2})
+m.add_text("12 kV", dxfattribs={"layer": "EL1_Vezeték_földkábel_felirat", "insert": (0, -72)})
+m.add_text("Próba Áramhálózati Zrt.", dxfattribs={"layer": "EL1_Vezeték_földkábel_üzemeltető_felirat", "insert": (0, -73)})
 lap = doc.layouts.new("L01")
 lap.page_setup(size=(420, 297), margins=(0, 0, 0, 0), units="mm")
 lap.add_viewport(center=(210, 160), size=(380, 240), view_center_point=(50, -20), view_height=120)
@@ -47,7 +53,8 @@ rajz = TMP / "terv.dxf"
 doc.saveas(rajz)
 
 ki = TMP / "nyomtatas.dxf"
-r = NY.keszit(str(rajz), str(ki), "T_*", feliratok={"T_GERINC": "Tervezett gerinc"}, vastag_mm=0.7)
+r = NY.keszit(str(rajz), str(ki), "T_*", feliratok={"T_GERINC": "Tervezett {szolgáltató} gerinc saját oszlopsoron"},
+             vastag_mm=0.7, szolgaltato="Minta Hálózat Kft.")
 d = ezdxf.readfile(ki)
 L = d.layers
 ell(L.get("T_LEGKABEL").color == 30 and L.get("T_GERINC").color not in NY.SEMLEGES, "nyomvonal: színes (az eredeti, ha színes)")
@@ -66,10 +73,20 @@ ell(abs(g.get_points("xy")[1][0] - 100) < 1e-9, "a geometria nem változik")
 ell(d.header["$LWDISPLAY"] == 1, "vonalvastagság megjelenítése bekapcsolva")
 jm = d.blocks.get(NY.BLOKK_JM)
 szovegek = [t.dxf.text for t in jm.query("TEXT")]
-ell(jm is not None and "Jelmagyarázat" in szovegek and "Tervezett gerinc" in szovegek and "T_LEGKABEL" in szovegek
-    and "OSZLOP (1 db)" in szovegek, f"jelmagyarázat: cím, feliratok, jel darabszámmal ({szovegek})")
+egyben = " ".join(szovegek)
+ell(jm is not None and "Jelmagyarázat:" in szovegek and "Tervezett Minta Hálózat Kft. gerinc saját oszlopsoron" in egyben
+    and "Tervezett Minta Hálózat Kft. LEGKABEL" in egyben and "OSZLOP (1 db)" in szovegek,
+    f"jelmagyarázat: cím, a szolgáltató a feliratokban, jel darabszámmal ({szovegek})")
+ell(all(t_.dxf.style == "JM_DOLT" for t_ in jm.query("TEXT")) and d.styles.get("JM_DOLT").dxf.oblique == 15,
+    "jelmagyarázat: dőlt betűstílus")
 mintak = [l for l in jm.query("LINE") if l.dxf.lineweight == 70]
 ell(len(mintak) == 2 and {l.dxf.color for l in mintak} == {r_[1] for r_ in r["retegek"]}, "jelmagyarázat: vonalminták a nyomvonal színével, vastagságával")
+ell("Próba Áramhálózati Zrt. - elektromos föld" in szovegek and "Gáz" in szovegek
+    and not any("Telekhatar" in s for s in szovegek), f"jelmagyarázat: a meglévő közművek üzemeltetővel ({szovegek})")
+kozm = [l for l in jm.query("LINE") if l.dxf.get("linetype", "") == "SZAGGATOTT"]
+ell(len(kozm) == 1 and kozm[0].dxf.color == 7, "meglévő közmű a jelmagyarázatban: fekete, a saját vonaltípusával")
+ell(d.layers.get("EL1_Vezeték_földkábel").color == 7 and len(ms.query('LINE[layer=="EL1_Vezeték_földkábel"]')) == 1,
+    "a meglévő közmű a rajzon marad, feketén")
 ell(r["elrendezesek"] == ["L01"] and len(d.layouts.get("L01").query(f'INSERT[name=="{NY.BLOKK_JM}"]')) == 1,
     "jelmagyarázat a papírtéren")
 ell(d.layouts.get("L01").dxf.plot_layout_flags & 128, "a lap vonalvastagsággal nyomtat")

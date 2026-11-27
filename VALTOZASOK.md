@@ -1,5 +1,17 @@
 # Változások
 
+## 1.2.1 – 2026-11-27
+
+- **Közműszolgáltatók településenként:** beépített, tájékoztató adatbázis (villamos energia, földgáz, ivóvíz,
+  szennyvíz) a szolgáltatók működési engedélyeinek és üzletszabályzatainak nyilvános településlistáiból; a
+  település neve alapján a nyomtatási nézet jelmagyarázata kitölti a rajzból ki nem derülő üzemeltetőt, a műszaki
+  leírás „Közműszolgáltatók” fejezetet és helyőrzőket kap ({{szolg_aram}}, {{szolg_gaz}}, {{szolg_ivoviz}},
+  {{szolg_szennyviz}}, {{szolgaltatok}}).
+- Nyomtatási nézet, új jelmagyarázat: fekvő elrendezés, dőlt felirat; balra a tervezett nyomvonal (a felirat
+  „{szolgáltató}” helyére a választott szolgáltató kerül), jobbra hasábokban a meglévő közművek üzemeltetőnként és
+  vonaltípusonként (pl. „… Zrt. - elektromos lég - KIF”), feketén, a rajz saját vonaltípusával. Az üzemeltető a rajz
+  kapcsolt adataiból (e-közmű) vagy az üzemeltető-feliratokból jön; a lap szélességéhez igazítva.
+
 ## 1.2.0 – 2026-11-27
 
 - Tervezés › **Nyomtatási nézet**: a rajz nyomtatásra kész másolata – a nyomvonal színes és vastagabb (rétegenként

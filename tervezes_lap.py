@@ -711,7 +711,10 @@ class TervezesLap(ttk.Frame):
         self.ny_egyeb = tk.StringVar(value=al.get("egyeb", "fekete"))
         self.ny_kitoltes = tk.BooleanVar(value=al.get("kitoltes", True))
         self.ny_jm = tk.BooleanVar(value=al.get("jm", True))
-        self.ny_cim = tk.StringVar(value=al.get("cim", "Jelmagyarázat"))
+        self.ny_cim = tk.StringVar(value=al.get("cim", "Jelmagyarázat:"))
+        self.ny_kozmu = tk.BooleanVar(value=al.get("kozmu", True))
+        self.ny_szolg = tk.StringVar(value=al.get("szolgaltato", ""))
+        self.ny_telep = tk.StringVar(value=al.get("telepules", ""))
         self.ny_beall = dict(al.get("retegek", {}))           # réteg → {"szin": ACI, "felirat": str}
         k = self._kartya(f, "Rajz és nyomvonal")
         self._fajl_sor(k, "Tervrajz (DXF / DWG)", self.ny_rajz)
@@ -721,6 +724,20 @@ class TervezesLap(ttk.Frame):
         ttk.Entry(s, textvariable=self.ny_nyom).pack(side="left", fill="x", expand=True, padx=4)
         ttk.Button(s, text="CAD-kijelölésből", command=lambda: self._cad_retegek(self.ny_nyom)).pack(side="left")
         ttk.Button(s, text="Rétegek beolvasása", command=self.ny_beolvas).pack(side="left", padx=(6, 0))
+        s = ttk.Frame(k, style="Card.TFrame")
+        s.pack(fill="x", pady=2)
+        ttk.Label(s, text="A tervezett nyomvonal szolgáltatója", width=26).pack(side="left")
+        self.ny_szolg_cb = ttk.Combobox(s, textvariable=self.ny_szolg, width=60)
+        self.ny_szolg_cb.pack(side="left", padx=4)
+        ttk.Label(s, text="(a feliratban a {szolgáltató} helyére kerül)", style="CardMuted.TLabel").pack(side="left")
+        s = ttk.Frame(k, style="Card.TFrame")
+        s.pack(fill="x", pady=2)
+        ttk.Label(s, text="Település", width=26).pack(side="left")
+        ttk.Entry(s, textvariable=self.ny_telep, width=30).pack(side="left", padx=4)
+        self.ny_telep_info = ttk.Label(s, style="CardMuted.TLabel")
+        self.ny_telep_info.pack(side="left", padx=6)
+        self.ny_telep.trace_add("write", lambda *_: self._ny_telep_frissit())
+        self._ny_telep_frissit()
         k = self._kartya(f, "Megjelenés")
         s = ttk.Frame(k, style="Card.TFrame")
         s.pack(fill="x")
@@ -736,6 +753,8 @@ class TervezesLap(ttk.Frame):
         s.pack(fill="x", pady=(6, 0))
         ttk.Checkbutton(s, text="Jelmagyarázat, címe:", variable=self.ny_jm, style="Card.TCheckbutton").pack(side="left")
         ttk.Entry(s, textvariable=self.ny_cim, width=24).pack(side="left", padx=4)
+        ttk.Checkbutton(s, text="a meglévő közművek is (feketén, fajtánként)", variable=self.ny_kozmu,
+                        style="Card.TCheckbutton").pack(side="left", padx=(12, 0))
         ttk.Button(s, text="Nyomtatási DXF készítése…", style="Accent.TButton", command=self.ny_keszit).pack(side="right")
         ttk.Label(f, text="Nyomvonal-rétegek (dupla kattintás: a szín vagy a jelmagyarázat felirata módosítható)",
                   style="Muted.TLabel").pack(anchor="w", pady=(4, 2))
@@ -749,6 +768,13 @@ class TervezesLap(ttk.Frame):
         self.ny_tabla.bind("<Double-1>", self._ny_szerkeszt)
         self.ny_info = ttk.Label(f, style="Muted.TLabel", wraplength=1000)
         self.ny_info.pack(anchor="w", pady=(6, 0))
+
+    def _ny_telep_frissit(self):
+        """A település közműszolgáltatói (tájékoztató adatbázis) – a rajzból ki nem derülő üzemeltetőhöz."""
+        import szolgaltatok as SZ
+        t = SZ.telepules(self.ny_telep.get().strip()) if self.ny_telep.get().strip() else {}
+        self.ny_telep_info.config(text=("; ".join(f"{SZ.AGAZATOK[a]}: {', '.join(v)}" for a, v in t.items() if v)[:220]
+                                        if t else ("nincs adat" if self.ny_telep.get().strip() else "")))
 
     @staticmethod
     def _szin_nev(aci):
@@ -765,15 +791,16 @@ class TervezesLap(ttk.Frame):
         def munka():
             doc = ML.megnyit(rajz)
             r = NY.nyomvonal_retegek(doc, mnt)
-            return r, NY.alap_szinek(r)
+            return r, NY.alap_szinek(r), NY.uzemeltetok(doc)
 
         def kesz(rs):
-            r, alap = rs
+            r, alap, uzk = rs
+            self.ny_szolg_cb.configure(values=uzk)
             self.ny_tabla.delete(*self.ny_tabla.get_children())
             for nev, _, db in r:
                 b = self.ny_beall.setdefault(nev, {})
                 b.setdefault("szin", alap[nev])
-                b.setdefault("felirat", nev)
+                b.setdefault("felirat", NY.alap_felirat(nev))
                 self.ny_tabla.insert("", "end", iid=nev, values=(nev, db, self._szin_nev(b["szin"]), b["felirat"]))
             self.ny_info.config(text=f"{len(r)} nyomvonal-réteg." if r else "A mintákra illő rétegen nincs rajzelem.")
         self._hatter("A rétegek beolvasása…", munka, kesz)
@@ -829,11 +856,16 @@ class TervezesLap(ttk.Frame):
             return
         self._all()["nyomtatas"] = {"rajz": rajz, "nyom": self.ny_nyom.get(), "vastag": self.ny_vastag.get(),
                                     "egyeb": self.ny_egyeb.get(), "kitoltes": self.ny_kitoltes.get(),
-                                    "jm": self.ny_jm.get(), "cim": self.ny_cim.get(), "retegek": self.ny_beall}
+                                    "jm": self.ny_jm.get(), "cim": self.ny_cim.get(), "kozmu": self.ny_kozmu.get(),
+                                    "szolgaltato": self.ny_szolg.get(), "telepules": self.ny_telep.get(),
+                                    "retegek": self.ny_beall}
         self._ment()
         szinek = {k: v["szin"] for k, v in self.ny_beall.items() if v.get("szin")}
         feliratok = {k: v["felirat"] for k, v in self.ny_beall.items() if v.get("felirat")}
-        egyeb, kit, jm, cim = self.ny_egyeb.get(), self.ny_kitoltes.get(), self.ny_jm.get(), self.ny_cim.get() or "Jelmagyarázat"
+        egyeb, kit, jm, cim = self.ny_egyeb.get(), self.ny_kitoltes.get(), self.ny_jm.get(), self.ny_cim.get() or "Jelmagyarázat:"
+        kozmu = self.ny_kozmu.get()
+        szolg = self.ny_szolg.get().strip()
+        telep = self.ny_telep.get().strip() or self.ml_mezok["telepules"].get().strip()
 
         def kesz(r):
             hova = ", ".join(r["elrendezesek"]) or "–"
@@ -844,4 +876,5 @@ class TervezesLap(ttk.Frame):
             if messagebox.askyesno("Nyomtatási nézet", f"Elkészült:\n{r['fajl']}\n\nMegnyissam?", parent=self):
                 self._megnyit(r["fajl"])
         self._hatter("A nyomtatási nézet készül…", lambda: NY.keszit(rajz, ki, mnt, szinek, feliratok, vastag, egyeb, kit,
-                                                                    jm, cim), kesz)
+                                                                    jm, cim, kozmu_jm=kozmu, szolgaltato=szolg,
+                                                                    telepules=telep), kesz)

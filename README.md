@@ -47,13 +47,16 @@ címre (gttasupport@gmail.com) jut el:
 A diagnosztikai melléklet (verzió, Windows-verzió, bekapcsolt modulok, a hibanapló vége, kérésre az ablak képe) küldés
 előtt megtekinthető és szerkeszthető. A program jelszót nem tárol, és a felhasználó tudta nélkül semmit nem küld.
 
-## Futtatás forrásból
+## Futtatás forrásból (fejlesztőknek)
+
+> A telepítővel telepített programhoz **semmit nem kell letölteni vagy telepíteni**: a telepítő mindent tartalmaz,
+> a program Python nélkül fut. Ez a szakasz csak annak szól, aki a forráskódból szeretné futtatni vagy fejleszteni.
 
 ```powershell
 python bemeres_app.py
 ```
 
-Szükséges csomagok (mind ingyenes, nyílt forrású):
+A forrásból futtatáshoz szükséges Python-csomagok (mind ingyenes, nyílt forrású):
 
 - ezdxf, numpy
 - openpyxl, xlrd

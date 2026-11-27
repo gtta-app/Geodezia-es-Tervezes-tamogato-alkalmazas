@@ -233,6 +233,12 @@ def mezok_ertekei(adat, mezok):
     for k, v in adat["darab"].items():
         d[f"db_{k}"] = f"{v} db"
     d["hrsz_db"] = str(len(adat["hrsz"]))
+    if d.get("telepules"):                              # a település közműszolgáltatói (tájékoztató adatbázis)
+        import szolgaltatok as SZ
+        t = SZ.telepules(d["telepules"])
+        d.setdefault("szolgaltatok", SZ.szoveg(d["telepules"]) or "–")
+        for ag in SZ.AGAZATOK:
+            d.setdefault(f"szolg_{ag}", ", ".join(t.get(ag, [])) or "–")
     d["hrsz_lista"] = ", ".join(adat["hrsz"]) or "–"
     d["utcak"] = ", ".join(adat["utcak"]) or "–"
     kk = adat["keresztezesek"]
@@ -322,6 +328,15 @@ def tartalom(adat, tipus, mezok):
                           [("Sorszám", "Keresztezett elem", "Nyomvonal", "EOV Y", "EOV X")] +
                           [(str(i), f"{q['fajta']} – {q['mit']}", q["nyomvonal"], hu(q["x"], 2), hu(q["y"], 2))
                            for i, q in enumerate(kk, 1)] if kk else None))
+        if d.get("telepules"):
+            import szolgaltatok as SZ
+            t = SZ.telepules(d["telepules"])
+            if t:
+                fejezetek.append(("Közműszolgáltatók",
+                                  [f"A település ({d['telepules']}) közműszolgáltatói a nyilvános működési engedélyek "
+                                   "alapján (tájékoztató adat; a pontos üzemeltetőt a közmű-adatszolgáltatás adja meg):"],
+                                  [("Ágazat", "Szolgáltató")] + [(SZ.AGAZATOK[a].capitalize(), ", ".join(t[a]))
+                                                                 for a in SZ.AGAZATOK if t.get(a)]))
         fejezetek.append(("Érintett ingatlanok",
                           [f"A rajzon szereplő helyrajzi számok ({len(adat['hrsz'])} db): " + d["hrsz_lista"] + "."]
                           if adat["hrsz"] else ["A rajzon nem találtam helyrajzi szám feliratot."], None))
@@ -401,7 +416,10 @@ def elerheto_mezok():
                                         ("hrsz_db", "Helyrajzi számok darabszáma"), ("hrsz_lista", "Helyrajzi számok"),
                                         ("utcak", "Érintett közterületek"), ("kiterjedes", "A rajz kiterjedése"),
                                         ("keresztezes_kozmu_db", "Közmű-keresztezések száma"),
-                                        ("keresztezes_kozut_db", "Közút-keresztezések száma")]
+                                        ("keresztezes_kozut_db", "Közút-keresztezések száma"),
+                                        ("szolgaltatok", "A település közműszolgáltatói (egy mondatban)"),
+                                        ("szolg_aram", "Villamosenergia-szolgáltató"), ("szolg_gaz", "Földgázszolgáltató"),
+                                        ("szolg_ivoviz", "Ivóvíz-szolgáltató"), ("szolg_szennyviz", "Szennyvíz-szolgáltató")]
     ki += [(f"hossz_{k}", f"{v[0]} hossza") for k, v in KATEGORIAK.items() if v[1] == "hossz"]
     ki += [(f"db_{k}", f"{v[0]} darabszáma") for k, v in KATEGORIAK.items() if v[1] == "darab"]
     ki += [("ceg", "Cégnév"), ("ceg_fejlec", "Fejléc-név"), ("ceg_cim", "Székhely"), ("kelt_hely", "Keltezés helye")]

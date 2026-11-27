@@ -1231,7 +1231,10 @@ futó CAD-programmal.
 3. Töltse ki az **„Adatok”** mezőit (projekt, megrendelő, település, tervező, jogosultság…).
 4. **„Adatok kinyerése a rajzból”**: a hosszak, darabszámok, helyrajzi számok, utcák és a keresztezések (a tervezett
    nyomvonal és a meglévő közművek / közutak metszéspontjai) a „Kinyert adatok” mezőbe kerülnek. Ellenőrizze őket.
-5. **„Műszaki leírás készítése…”**: DOCX-dokumentum (szövegszerkesztővel nyitható). A szöveg csak a rajzból kiolvasott tényekből és a megadott
+5. **„Műszaki leírás készítése…”**: DOCX-dokumentum (szövegszerkesztővel nyitható). Ha a település meg van adva,
+   a tervezési leírásba „Közműszolgáltatók” fejezet is kerül a beépített adatbázisból (ágazatonként a
+   szolgáltatók); saját mintában a `{{szolg_aram}}`, `{{szolg_gaz}}`, `{{szolg_ivoviz}}`, `{{szolg_szennyviz}}` és
+   `{{szolgaltatok}}` helyőrző használható. A szöveg csak a rajzból kiolvasott tényekből és a megadott
    mezőkből áll – amit a rajz nem tartalmaz, azt a program nem írja bele.
 
 **Saját forma.** A „Saját DOCX-minta” mezőben megadott dokumentumba a program a `{{helyőrző}}` alakú mezőket tölti ki
@@ -1325,7 +1328,29 @@ jelmagyarázat készül.
    - a lapok nyomtatását vonalvastagsággal, színesben állítja be (stílustábla nélkül);
    - jelmagyarázatot tesz minden használt papírtér jobb alsó sarkába (cím, a nyomvonal-rétegek vonalmintája
      színnel és vastagsággal, felirattal, és a nyomvonal-rétegeken lévő jelek darabszámmal); ha nincs papírtér, a
-     modelltérbe, a rajz mellé.
+     modelltérbe, a rajz mellé;
+   - a jelmagyarázat fekvő elrendezésű, dőlt betűs: balra a „Jelmagyarázat:” cím és a tervezett nyomvonal, jobbra
+     hasábokban a meglévő közművek – üzemeltetőnként és vonaltípusonként egy sor (pl. „… Zrt. - elektromos lég -
+     KIF”, „… Kft. - szennyvíz - gravitációs”), feketén, a rajz saját vonaltípusával. A közműveket a rétegnév
+     e-közmű-kódjából (pl. `EL1_`, `2CON_HI1_`) vagy kulcsszavából („gáz”, „víz”, „csatorna”…), az üzemeltetőt a rajz
+     kapcsolt adataiból (e-közmű) vagy az üzemeltető-feliratokból ismeri fel. Kikapcsolható: „a meglévő közművek is”.
+     A jelmagyarázat a lap szélességéhez kicsinyítve kerül a papírtérre.
+
+**Település és közműszolgáltatók.** A „Település” mezőben (üresen a Műszaki leírás fül települése) megadott
+település közműszolgáltatóit a program a beépített adatbázisból mutatja (villamos energia, földgáz, ivóvíz,
+szennyvíz). Ha egy meglévő közmű üzemeltetője a rajzból nem derül ki, és a településen az adott ágazatban egyetlen
+szolgáltató van, a jelmagyarázatba azt írja.
+
+> **Figyelem:** Az adatbázis tájékoztató jellegű: a szolgáltatók működési engedélyeinek, elosztói
+> üzletszabályzatainak nyilvános településlistáiból készült (villamos energia: a települések kb. 99%-a; ivóvíz:
+> kb. 99%; szennyvíz és földgáz: ahol a források tartalmazzák). Egy településen több szolgáltató is lehet
+> (településrészenként), ilyenkor a program nem választ. A pontos üzemeltetőt az adott terület
+> közmű-adatszolgáltatása adja meg.
+
+**A tervezett nyomvonal szolgáltatója.** A „A tervezett nyomvonal szolgáltatója” mezőben (a lista a rajzban talált
+üzemeltetőket ajánlja, de bármi beírható) megadott név a nyomvonal feliratában a `{szolgáltató}` helyére kerül; az
+alapfelirat „Tervezett {szolgáltató} <réteg leírása>”, amely a táblázatban dupla kattintással átírható (pl.
+„Tervezett {szolgáltató} légkábel saját oszlopsoron”).
 
 A geometria nem változik, csak a megjelenés. A kikapcsolt rétegek kikapcsolva maradnak.
 
