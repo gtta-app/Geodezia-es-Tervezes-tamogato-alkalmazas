@@ -844,9 +844,13 @@ A **Pontok és méretek** fül:
   kódolódjanak.
 - **Méretek:** Térképi (koordinátákból számított), Mért (a méretvonal után beírod a terepen mért értéket; Enter: a
   számított), Átvett (korábbi munkarészből), Kitűzési. Mindegyik saját rétegre kerül (MERET, MERET_MERT,
-  MERET_ATVETT, MERET_KITUZESI – a DXF-ben is), így a vázrajzon és a mérési vázlaton külön kapcsolható. Alapból a
-  térképi méret zárójelben „(12.34)”, a mért „12.34”, az átvett „[12.34]” alakú; a **Formátum** gombbal átírható. Új
-  határok: az új határszakaszok térképi méretei; Ortogonális: méretezés a rajzolt alapvonalra.
+  MERET_ATVETT, MERET_KITUZESI – a DXF-ben is), így a vázrajzon és a mérési vázlaton külön kapcsolható. A méret
+  fajtáját a 8/2018. (VI. 29.) AM rendelet 11. melléklete szerint a betű jelzi (a képernyőn, a PDF-ben és a DXF-ben
+  is): számított (térképi) álló, fekete; átvett dőlt, kék; mért dőlt, aláhúzott, zöld; kitűzési álló, aláhúzott,
+  piros. A zárójel a rendelet szerint mást jelent: „(12.34)” végméret, „[12.34]” a kihosszabbítás végmérete – ezek a
+  **Formátum** gombbal írhatók be. Ha a lapon átvett méret van, a szövegmezőbe kerül az „A........ sz. záradékolt
+  munkából átvett méretek.” sor (a munkaszámot kézzel kell beírni). Új határok: az új határszakaszok térképi
+  méretei; Ortogonális: méretezés a rajzolt alapvonalra.
 - **Auto-felirat:** a pontszámok ütközésmentes elhelyezése a képernyőn és a nyomtatásban (a felirat a pont körüli
   nyolc hely közül oda kerül, ahol nem takar másik feliratot, pontot vagy vonalat). Kikapcsolva a pontszám a pont
   jobb felső oldalán áll.
@@ -1087,15 +1091,28 @@ változási állomány kell. A program menete (E-ING objektumok › Vezetékjog,
 1. **Érintett földrészletek az igényléshez.** Nyiss meg egy, a területet lefedő állományt, rajzold meg a vezeték
    tengelyét vonallal (`VONAL` / `PVONAL`, vagy töltsd be DXF-ből), jelöld ki, majd **Sáv** (`VJ`). Add meg a sáv
    szélességét a tengelytől balra és jobbra (méter), és kattints az „Érintett földrészletek (CSV)” gombra. Elkészül a
-   `<név>_vezetekjog_igenyles.csv` („Település;Fekvés;Hrsz”, pontosvesszővel, UTF-8) – ezzel igényelhető az
-   adatszolgáltatás. Az 1 m²-nél kisebb érintettség (a sáv csak súrolja a határt) nem kerül be.
+   `<név>_vezetekjog_igenyles.csv` – az E-ING tájékoztatója szerinti alakban: soronként település; fekvés
+   (Belterület / Külterület / Zártkert); hrsz, pontosvesszővel, fejléc nélkül, UTF-8 (BOM-mal). Egy állományba csak
+   egy település és fekvés kerülhet, ezért ha a sáv több településen vagy fekvésen halad át, csoportonként külön fájl
+   készül (`<név>_vezetekjog_igenyles_<település>_<fekvés>.csv`). Ezzel igényelhető az adatszolgáltatás. Az 1 m²-nél
+   kisebb érintettség (a sáv csak súrolja a határt) nem kerül be.
 2. **Áttekintő állomány.** A kapott adatszolgáltatásokat (GML, ZIP, ASICE – több is kijelölhető) az **Áttekintő**
    egy állományba vonja (`<első>_attekinto.gml`), a közös objektumok egyszer szerepelnek. A program megjegyzi, melyik
    földrészlet melyik adatszolgáltatásból jött.
 3. **Szolgalmi jogi terület.** Jelöld ki a nyomvonalat, **Sáv**, majd „Szolgalmi jogi terület létrehozása”: minden
    érintett földrészletre a sáv és a földrészlet metszete kerül szolgalmi jogi területként (Szolgalmi joggal érintett
-   területek réteg, a földrészlet hrsz-ével, a megadott felirattal, a jogi terület a számított terület egész m²-re
-   kerekítve), a töréspontokban új részletponttal. Visszavonható (Ctrl+Z). Ugyanabba a változási állományba
+   területek réteg, BH01, a földrészlet hrsz-ével, a jogi terület a számított terület egész m²-re kerekítve), a
+   töréspontokban új részletponttal. A felirat alapból üres: ekkor földrészletenként római szám kerül rá („I.”,
+   „II.” …, az E-ING 2.8 attribútumtáblájának példája szerint), a földrészlet meglévő szolgalmi jogi területeinek
+   feliratát kihagyva; ha beírsz valamit, az kerül minden területre.
+
+> **Figyelem – beadás.** Az E-ING 2026. november 14-i tájékoztatója („Jogszabályváltozással összefüggő tájékoztatás
+> földmérők számára”, landing.eing.foldhivatal.hu › Hírek) szerint az új miniszteri rendelet hatálybalépéséig az
+> újonnan bejegyzendő jogot (vezetékjog, szolgalmi jog) **nem az E-ING-ben**, hanem a régi módon (postán, e-papíron,
+> ügyfélszolgálaton) kell benyújtani, a 8/2018. AM rendelet szerinti munkarészekkel; feltétel, hogy az
+> adatszolgáltatás az E-ING-ből történjen. Az érintett földrészletek CSV-je és az áttekintő most is használható; a
+> szolgalmi jogi terület GML-je a rendelet hatálybalépése után adható be. A program ezt a Vezetékjog ablakban, a
+> szétosztás összesítőjében és a beadási csomag megjegyzései között is kiírja. Visszavonható (Ctrl+Z). Ugyanabba a változási állományba
    telekalakítás nem tehető.
 4. **Szétosztás.** A **Szétosztás** földrészletenként külön változási állományt készít a választott mappába
    (`<név>_<hrsz>.gml`): mindegyik a földrészlet saját adatszolgáltatására épül, és csak a saját szolgalmi jogi
@@ -1146,8 +1163,9 @@ a GML mellé:
   1:1000 …). A lapon: földrészletek, épületek, részletpontok pontszámmal, új határ zölden, megszűnő határ piros
   szaggatottal, segédrajz és méretek, északjel, léptékvonal, jelmagyarázat, fejléc (település, hrsz, munkaszám,
   adatszolgáltatás iktatószáma, készítő, dátum). Ha be van töltve a terepi koordinátajegyzék (Pontok és méretek ›
-  „Mért pontok”), az új pontoknál a mért pontszám is ott áll („27 (501)”), és a nem E-ING mért pontok (pl. kerítés,
-  ellenőrző pont) narancs kereszttel kerülnek a lapra.
+  „Mért pontok”), az új pontoknál a mért pontszám is ott áll, és a nem E-ING mért pontok (pl. kerítés, ellenőrző
+  pont) narancs kereszttel kerülnek a lapra. A pontszámok a 11. melléklet szerint: az új pontszám piros, aláhúzott,
+  mellette az eltérő mért pontszám zöld, dőlt, aláhúzott. A jelmagyarázatba a lapon lévő méretfajták is bekerülnek.
 - `<név>_meresi_vazlat_dxf.zip` – ugyanez vektorosan, DXF-ben, tömörítve: az E-ING a mérési vázlatot zippelt DXF-ként
   fogadja (a tömörítetlen DXF-et elutasítja). A nem E-ING mért pontok a MERT_PONTOK rétegen vannak.
 

@@ -1548,11 +1548,18 @@ class EingLap(ttk.Frame):
         w, f = self._parbeszed("Vezetékjog (szolgalmi jog területe)")
         bal = tk.StringVar(value=all_.get("vj_bal", "1.0"))
         jobb = tk.StringVar(value=all_.get("vj_jobb", "1.0"))
-        fel = tk.StringVar(value=all_.get("vj_felirat", "v"))
+        fel = tk.StringVar(value="" if all_.get("vj_felirat", "") == "v" else all_.get("vj_felirat", ""))
+        if VJ.BEADAS_FIGYELMEZTETES:                       # E-ING tájékoztatás: új jog még nem az E-ING-ben
+            fk = tk.Frame(f, bg=Z.get("figyelem", "#c98a00"), padx=2, pady=2)
+            fk.grid(row=0, column=2, rowspan=6, sticky="nsew", padx=(14, 0))
+            tk.Label(fk, text="Figyelem – beadás\n\n" + VJ.BEADAS_FIGYELMEZTETES + "\n\nForrás: " + VJ.BEADAS_FORRAS,
+                     justify="left", anchor="nw", wraplength=TM.P(300), bg=Z.get("kartya", "#ffffff"),
+                     fg=Z.get("szoveg", "#000000"), padx=8, pady=6).pack(fill="both", expand=True)
+            self._vj_figyelmeztetes = fk
         ttk.Label(f, text=f"Nyomvonal: {len(vonalak)} kijelölt vonal", style="Card.TLabel").grid(
             row=0, column=0, columnspan=2, sticky="w", pady=(0, 8))
         for i, (t, v) in enumerate((("Sáv a tengelytől balra (m)", bal), ("Sáv a tengelytől jobbra (m)", jobb),
-                                     ("Felirat", fel)), 1):
+                                     ("Felirat (üresen: I., II., …)", fel)), 1):
             ttk.Label(f, text=t, style="Card.TLabel").grid(row=i, column=0, sticky="w", pady=2)
             ttk.Entry(f, textvariable=v, width=10).grid(row=i, column=1, sticky="w", padx=(8, 0), pady=2)
         info = tk.StringVar(value="")
@@ -1575,20 +1582,22 @@ class EingLap(ttk.Frame):
                                      "és a sávszélességet.")
                 alap = os.path.splitext(self.ut)[0]
                 ut = alap + "_vezetekjog_igenyles.csv"
-                n = VJ.csv_igenyles(lista, ut)
+                n, utak = VJ.csv_igenyles(lista, ut)
             except Exception as e:
                 return self._vj_hiba(e)
-            info.set(f"{n} érintett földrészlet → {os.path.basename(ut)}")
+            info.set(f"{n} érintett földrészlet → " + ", ".join(os.path.basename(u) for u in utak)
+                     + (" (településenként / fekvésenként külön, az E-ING így fogadja)" if len(utak) > 1 else ""))
             self._naplo(f"Vezetékjog – érintett földrészletek ({n}): "
-                        + ", ".join(fr.get("HRSZ") or "" for fr, _, _ in lista) + f"\n  Igénylési CSV: {ut}\n")
-            return ut
+                        + ", ".join(fr.get("HRSZ") or "" for fr, _, _ in lista) + "\n  Igénylési CSV: "
+                        + ", ".join(utak) + "\n")
+            return utak[0]
 
         def letrehoz():
             try:
                 s = savp()
             except Exception as e:
                 return self._vj_hiba(e)
-            r = self._szerk(VJ.letrehoz, self.sz, s, fel.get().strip() or "v")
+            r = self._szerk(VJ.letrehoz, self.sz, s, fel.get().strip())
             if r:
                 info.set(f"{len(r)} szolgalmi jogi terület létrehozva.")
                 self.rl.allapot(f"Vezetékjog: {len(r)} szolgalmi jogi terület. Több adatszolgáltatásnál: "
@@ -1647,7 +1656,9 @@ class EingLap(ttk.Frame):
         self.rl.allapot(f"Szétosztás kész: {len(ki)} változási állomány a(z) {mappa} mappában.")
         messagebox.showinfo("Szétosztás", f"{len(ki)} változási állomány készült (földrészletenként egy):\n\n"
                             + "\n".join(f"{h}  →  {os.path.basename(u)}" for h, u, _ in ki[:20])
-                            + ("\n…" if len(ki) > 20 else ""), parent=self)
+                            + ("\n…" if len(ki) > 20 else "")
+                            + (f"\n\nFigyelem: {VJ.BEADAS_FIGYELMEZTETES}" if VJ.BEADAS_FIGYELMEZTETES else ""),
+                            parent=self)
         return ki
 
     def _szerk(self, fn, *args):
@@ -1837,17 +1848,23 @@ class EingLap(ttk.Frame):
 
     def meretforma_betolt(self):
         from eing import cad as CAD
-        for k, v in (self._eing_all().get("meret_forma") or {}).items():
+        mentett = self._eing_all().get("meret_forma") or {}
+        for k, v in list(mentett.items()):
             if k in CAD.MERET_FORMA and isinstance(v, str):
+                if v == CAD.REGI_FORMA.get(k):            # a korábbi alapérték: a fajtát már a stílus jelzi
+                    v = mentett[k] = CAD.MERET_FAJTAK[k][2]
                 CAD.MERET_FORMA[k] = v
 
     def meretforma_ablak(self):
-        """A méretfajták felirat-formátuma ({} helyére kerül az érték): pl. térképi „({})”, mért „{}”."""
+        """A méretfajták felirat-formátuma ({} helyére kerül az érték); a fajtát a stílus jelzi (11. melléklet)."""
         from eing import cad as CAD
         self.meretforma_betolt()
         w, f = self._parbeszed("Méretfajták")
-        ttk.Label(f, text="A {} helyére kerül a méret értéke két tizedesre. Minden fajta saját rétegre kerül (a DXF-ben "
-                          "is), így a vázrajzon és a mérési vázlaton külön kapcsolható.", style="CardMuted.TLabel",
+        ttk.Label(f, text="A {} helyére kerül a méret értéke két tizedesre. A fajtát a 8/2018. AM rendelet 11. "
+                          "melléklete szerint a betű jelzi: számított álló fekete, átvett dőlt kék, mért dőlt aláhúzott "
+                          "zöld, kitűzési álló aláhúzott piros. Végméretnél „({})”, kihosszabbítás végméreténél "
+                          "„[{}]” írható. Minden fajta saját rétegre kerül (a DXF-ben is), így a vázrajzon és a "
+                          "mérési vázlaton külön kapcsolható.", style="CardMuted.TLabel",
                   wraplength=480, justify="left").grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 8))
         vv = {}
         for i, (k, (nev, reteg, _)) in enumerate(CAD.MERET_FAJTAK.items(), 1):

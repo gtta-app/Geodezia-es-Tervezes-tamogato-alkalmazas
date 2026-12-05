@@ -60,6 +60,16 @@ TESZTEK = {
 HIBA_MINTA = re.compile(r"^(HIBA\b|VAN HIBA|VAN ELTÉRÉS|Traceback)|HIBÁS LÉPÉSEK: (?!nincs)", re.M)
 
 
+def _hatter_inditas():
+    """Windows: az első ablak se aktiválódjon (SW_SHOWNOACTIVATE), és ne nyíljon konzolablak."""
+    if os.name != "nt" or os.environ.get("TESZT_LATHATO") == "1":
+        return {}
+    si = subprocess.STARTUPINFO()
+    si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+    si.wShowWindow = 4
+    return {"startupinfo": si, "creationflags": subprocess.CREATE_NO_WINDOW}
+
+
 def futtat(nevek):
     allapot = os.path.join(PROJ, "bemeres_app.json")
     eredmeny = []
@@ -75,11 +85,13 @@ def futtat(nevek):
             if os.path.isfile(allapot):
                 shutil.copy(allapot, sajat)
             env = dict(os.environ, BEMERES_ALLAPOT=sajat, BEMERES_MODULOK=os.path.join(tmp, "modulok.json"), EZDXF_DISABLE_C_EXT="1", PYTHONIOENCODING="utf-8",
-                       PYTHONWARNINGS="ignore")
+                       PYTHONWARNINGS="ignore", TESZT_HATTER="1",          # ablakok láthatatlanul, fókusz nélkül
+                       PYTHONPATH=os.pathsep.join(x for x in (os.path.join(TESZT, "_hatter"),
+                                                              os.environ.get("PYTHONPATH")) if x))
             t = time.time()
             try:
                 r = subprocess.run([sys.executable, os.path.join(TESZT, nev + ".py")], cwd=TESZT, env=env,
-                                   capture_output=True, timeout=1200)
+                                   capture_output=True, timeout=1200, **_hatter_inditas())
                 ki = (r.stdout or b"").decode("utf-8", "replace") + (r.stderr or b"").decode("utf-8", "replace")
                 jo = r.returncode == 0 and not HIBA_MINTA.search(ki)
                 ok = "" if jo else (next((s for s in ki.splitlines() if HIBA_MINTA.search(s)), "") or f"kilépési kód {r.returncode}")

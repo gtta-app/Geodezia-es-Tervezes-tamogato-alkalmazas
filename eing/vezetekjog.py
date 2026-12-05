@@ -16,6 +16,16 @@ from . import kodok as K
 
 MIN_TERULET = 1.0               # m² – ennél kisebb érintettség (pl. a sáv csak súrolja a határt) nem kerül be
 OBJ_FELS = "BH01"
+# Az E-ING 2026. 11. 14-i tájékoztatója („Jogszabályváltozással összefüggő tájékoztatás földmérők számára”):
+# az új miniszteri rendelet hatálybalépéséig az újonnan bejegyzendő jogot nem az E-ING-ben kell benyújtani.
+# Ha a rendelet hatályba lép, ezt a szöveget kell átírni (vagy üresre tenni) – minden kiírás innen veszi.
+BEADAS_FIGYELMEZTETES = (
+    "Az E-ING tájékoztatása (2026. 11. 14.) szerint az új miniszteri rendelet hatálybalépéséig az újonnan "
+    "bejegyzendő jogot (vezetékjog, szolgalmi jog) nem az E-ING-ben, hanem a régi módon (postán, e-papíron, "
+    "ügyfélszolgálaton) kell benyújtani, a 8/2018. AM rendelet szerinti munkarészekkel; feltétel, hogy az "
+    "adatszolgáltatás az E-ING-ből történjen. Az érintett földrészletek CSV-je és az áttekintő most is használható; "
+    "a szolgalmi jogi terület GML-je a rendelet hatálybalépése után adható be az E-ING-ben.")
+BEADAS_FORRAS = "https://landing.eing.foldhivatal.hu/hirek"
 
 
 # ------------------------------------------------------------------ sáv és érintettség
@@ -64,9 +74,17 @@ def erintett(a, savp, min_terulet=MIN_TERULET):
     return sorted(ki, key=lambda x: _szamkulcs(x[0].get("HRSZ") or ""))
 
 
+def _fajlnev(s):
+    import unicodedata
+    s = unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode()
+    return "".join(c if c.isalnum() else "_" for c in s).strip("_").lower() or "x"
+
+
 def csv_igenyles(sorok, ut):
-    """Az adatszolgáltatás igényléséhez: „Település;Fekvés;Hrsz” (UTF-8, pontosvesszővel).
-    sorok: erintett() eredménye vagy [(település, fekvés, hrsz)]."""
+    """Az E-ING adatigénylés hrsz-listája: soronként „település;fekvés;hrsz”, fejléc nélkül, UTF-8 (BOM-mal),
+    CRLF sorvéggel – az E-ING tájékoztatója szerint. Egy állományba csak egy település és fekvés kerülhet, ezért
+    több csoportnál csoportonként külön fájl készül (<név>_<település>_<fekvés>.csv).
+    sorok: erintett() eredménye vagy [(település, fekvés, hrsz)]. Vissza: (sorok száma, [fájlok])."""
     adat = []
     for s in sorok:
         if hasattr(s[0], "get"):
@@ -80,11 +98,17 @@ def csv_igenyles(sorok, ut):
         if r not in lat:
             lat.add(r)
             egyedi.append(r)
-    with open(ut, "w", encoding="utf-8", newline="") as g:
-        w = csv.writer(g, delimiter=";", lineterminator="\r\n")
-        w.writerow(("Település", "Fekvés", "Hrsz"))
-        w.writerows(egyedi)
-    return len(egyedi)
+    csoport = {}
+    for r in egyedi:
+        csoport.setdefault(r[:2], []).append(r)
+    alap, kit = os.path.splitext(ut)
+    utak = []
+    for (tel, fek), rs in csoport.items():
+        u = ut if len(csoport) == 1 else f"{alap}_{_fajlnev(tel)}_{_fajlnev(fek)}{kit or '.csv'}"
+        with open(u, "w", encoding="utf-8-sig", newline="") as g:
+            csv.writer(g, delimiter=";", lineterminator="\r\n").writerows(rs)
+        utak.append(u)
+    return len(egyedi), utak
 
 
 # ------------------------------------------------------------------ szolgalmi jog objektumok
@@ -96,18 +120,40 @@ def _gyuruk(p):
     return [gy(p.exterior)] + [gy(r) for r in p.interiors]
 
 
-def letrehoz(sz, savp, felirat="v", min_terulet=MIN_TERULET):
+def romai(n):
+    ki = ""
+    for v, j in ((1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"), (50, "L"), (40, "XL"),
+                 (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")):
+        while n >= v:
+            ki, n = ki + j, n - v
+    return ki + "."
+
+
+def letrehoz(sz, savp, felirat=None, min_terulet=MIN_TERULET):
     """Földrészletenként (darabonként) új SZOLGALMI_JOG_TERULET a sáv és a földrészlet metszetéből; a töréspontokban
-    részletpont. Vissza: [új objektumok]. A meglévő szolgalmi jogi területekhez nem nyúl."""
+    részletpont. Vissza: [új objektumok]. A meglévő szolgalmi jogi területekhez nem nyúl.
+    felirat: üresen földrészletenként római szám (I., II., …, az E-ING 2.8 attribútumtáblájának példája szerint),
+    a földrészlet meglévő szolgalmi jogi területeinek feliratát kihagyva."""
     a = sz.a
     lista = erintett(a, savp, min_terulet)
     if not lista:
         raise ValueError("A sáv egyetlen földrészletet sem érint (legalább 1 m²-en). Megoldás: ellenőrizd, hogy a nyomvonal a megnyitott állomány területén halad-e (EOV-koordinátákban), és a sávszélesség nem túl kicsi-e.")
     ujak = []
+    felirat = (felirat or "").strip()
     for f, darabok, _ in lista:
+        foglalt = {o.get("FELIRAT") for o in a.tipusu("SZOLGALMI_JOG_TERULET")
+                   if o.get("HRSZ") == f.get("HRSZ") and o.get("TELEPULES_ID") == f.get("TELEPULES_ID")}
+        n = 1
         for d in darabok:
+            if felirat:
+                fel = felirat
+            else:
+                while romai(n) in foglalt:
+                    n += 1
+                fel = romai(n)
+                foglalt.add(fel)
             mezok = {"OBJ_FELS": OBJ_FELS, "TELEPULES_ID": f.get("TELEPULES_ID"), "FEKVES": f.get("FEKVES"),
-                     "HRSZ": f.get("HRSZ"), "FELIRAT": felirat or "v", "SZINT": 0, "IRANY": 0,
+                     "HRSZ": f.get("HRSZ"), "FELIRAT": fel, "SZINT": 0, "IRANY": 0,
                      "JOGI_TERULET": max(1, int(round(d.area))), "FRSZ_ID": f.geobj_id or None}
             ujak.append(a.uj("SZOLGALMI_JOG_TERULET", mezok, _gyuruk(d)))
     if getattr(sz, "valtozastipus", None) is None:

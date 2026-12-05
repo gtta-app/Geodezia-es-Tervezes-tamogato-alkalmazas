@@ -120,8 +120,8 @@ class Lap:
             self.ops.append(s + " h S")
 
     def szoveg(self, x, y, s, meret=9, felkover=False, igazit="bal", szin=(0, 0, 0), forgas=0.0, athuz=False,
-               alahuz=False):
-        """meret: pont; igazit: bal | kozep | jobb; forgas: fok (az óramutatóval ellentétes)."""
+               alahuz=False, dolt=False):
+        """meret: pont; igazit: bal | kozep | jobb; forgas: fok (az óramutatóval ellentétes); dolt: 12°-os döntés."""
         if s is None or s == "":
             return
         s = str(s)
@@ -133,8 +133,9 @@ class Lap:
         x0, y0 = x + dx * c, y + dx * si
         r, g, bl = szin
         nev = "/F2" if felkover else "/F1"
-        self.ops.append(f"BT {r:.3f} {g:.3f} {bl:.3f} rg {nev} {meret:.2f} Tf {c:.5f} {si:.5f} {-si:.5f} {c:.5f} "
-                        f"{x0 * PT:.2f} {y0 * PT:.2f} Tm <{b.kodol(s)}> Tj ET")
+        k = math.tan(math.radians(12)) if dolt else 0.0       # ferdítés a forgatás előtt
+        self.ops.append(f"BT {r:.3f} {g:.3f} {bl:.3f} rg {nev} {meret:.2f} Tf {c:.5f} {si:.5f} {k * c - si:.5f} "
+                        f"{k * si + c:.5f} {x0 * PT:.2f} {y0 * PT:.2f} Tm <{b.kodol(s)}> Tj ET")
         if athuz or alahuz:
             magas = b.cap / b.upm * meret / PT
             for dy in ([magas * 0.45] if athuz else []) + ([-magas * 0.18] if alahuz else []):

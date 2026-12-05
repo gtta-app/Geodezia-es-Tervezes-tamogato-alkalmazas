@@ -93,10 +93,14 @@ m2 = C.meret((0, 0), (12.345, 0), 2, fajta="mert", ertek=12.30)
 m3 = C.meret((0, 0), (5, 0), 2, fajta="atvett")
 m4 = C.meret((0, 0), (5, 0), 2, fajta="kituzesi")
 regi = {"t": "meret", "reteg": "MERET", "p1": (0, 0), "p2": (3, 4), "d": 1}
-ell(C.meret_szoveg(m1) == "(12.35)" and m1["reteg"] == "MERET", "térképi méret: (12.35), MERET réteg")
+ell(C.meret_szoveg(m1) == "12.35" and m1["reteg"] == "MERET", "térképi méret: 12.35, MERET réteg")
 ell(C.meret_szoveg(m2) == "12.30" and m2["reteg"] == "MERET_MERT", "mért méret: a megadott érték, MERET_MERT réteg")
-ell(C.meret_szoveg(m3) == "[5.00]" and m3["reteg"] == "MERET_ATVETT" and m4["reteg"] == "MERET_KITUZESI",
+ell(C.meret_szoveg(m3) == "5.00" and m3["reteg"] == "MERET_ATVETT" and m4["reteg"] == "MERET_KITUZESI",
     "átvett és kitűzési méret saját réteggel")
+st = {k: (C.meret_stilus(m)["dolt"], C.meret_stilus(m)["alahuz"]) for k, m in
+      (("t", m1), ("m", m2), ("a", m3), ("k", m4), ("r", regi))}
+ell(st == {"t": (False, False), "m": (True, True), "a": (True, False), "k": (False, True), "r": (False, False)},
+    f"11. melléklet: számított álló, mért dőlt aláhúzott, átvett dőlt, kitűzési aláhúzott ({st})")
 ell(C.meret_szoveg(regi) == "5.00", "a korábbi (fajta nélküli) méret felirata nem változik")
 C.MERET_FORMA["terkepi"] = "{} m"
 ell(C.meret_szoveg(m1) == "12.35 m", "a formátum átírható")

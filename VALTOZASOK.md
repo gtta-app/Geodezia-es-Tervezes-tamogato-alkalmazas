@@ -1,5 +1,17 @@
 # Változások
 
+## 1.3.1 – 2026-12-05
+
+- **Figyelmeztetés a vezetékjognál:** az E-ING 2026. 11. 14-i tájékoztatója szerint az új miniszteri rendelet
+  hatálybalépéséig az új jogot (vezetékjog, szolgalom) nem az E-ING-ben kell benyújtani; a program ezt a Vezetékjog
+  ablakban, a szétosztás összesítőjében és a beadási csomagban is kiírja.
+- **Jogszabály szerinti jelölések (8/2018. AM rendelet 11. melléklet, E-ING 2.8):** a méret fajtáját a betű jelzi
+  (számított álló fekete, átvett dőlt kék, mért dőlt aláhúzott zöld, kitűzési álló aláhúzott piros) a zárójelek
+  helyett; a vázlatokon az új pontszám piros aláhúzott, a mért zöld dőlt aláhúzott; átvett méretnél a szövegmezőben
+  az „A........ sz. záradékolt munkából átvett méretek.” sor. A szolgalmi jogi terület felirata földrészletenként
+  „I.”, „II.” …; a vezetékjog igénylési CSV-je az E-ING alakjában (fejléc nélkül, UTF-8 BOM-mal, településenként és
+  fekvésenként külön fájl).
+
 ## 1.3.0 – 2026-12-05
 
 - **CAD-szerű E-ING rajzfelület:** ikonos szalag (Rajzolás, Módosítás, E-ING objektumok, Pontok és méretek,

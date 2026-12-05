@@ -22,6 +22,7 @@ proba_*/
 tests/*
 !tests/*.py
 !tests/README.md
+!tests/_hatter/
 tests/mintak_letolt.py
 # E-ING: a hivatalos szabványleírás csomagja (letöltési hely: docs/eing.md) és a próbafájlok
 eing_forras/szabvany_*/

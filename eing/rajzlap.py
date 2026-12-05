@@ -2149,8 +2149,10 @@ class Rajzlap(ttk.Frame):
             if ang > 90 or ang < -90:
                 ang += 180
             x, y = self._kep(*c)
-            v.create_text(x, y - 2, text=C.meret_szoveg(e), anchor="s", angle=ang, fill=szin,
-                          font=("Segoe UI", 9, "bold"), tags=tags)
+            st = C.meret_stilus(e)                         # 11. melléklet: szín, dőlt, aláhúzott
+            fnt = ("Segoe UI", 9, "bold" + (" italic" if st["dolt"] else "") + (" underline" if st["alahuz"] else ""))
+            v.create_text(x, y - 2, text=C.meret_szoveg(e), anchor="s", angle=ang,
+                          fill=st["hex"] if st["hex"] and dash is None else szin, font=fnt, tags=tags)
 
     def _eing_rajz(self, m, e0, e1, n0, n1):
         v = self.vaszon

@@ -47,7 +47,13 @@ mert = {"501": (uj[0].geometria[0] + 0.004, uj[0].geometria[1]), "KER1": (E0 + 3
 bb2 = VL.terjedelem(a, mert)
 ell(bb2[0] <= E0 + 31.5 <= bb2[2] and bb2[0] > E0 - 5000, "a közeli mért pont a területen belül, a távoli kívül")
 f = VL.pont_feliratok(a, mert)
-ell(list(f.values()) == [f"{uj[0].get('PONTSZAM')} (501)"], f"új pont felirata „új (mért)”: {list(f.values())}")
+from eing import cad as C_
+f0 = f[id(uj[0])]
+ell(len(f) == len([o for o in uj if o.get("PONTSZAM")]) and [s for s, _ in f0] == [str(uj[0].get("PONTSZAM")), " ", "501"]
+    and f0[0][1] is C_.PONT_STILUS["uj"] and f0[2][1] is C_.PONT_STILUS["mert"],
+    f"új pontszám piros aláhúzott, mellette a mért zöld dőlt aláhúzott: {[s for s, _ in f0]}")
+ell(VL.meret_jelek([C_.meret((0, 0), (1, 0), fajta="atvett")], VL.JELMAGYARAZAT) == [
+    ("meret_atvett", C_.MERET_STILUS["atvett"]["nev"])], "jelmagyarázat: a rajzon lévő méretfajta")
 k = VL.kulso_pontok(a, mert, bb2)
 ell([n for n, _ in k] == ["KER1"], f"nem E-ING mért pont: csak a KER1 ({[n for n, _ in k]})")
 cim, alcim = VL.fejlec(a, {"munkaszam": "M-12/2026", "keszito": "Teszt Kft."})

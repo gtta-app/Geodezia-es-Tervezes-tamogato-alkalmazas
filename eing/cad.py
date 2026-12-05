@@ -52,12 +52,31 @@ def szoveg(p, s, h=1.0, forg=0.0, reteg="SEGED"):
 
 
 # méretfajta → (megnevezés, réteg, felirat-formátum); a formátumban a {} helyére kerül az érték (2 tizedes).
-# A formátum a felhasználó szerint átírható (Pontok és méretek › Formátum).
-MERET_FAJTAK = {"terkepi": ("Térképi (koordinátákból számított)", "MERET", "({})"),
+# A formátum a felhasználó szerint átírható (Pontok és méretek › Formátum), pl. végméretnél „({})”,
+# kihosszabbítás végméreténél „[{}]”.
+MERET_FAJTAK = {"terkepi": ("Térképi (koordinátákból számított)", "MERET", "{}"),
                 "mert": ("Mért (terepen mért érték)", "MERET_MERT", "{}"),
-                "atvett": ("Átvett (korábbi munkarészből)", "MERET_ATVETT", "[{}]"),
+                "atvett": ("Átvett (záradékolt munkából)", "MERET_ATVETT", "{}"),
                 "kituzesi": ("Kitűzési", "MERET_KITUZESI", "{}")}
 MERET_FORMA = {k: v[2] for k, v in MERET_FAJTAK.items()}
+# a korábbi alapformátumok (zárójel, szögletes zárójel) – a mentett beállításból ezeket nem töltjük vissza
+REGI_FORMA = {"terkepi": "({})", "atvett": "[{}]"}
+# 8/2018. (VI. 29.) AM rendelet 11. melléklet: a méret fajtáját a betű stílusa és színe jelzi.
+# szin: PDF (0–1), hex: képernyő (None = a réteg színe), aci: DXF-szín.
+MERET_STILUS = {"terkepi": {"dolt": False, "alahuz": False, "szin": (0, 0, 0), "hex": None, "aci": 7,
+                            "nev": "számított (térképi) méret: álló, fekete"},
+                "atvett": {"dolt": True, "alahuz": False, "szin": (0.1, 0.25, 0.85), "hex": "#2f6fe0", "aci": 5,
+                           "nev": "átvett méret: dőlt, kék"},
+                "mert": {"dolt": True, "alahuz": True, "szin": (0, 0.55, 0.1), "hex": "#1fa34a", "aci": 3,
+                         "nev": "mért méret: dőlt, aláhúzott, zöld"},
+                "kituzesi": {"dolt": False, "alahuz": True, "szin": (0.85, 0.05, 0.05), "hex": "#e03030", "aci": 1,
+                             "nev": "kitűzési méret: álló, aláhúzott, piros"}}
+# pontszámok a vázlatokon (11. melléklet): új / kitűzött pont piros aláhúzott, mért pont zöld dőlt aláhúzott
+PONT_STILUS = {"uj": MERET_STILUS["kituzesi"], "mert": MERET_STILUS["mert"]}
+
+
+def meret_stilus(e):
+    return MERET_STILUS.get(e.get("fajta") or "terkepi", MERET_STILUS["terkepi"])
 
 
 def meret(p1, p2, d=2.0, reteg=None, fajta="terkepi", ertek=None):
@@ -69,8 +88,8 @@ def meret(p1, p2, d=2.0, reteg=None, fajta="terkepi", ertek=None):
 
 
 def meret_szoveg(e):
-    """A méret felirata a fajtája szerint: térképi „(12.34)”, mért „12.34”, átvett „[12.34]” (a formátum átírható).
-    A fajta nélküli (régi) méret a számított hossz zárójel nélkül."""
+    """A méret felirata: az érték két tizedesre (a fajtát a stílus jelzi, l. MERET_STILUS; a formátum átírható).
+    A fajta nélküli (régi) méret a számított hossz."""
     v = e.get("ertek")
     v = math.dist(e["p1"], e["p2"]) if v is None else v
     forma = MERET_FORMA.get(e.get("fajta"), "{}") if e.get("fajta") else "{}"

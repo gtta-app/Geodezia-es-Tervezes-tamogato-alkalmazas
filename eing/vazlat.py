@@ -62,13 +62,16 @@ def lap_es_arany(bb, papirok=PAPIROK, aranyok=ARANYOK):
 
 
 def pont_feliratok(a, mert):
-    """{id(új pont): „új (mért)”} – ahol a mért pontszám eltér az újtól."""
-    if not mert:
-        return {}
+    """{id(új pont): [(szöveg, stílus)]} – a 8/2018. AM r. 11. melléklete szerint az új pontszám piros aláhúzott,
+    mellette (ha eltér) a mért pontszám zöld dőlt aláhúzott."""
+    from . import cad as C
     ki = {}
-    for x in PO.azonositas(a, mert):
-        if x["mert"] and str(x["mert"]) != str(x["pontszam"]):
-            ki[id(x["obj"])] = f"{x['pontszam']} ({x['mert']})"
+    for o in PO.uj_pontok(a):
+        if o.get("PONTSZAM"):
+            ki[id(o)] = [(str(o.get("PONTSZAM")), C.PONT_STILUS["uj"])]
+    for x in PO.azonositas(a, mert) if mert else ():
+        if x["mert"] and str(x["mert"]) != str(x["pontszam"]) and id(x["obj"]) in ki:
+            ki[id(x["obj"])] += [(" ", None), (str(x["mert"]), C.PONT_STILUS["mert"])]
     return ki
 
 
@@ -118,7 +121,15 @@ def fejlec(a, adatok=None, cimszo="MÉRÉSI VÁZLAT"):
 
 JELMAGYARAZAT = (("vonal_uj", "új határ, épület"), ("vonal_megszuno", "megszűnő határ"), ("pont_uj", "új részletpont"),
                  ("pont", "meglévő részletpont"), ("kereszt", "mért pont (nem E-ING pont)"),
-                 ("szoveg", "1001 (501): új pontszám (mért pontszám)"))
+                 ("pontszam_uj", "új pontszám"), ("pontszam_mert", "mért pontszám (ha eltér az újtól)"))
+
+
+def meret_jelek(ents, jelek):
+    """A rajzon lévő méretfajták jelmagyarázat-sorai (ami még nincs a listában)."""
+    from . import cad as C
+    van = {e.get("fajta") or "terkepi" for e in ents if e.get("t") == "meret"}
+    return [("meret_" + f, C.MERET_STILUS[f]["nev"]) for f in C.MERET_STILUS
+            if f in van and ("meret_" + f) not in {j for j, _ in jelek}]
 
 
 def keszit(lap_obj, ut_pdf, adatok=None, mert=None, dxf=True, cimszo="MÉRÉSI VÁZLAT", extra_ents=(),
@@ -143,8 +154,11 @@ def keszit(lap_obj, ut_pdf, adatok=None, mert=None, dxf=True, cimszo="MÉRÉSI V
                 rl.reteg[k].set(bool(v))
         if "megszuno" in rl.reteg:                           # a vázlaton a megszűnő határ is látsszon
             rl.reteg["megszuno"].set(True)
+        jm = list(jelmagyarazat or ())
+        if jm:
+            jm += meret_jelek([e for e in rl.ent if rl.lathato(e)], jm)
         RN.nyomtat(lap_obj, ut_pdf, f"{lap} 1:{m}", cim, alcim, keret=bb, pont_felirat=feliratok,
-                   extra_pontok=kulso, jelmagyarazat=jelmagyarazat)
+                   extra_pontok=kulso, jelmagyarazat=jm)
         ents = list(rl.ent)
     finally:
         rl.ent = eredeti_ent

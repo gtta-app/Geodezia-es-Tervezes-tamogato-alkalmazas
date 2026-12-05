@@ -48,13 +48,25 @@ s = VJ.sav(NYV, 1.0)
 er = VJ.erintett(a, s)
 ell([f.get("HRSZ") for f, _, _ in er] == ["101", "102", "103", "104", "105"], "érintett földrészletek hrsz-sorrendben")
 csv_ut = os.path.join(TMP, "i.csv")
-n = VJ.csv_igenyles(er + er[:1], csv_ut)
-sorok = open(csv_ut, encoding="utf-8").read().splitlines()
-ell(n == 5 and sorok[0] == "Település;Fekvés;Hrsz" and sorok[1] == "Szentgál;Belterület;101",
-    f"igénylési CSV (ismétlés nélkül): {sorok[:2]}")
+n, utak = VJ.csv_igenyles(er + er[:1], csv_ut)
+nyers = open(csv_ut, "rb").read()
+sorok = nyers.decode("utf-8-sig").split("\r\n")
+ell(n == 5 and utak == [csv_ut] and nyers.startswith(b"\xef\xbb\xbf") and sorok[0] == "Szentgál;Belterület;101"
+    and len(sorok) == 6 and sorok[-1] == "", f"igénylési CSV (BOM, fejléc nélkül, CRLF, ismétlés nélkül): {sorok[:2]}")
+n2, utak2 = VJ.csv_igenyles([("Szentgál", "Belterület", "1"), ("Szentgál", "Külterület", "0201/3"),
+                             ("Úrkút", "Belterület", "5")], os.path.join(TMP, "t.csv"))
+ell(n2 == 3 and len(utak2) == 3 and any(u.endswith("_urkut_belterulet.csv") for u in utak2)
+    and open(utak2[1], encoding="utf-8-sig").read() == "Szentgál;Külterület;0201/3\r\n".replace("\r\n", "\n"),
+    f"településenként és fekvésenként külön CSV: {[os.path.basename(u) for u in utak2]}")
+ell([VJ.romai(i) for i in (1, 2, 4, 9, 14)] == ["I.", "II.", "IV.", "IX.", "XIV."], "római számok")
 
 # ---- szolgalmi jogi terület
 sz = V.Szerkeszto(a)
+a_r = EA.Allomany.megnyit(ut)
+sz_r = V.Szerkeszto(a_r)
+r1, r2 = VJ.letrehoz(sz_r, s), VJ.letrehoz(sz_r, s)
+ell({o.get("FELIRAT") for o in r1} == {"I."} and {o.get("FELIRAT") for o in r2} == {"II."},
+    "felirat üresen: földrészletenként római szám, a meglévőket kihagyva")
 uj = VJ.letrehoz(sz, s, "v")
 ell(len(uj) == 5 and all(o.get("OBJ_FELS") == "BH01" and o.szam("RETEG_ID") == 22 for o in uj),
     "földrészletenként egy szolgalmi jogi terület (BH01, 22. réteg)")
@@ -155,19 +167,26 @@ L.rl.inditas("@vezetekjog")
 pump(0.2)
 csv_, letrehoz = L._vj_muv
 bal, jobb, fel = L._vj_valtozok
+fk = getattr(L, "_vj_figyelmeztetes", None)
+ell(fk is not None and fk.winfo_exists() and "régi módon" in fk.winfo_children()[0].cget("text")
+    and "landing.eing.foldhivatal.hu" in fk.winfo_children()[0].cget("text"),
+    "a párbeszédablak figyelmeztet: új jog az E-ING-en kívül, forrással")
 bal.set("abc")
 uzenetek.clear()
 csv_()
 ell(uzenetek and uzenetek[-1].startswith("Probléma:") and "nem szám" in uzenetek[-1], "hibás szélesség: Probléma + Megoldás")
 bal.set("1,0")
 cu = csv_()
-ell(cu and os.path.isfile(cu) and len(open(cu, encoding="utf-8").read().splitlines()) == 6, "CSV a felületről")
+ell(cu and os.path.isfile(cu) and len(open(cu, encoding="utf-8-sig").read().splitlines()) == 5, "CSV a felületről")
+ell(fel.get() == "", "a felirat alapból üres (automatikus római szám)")
 r = letrehoz()
-ell(r and len(VJ.uj_szolgalmi(L.a)) == 5, "szolgalmi jogi terület a felületről")
+ell(r and len(VJ.uj_szolgalmi(L.a)) == 5 and {o.get("FELIRAT") for o in r} == {"I."},
+    "szolgalmi jogi terület a felületről, „I.” felirattal")
 mappa = os.path.join(TMP, "ki_felulet")
 uzenetek.clear()
 ki = L.vj_szetosztas(mappa)
 ell(ki and len(ki) == 5 and len(os.listdir(mappa)) == 5 and uzenetek, "szétosztás a felületről: 5 állomány, összesítő")
+ell("régi módon" in uzenetek[-1], "a szétosztás összesítője is figyelmeztet a beadás módjára")
 app.destroy()
 print("HIBÁS LÉPÉSEK:", ", ".join(hibak) if hibak else "nincs")
 sys.exit(1 if hibak else 0)

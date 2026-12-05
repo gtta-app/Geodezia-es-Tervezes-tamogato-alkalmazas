@@ -32,6 +32,27 @@ def ertelmez(spec):
     return lap, w, h, int(m.group(1)) if m else None
 
 
+ATVETT_SOR = "A........ sz. záradékolt munkából átvett méretek."
+
+
+def _szovege(t):
+    return "".join(s for s, _ in t) if isinstance(t, (list, tuple)) else str(t)
+
+
+def _felirat(l, x, y, t, meret, igazit="bal"):
+    """Pontfelirat: sima szöveg, vagy [(szöveg, stílus)] szakaszok (stílus: szin, dolt, alahuz – vagy None)."""
+    if not isinstance(t, (list, tuple)):
+        l.szoveg(x, y, t, meret, igazit=igazit)
+        return
+    w = sum(l.szoveg_szel(s, meret) for s, _ in t)
+    x -= {"bal": 0, "kozep": w / 2, "jobb": w}[igazit]
+    for s, st in t:
+        st = st or {}
+        l.szoveg(x, y, s, meret, szin=st.get("szin", (0, 0, 0)), alahuz=bool(st.get("alahuz")) and bool(s.strip()),
+                 dolt=bool(st.get("dolt")))
+        x += l.szoveg_szel(s, meret)
+
+
 def nyomtat(lap_obj, ut, spec="A3 fekvő", cim="", alcim="", keret=None, pont_felirat=None, extra_pontok=None,
             jelmagyarazat=None):
     """cim, alcim: a felhasználó szövegmezője (nem kötelező); a lapra más szöveg nem kerül, csak a rajz, az északjel,
@@ -119,12 +140,13 @@ def nyomtat(lap_obj, ut, spec="A3 fekvő", cim="", alcim="", keret=None, pont_fe
                         szak += [(u, w) for u, w in zip(q, q[1:] + q[:1])
                                  if not (max(u[0], w[0]) < rx0 or min(u[0], w[0]) > rx1 or max(u[1], w[1]) < ry0
                                          or min(u[1], w[1]) > ry1)]
-                helyek = PO.felirat_helyek([(x, y, 0.95 * len(t) + 0.3, 1.8) for x, y, t in cimkek], szak, r=0.5)
+                helyek = PO.felirat_helyek([(x, y, 0.95 * len(_szovege(t)) + 0.3, 1.8) for x, y, t in cimkek], szak,
+                                           r=0.5)
                 for (x, y, t), (cx, cy) in zip(cimkek, helyek):
-                    l.szoveg(cx, cy - 0.65, t, 5, igazit="kozep")
+                    _felirat(l, cx, cy - 0.65, t, 5, "kozep")
             else:
                 for x, y, t in cimkek:
-                    l.szoveg(x + 0.6, y + 0.4, t, 5)
+                    _felirat(l, x + 0.6, y + 0.4, t, 5)
     # ---- segédrajz
     for e in rl.ent:
         if not rl.lathato(e):
@@ -155,7 +177,9 @@ def nyomtat(lap_obj, ut, spec="A3 fekvő", cim="", alcim="", keret=None, pont_fe
             if ang > 90 or ang < -90:
                 ang += 180
             x, y = p(*c)
-            l.szoveg(x, y + 0.8, C.meret_szoveg(e), 7, igazit="kozep", szin=szin, forgas=ang)
+            st = C.meret_stilus(e)
+            l.szoveg(x, y + 0.8, C.meret_szoveg(e), 7, igazit="kozep", szin=st["szin"], forgas=ang,
+                     alahuz=st["alahuz"], dolt=st["dolt"])
     # ---- további pontok (pl. a terepi koordinátajegyzék nem E-ING pontjai)
     for nev_, g in extra_pontok or ():
         x, y = p(*g[:2])
@@ -188,9 +212,13 @@ def nyomtat(lap_obj, ut, spec="A3 fekvő", cim="", alcim="", keret=None, pont_fe
                 l.vonal([(x + 3.2, y + 0.8), (x + 4.8, y - 0.8)], 0.2, NARANCS)
             elif jel == "szoveg":
                 l.szoveg(x + 4, y - 0.8, "123", 5, igazit="kozep")
-            elif jel == "meret":
-                l.vonal([(x, y - 0.6), (x + 8, y - 0.6)], 0.18)
-                l.szoveg(x + 4, y - 0.1, "12.34", 5, igazit="kozep")
+            elif jel.startswith("pontszam_"):
+                _felirat(l, x + 4, y - 0.8, [("123", C.PONT_STILUS[jel[9:]])], 5, "kozep")
+            elif jel == "meret" or jel.startswith("meret_"):
+                st = C.MERET_STILUS.get(jel[6:], C.MERET_STILUS["terkepi"])
+                l.vonal([(x, y - 0.9), (x + 8, y - 0.9)], 0.18)
+                l.szoveg(x + 4, y - 0.4, "12.34", 5, igazit="kozep", szin=st["szin"], alahuz=st["alahuz"],
+                         dolt=st["dolt"])
             l.szoveg(x + 11, y - 0.9, t, 6.5)
     # ---- északjel, léptékvonal, szövegmező
     ex, ey = rx1 - 10, ry1 - 18
@@ -207,10 +235,17 @@ def nyomtat(lap_obj, ut, spec="A3 fekvő", cim="", alcim="", keret=None, pont_fe
     for q in (lx, lx + lep * sk):
         l.vonal([(q, ly - 1), (q, ly + 1)], 0.25)
     l.szoveg(lx + lep * sk / 2, ly + 1.8, f"{lep:g} m", 7, igazit="kozep")
+    # 8/2018. AM r. 10. melléklet A.3 d): átvett méreteknél a forrás megjelölése
+    atvett = any(e.get("t") == "meret" and e.get("fajta") == "atvett" and rl.lathato(e) for e in rl.ent)
     if SZM_H:
         l.vonal([(BAL, LENT + SZM_H), (JOBB, LENT + SZM_H)], 0.35)
         l.szoveg(BAL + 4, LENT + SZM_H - 9, cim or "", 11, True)
         l.szoveg(BAL + 4, LENT + SZM_H - 16, alcim or "", 8)
+        if atvett:
+            l.szoveg(BAL + 4, LENT + SZM_H - 21.5, ATVETT_SOR, 7, szin=C.MERET_STILUS["atvett"]["szin"], dolt=True)
+    elif atvett:
+        l.szoveg(rx0 + 4, ry0 + 9, ATVETT_SOR, 7, szin=C.MERET_STILUS["atvett"]["szin"], dolt=True)
+    if SZM_H:
         l.szoveg(JOBB - 4, LENT + SZM_H - 9, f"M = 1:{M}", 11, True, "jobb")
     else:
         l.szoveg(rx1 - 2, ry0 + 2, f"M = 1:{M}", 8, True, "jobb")
