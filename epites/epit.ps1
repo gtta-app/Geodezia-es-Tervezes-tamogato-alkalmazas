@@ -2,24 +2,30 @@
 # Futtatás:  powershell -ExecutionPolicy Bypass -File C:\cld\app\epites\epit.ps1
 # Eredmény:  %LOCALAPPDATA%\Programs\GeodeziaTervezes\GeodeziaTervezes.exe  +  parancsikon az Asztalon és a Start menüben.
 # -CsakEpites: csak a PyInstaller-építés (a telepítőcsomaghoz, lásd telepito_epit.ps1); a kész mappa: %TEMP%\bemeres_epites\dist\GeodeziaTervezes
-param([switch]$CsakEpites)
+param([switch]$CsakEpites, [string]$Munka = (Join-Path $env:TEMP "bemeres_epites"))
 $ErrorActionPreference = "Stop"
 $forras  = Split-Path $PSScriptRoot -Parent                     # C:\cld\app
-$munka   = Join-Path $env:TEMP "bemeres_epites"
+$munka   = $Munka
 $cel     = Join-Path $env:LOCALAPPDATA "Programs\GeodeziaTervezes"
-$conda   = Split-Path (Get-Command python).Source -Parent        # a Tcl/Tk DLL-ek innen jönnek (conda elrendezés)
+$pyMappa = Split-Path (Get-Command python).Source -Parent
 $env:EZDXF_DISABLE_C_EXT = "1"; $env:PYTHONIOENCODING = "utf-8"
-$env:PATH = "$conda\Library\bin;$env:PATH"                      # hogy a csomagoló megtalálja a conda DLL-jeit (expat, ffi, lzma…)
+# conda elrendezés (helyi gép): a Tcl/Tk DLL-ek a Library\bin-ben vannak, ezeket kézzel kell megadni; a python.org-os
+# Pythonnal (GitHub-építés) a PyInstaller maga megtalálja őket
+$tk = @()
+if (Test-Path "$pyMappa\Library\bin\tk86t.dll") {
+    $env:PATH = "$pyMappa\Library\bin;$env:PATH"
+    $tk = @("--add-binary", "$pyMappa\Library\bin\tcl86t.dll;.", "--add-binary", "$pyMappa\Library\bin\tk86t.dll;.")
+}
 $ErrorActionPreference = "Continue"                             # a PyInstaller a stderr-re naplóz; ez nem hiba
 
 New-Item -ItemType Directory -Force $munka | Out-Null
 python (Join-Path $PSScriptRoot "ikon.py") (Join-Path $munka "geodezia_tervezes.ico")
+python (Join-Path $PSScriptRoot "verzio_info.py") (Join-Path $munka "verzio_program.txt") program
 
 python -m PyInstaller --noconfirm --clean --onedir --windowed --name GeodeziaTervezes --log-level WARN `
-    --icon (Join-Path $munka "geodezia_tervezes.ico") `
+    --icon (Join-Path $munka "geodezia_tervezes.ico") --version-file (Join-Path $munka "verzio_program.txt") `
     --distpath (Join-Path $munka "dist") --workpath (Join-Path $munka "build") --specpath $munka `
-    --paths $forras `
-    --add-binary "$conda\Library\bin\tcl86t.dll;." --add-binary "$conda\Library\bin\tk86t.dll;." `
+    --paths $forras @tk `
     --hidden-import openpyxl --hidden-import ezdxf.xref `
     --hidden-import pypdfium2 --hidden-import pypdf --hidden-import xlrd --hidden-import ekozmu --hidden-import md_motor `
     --hidden-import pdf_motor --collect-all pypdfium2 --collect-all pypdfium2_raw `

@@ -17,6 +17,7 @@ _MINTAK = (
     re.compile(r"(?:code=\d+:\s*)?cannot (?:open|remove|create|rename) file ['\"]([^'\"\n]+)['\"]: Permission denied",
                re.I),
 )
+_NINCS = re.compile(r"\[(?:Errno 2|WinError (?:2|3))\][^'\"\n]*?['\"]([^'\"\n]+)['\"]")
 _NEV_NELKUL = re.compile(r"\[(?:Errno 13|WinError (?:5|32|33))\][^\n]*|Permission denied", re.I)
 
 
@@ -33,6 +34,11 @@ def barati(szoveg):
         s = m.sub(lambda t: f"A(z) „{_fajlnev(t.group(1))}” fájl nem írható: {_NYITVA}", s)
     if s == szoveg:
         s = _NEV_NELKUL.sub(f"A fájl nem írható: {_NYITVA}", s)
+    # nem található fájl, sérült ZIP – probléma + megoldás
+    s = _NINCS.sub(lambda t: f"A(z) „{_fajlnev(t.group(1))}” fájl nem található. Megoldás: ellenőrizd, hogy nincs-e "
+                             f"áthelyezve vagy törölve, és válaszd ki újra.", s)
+    s = re.sub(r"File is not a zip file", "A fájl sérült, vagy nem ZIP-csomag. Megoldás: töltsd le újra, és várd "
+                                           "meg, amíg a letöltés teljesen befejeződik.", s)
     return s
 
 

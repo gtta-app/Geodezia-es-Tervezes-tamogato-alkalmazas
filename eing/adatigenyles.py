@@ -115,17 +115,31 @@ def naplo_bejegyzes(ad, mappa):
 
 # ------------------------------------------------------------------ adatszolgáltatás átvétele
 def adatszolgaltatas_e(ut):
-    """E-ING adatszolgáltatás-e a fájl (GML, vagy GML-t tartalmazó ZIP)."""
+    """E-ING adatszolgáltatás-e a fájl (GML, ASICE-konténer, vagy GML-t / ASICE-t tartalmazó ZIP)."""
+    import io
     ut = str(ut)
+
+    def zipben(z, melyseg=0):
+        for n in z.namelist():
+            k = n.lower()
+            if k.endswith(".gml"):
+                if EING_NS.search(z.read(n)[:200000]):
+                    return True
+            elif k.endswith((".asice", ".zip")) and melyseg < 2:
+                try:
+                    with zipfile.ZipFile(io.BytesIO(z.read(n))) as b:
+                        if zipben(b, melyseg + 1):
+                            return True
+                except zipfile.BadZipFile:
+                    continue
+        return False
     try:
         if ut.lower().endswith(".gml"):
             with open(ut, "rb") as f:
                 return bool(EING_NS.search(f.read(200000)))
-        if ut.lower().endswith(".zip"):
+        if ut.lower().endswith((".zip", ".asice")):
             with zipfile.ZipFile(ut) as z:
-                for n in z.namelist():
-                    if n.lower().endswith(".gml"):
-                        return bool(EING_NS.search(z.read(n)[:200000]))
+                return zipben(z)
     except (OSError, zipfile.BadZipFile):
         return False
     return False
@@ -175,7 +189,7 @@ class Figyelo:
 
     def _jeloltek(self):
         try:
-            return [p for p in self.mappa.iterdir() if p.suffix.lower() in (".zip", ".gml") and p.is_file()]
+            return [p for p in self.mappa.iterdir() if p.suffix.lower() in (".zip", ".gml", ".asice") and p.is_file()]
         except OSError:
             return []
 

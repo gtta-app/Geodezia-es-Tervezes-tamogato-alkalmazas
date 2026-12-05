@@ -548,6 +548,8 @@ class App(tk.Tk):
         logo.ablak_ikon(self, IKON)                 # minden ablakon (párbeszédablakok is) a program ikonja
         w, h = min(T.P(1320), self.winfo_screenwidth() - 60), min(T.P(840), self.winfo_screenheight() - 90)
         self.geometry(f"{w}x{h}+20+10")
+        if not os.environ.get("BEMERES_ALLAPOT"):                  # alapból teljes képernyő (a tesztek ablakméretét nem bántja)
+            self.after(0, lambda: self.state("zoomed"))
         self.minsize(T.P(1000), T.P(620))
         self.allapot = json.loads(ALLAPOT.read_text(encoding="utf-8-sig")) if ALLAPOT.exists() else {}
         AI.betolt(self.allapot, lambda: self._ment())

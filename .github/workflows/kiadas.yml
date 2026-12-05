@@ -1,0 +1,131 @@
+# Kiadás: a program és a telepítő építése a GitHub gépén, aláírás (ha be van állítva), majd a GitHub-kiadás.
+# Indítás: egy „v<verzió>” címke feltöltése (epites/kiadas.ps1), vagy kézzel (Actions › Kiadás › Run workflow).
+#
+# Aláírás (Code signing policy: lásd README): ha a tároló változói között megvan a SIGNPATH_ORG_ID, a program és a
+# telepítő aláírt lesz. Szükséges beállítások (Settings › Secrets and variables › Actions):
+#   titok:   SIGNPATH_API_TOKEN
+#   változó: SIGNPATH_ORG_ID, SIGNPATH_PROJECT (projekt-azonosító), SIGNPATH_POLICY (pl. release-signing)
+#   titok (nem kötelező): TAMOGATAS_DAT – a tamogatas.dat base64-ben (a közvetlen visszajelzés fogadócíme)
+#   a SignPath-projektben két artifact configuration: „program” (a programmappa) és „telepito” (a telepítő)
+name: Kiadás
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  ellenor:                     # ha a kiadás már megvan (pl. helyben készült: kiadas.ps1 -Helyi), nincs teendő
+    runs-on: ubuntu-latest
+    outputs:
+      van: ${{ steps.k.outputs.van }}
+    steps:
+      - id: k
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then echo "van=igen" >> "$GITHUB_OUTPUT"; fi
+
+  kiadas:
+    needs: ellenor
+    if: ${{ needs.ellenor.outputs.van != 'igen' }}
+    runs-on: windows-latest
+    env:
+      EZDXF_DISABLE_C_EXT: "1"
+      PYTHONIOENCODING: utf-8
+      MUNKA: ${{ github.workspace }}\munka
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: Csomagok
+        run: python -m pip install -r epites/kovetelmenyek.txt
+
+      - name: Tesztek
+        run: python tests/futtat.py t_eing t_cad t_eing_eszkozok t_koordinata_olvaso t_hibauzenet t_sugo t_szolgaltatok t_muszaki_leiras
+
+      - name: A visszajelzés fogadócíme (titok, nincs a tárolóban)
+        shell: pwsh
+        env:
+          TAMOGATAS: ${{ secrets.TAMOGATAS_DAT }}
+        run: 'if ($env:TAMOGATAS) { [IO.File]::WriteAllBytes("tamogatas.dat", [Convert]::FromBase64String($env:TAMOGATAS)) }'
+
+      - name: A program építése
+        shell: pwsh
+        run: ./epites/epit.ps1 -CsakEpites -Munka $env:MUNKA
+
+      - name: A program feltöltése aláírásra
+        id: program
+        uses: actions/upload-artifact@v7
+        with:
+          name: program
+          path: ${{ env.MUNKA }}\dist\GeodeziaTervezes
+
+      - name: A program aláírása
+        if: ${{ vars.SIGNPATH_ORG_ID != '' }}
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORG_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY }}
+          artifact-configuration-slug: program
+          github-artifact-id: ${{ steps.program.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: ${{ env.MUNKA }}\alairt_program
+
+      - name: A telepítő építése
+        shell: pwsh
+        run: |
+          $kesz = if (Test-Path "$env:MUNKA\alairt_program\GeodeziaTervezes.exe") { "$env:MUNKA\alairt_program" } else { "$env:MUNKA\dist\GeodeziaTervezes" }
+          ./epites/telepito_epit.ps1 -KeszProgram $kesz -Munka $env:MUNKA
+          $v = python -c "import modulok; print(modulok.VERZIO)"
+          "VERZIO=$v" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: A telepítő feltöltése aláírásra
+        id: telepito
+        uses: actions/upload-artifact@v7
+        with:
+          name: telepito
+          path: kiadas\GeodeziaTervezes_telepito_${{ env.VERZIO }}.exe
+
+      - name: A telepítő aláírása
+        if: ${{ vars.SIGNPATH_ORG_ID != '' }}
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORG_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY }}
+          artifact-configuration-slug: telepito
+          github-artifact-id: ${{ steps.telepito.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: ${{ env.MUNKA }}\alairt_telepito
+
+      - name: Kiadás
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALAIRT: ${{ vars.SIGNPATH_ORG_ID != '' && 'igen' || '' }}
+        run: |
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8
+          $v = $env:VERZIO
+          $nev = "GeodeziaTervezes_telepito_$v.exe"
+          if ($env:ALAIRT) { Copy-Item "$env:MUNKA\alairt_telepito\$nev" "kiadas\$nev" -Force }
+          $exe = "kiadas\$nev"
+          $sha = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+          [IO.File]::WriteAllText("$exe.sha256", "$sha  $nev")
+          python -c "import sugo; sugo.html_keszit(r'docs\HASZNALATI_UTMUTATO.md', r'kiadas\Hasznalati_utmutato_$v.html')"
+          $kapcs = if ($env:ALAIRT) { "--alairt" } else { "" }
+          $jegyzet = python epites/jegyzet.py $v $kapcs
+          if (-not $jegyzet) { throw "A VALTOZASOK.md-ben nincs '## $v' szakasz." }
+          [IO.File]::WriteAllText("$env:MUNKA\jegyzet.md", (($jegyzet -join "`n") + "`n`nSHA256: $sha"))
+          $cim = python -c "import modulok; print(modulok.NEV)"
+          gh release create "v$v" $exe "$exe.sha256" "kiadas\Hasznalati_utmutato_$v.html" --title "$cim $v" --notes-file "$env:MUNKA\jegyzet.md"

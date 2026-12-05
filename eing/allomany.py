@@ -25,6 +25,7 @@ from . import sema as S
 E = "{%s}" % S.EING_NS
 G = "{%s}" % S.GML_NS
 RENDSZER_MEZOK = ("JOGI_STATUSZ", "MODOSITAS_DATUM")      # ezeket az E-ING tölti ki
+SZAM_TIPUSOK = {"int", "long", "short", "double", "decimal", "float", "integer", "date", "dateTime", "boolean"}
 
 
 def _helyi(tag):
@@ -269,7 +270,8 @@ class Objektum:
                       if m.nev not in RENDSZER_MEZOK), _kerekit(self.geometria))
 
     def __repr__(self):
-        return f"<{self.tipus} {self.get('HRSZ') or self.get('PONTSZAM') or ''} {self.get('FELIRAT') or ''}>"
+        from . import leiras
+        return leiras.objektum(self)
 
 
 def _kerekit(g):
@@ -458,6 +460,17 @@ class Allomany:
         for el in list(self.gyoker.iter(E + "JOGI_STATUSZ")):
             if not (el.text or "").strip() and el.getparent() is not None:
                 el.getparent().remove(el)
+        # az adatszolgáltatásban üresen kapott, nem kötelező szám típusú mező (pl. KCR_ID) a séma szerint nem lehet
+        # üres elem; az elhagyott mező ugyanazt jelenti (minOccurs=0)
+        for o in self.objektumok:
+            if o.t is None:
+                continue
+            for k in list(o.elem):
+                if not isinstance(k.tag, str) or not k.tag.startswith(E) or len(k) or (k.text or "").strip():
+                    continue
+                m = o.t.mezo.get(_helyi(k.tag))
+                if m is not None and not m.kotelezo and m.tipus in SZAM_TIPUSOK:
+                    o.elem.remove(k)
         return etree.tostring(self.fa, xml_declaration=True, encoding="UTF-8")
 
     def ment(self, ut):

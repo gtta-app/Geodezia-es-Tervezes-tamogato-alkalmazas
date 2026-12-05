@@ -346,6 +346,14 @@ def utmutato_helye():
     return next((p for p in jeloltek if p.is_file()), None)
 
 
+def _azonosito():
+    try:
+        import modulok
+        return modulok.AZONOSITO
+    except (ImportError, AttributeError):
+        return "program"
+
+
 def megnyit(szulo=None):
     """Az útmutató megnyitása a böngészőben (HTML az ideiglenes mappában). Vissza: a HTML útja vagy None."""
     md = utmutato_helye()
@@ -354,7 +362,7 @@ def megnyit(szulo=None):
                        f"(docs\\{FAJLNEV}). Telepítse újra a programot, vagy kérjen segítséget a támogatástól.")
         return None
     try:
-        cel = Path(tempfile.gettempdir()) / "GeodeziaTervezes_sugo" / "HASZNALATI_UTMUTATO.html"
+        cel = Path(tempfile.gettempdir()) / f"{_azonosito()}_sugo" / "HASZNALATI_UTMUTATO.html"
         html_keszit(md, cel)                          # mindig újra (gyors; frissítés után sem marad régi)
         if os.name == "nt":
             os.startfile(str(cel))

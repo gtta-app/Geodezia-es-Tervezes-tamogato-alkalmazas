@@ -90,8 +90,10 @@ felhasználó saját ágán regisztrál, onnan el is távolítható.
 
   Csomagnév (`geodezia`, `tervezes`) és / vagy modulnevek: `bemeres`, `geo`, `eing`, `kituzes`, `foto`, `tervezes`, `kozmu`,
   `utcakep`, `pdf`, `md`, vagy `mind`.
-- A telepítő nincs kódaláírással ellátva, ezért első indításkor a Windows SmartScreen figyelmeztethet
-  („További információ” → „Futtatás mindenképp”).
+- A kiadások digitális aláírása a [Code signing policy](#code-signing-policy) szerint történik. Aláírás nélküli
+  kiadásoknál első indításkor a Windows SmartScreen figyelmeztethet („További információ” → „Futtatás mindenképp”). A letöltött fájl a kiadás mellett lévő `.sha256`
+  ellenőrzőösszeggel ellenőrizhető (`Get-FileHash <fájl> -Algorithm SHA256`); a programon belüli frissítésnél ez a
+  figyelmeztetés nem jelenik meg.
 
 Fejlesztői helyi telepítés (a forrásmappát használja adatmappaként):
 
@@ -111,6 +113,24 @@ mappába, ugyanazokkal a modulokkal telepíti, és újraindítja a programot. A 
 ```powershell
 python tests\futtat.py alap
 ```
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
+[SignPath Foundation](https://signpath.org/).
+
+A kiadott telepítő és program aláírását a SignPath Foundation tanúsítványa adja; a Windows ezért kiadóként a
+„SignPath Foundation” nevet mutatja. A program szerzője és a forráskód tulajdonosa változatlanul Csóka Dávid; a licenc
+EUPL-1.2.
+
+- Csak a tároló forrásából, a GitHub saját gépein, automatikusan épített fájl kerül aláírásra
+  (`.github/workflows/kiadas.yml`); minden kiadás aláírását külön, kézzel kell jóváhagyni.
+- Szerzők (committers) és ellenőrzők (reviewers): [Csóka Dávid](https://github.com/gtta-app)
+- Jóváhagyók (approvers): [Csóka Dávid](https://github.com/gtta-app)
+
+### Adatvédelem (privacy policy)
+
+Ez a program csak akkor küld adatot más számítógépes rendszerbe, ha a felhasználó az adott funkciót használja vagy bekapcsolja: frissítéskeresés (a kiadási oldal lekérdezése; kikapcsolható), utcakép (a felhasználó saját API-kulcsával), közúthálózat-letöltés a nyilvános térképadatbázisból, felhős AI (a felhasználó saját API-kulcsával) és a felhasználó által kezdeményezett visszajelzés. Ezeken kívül a program nem küld ki adatot a gépről.
 
 ## Licenc
 

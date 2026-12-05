@@ -24,10 +24,19 @@ PONT_TURES_M = 0.01           # töréspont–részletpont egyezés
 
 
 class Hiba:
-    __slots__ = ("szint", "kod", "uzenet", "obj", "hely")
+    __slots__ = ("szint", "kod", "uzenet", "obj", "hely", "_megoldas")
 
     def __init__(self, szint, kod, uzenet, obj=None, hely=None):
         self.szint, self.kod, self.uzenet, self.obj, self.hely = szint, kod, uzenet, obj, hely
+        self._megoldas = None
+
+    @property
+    def megoldas(self):
+        """Mit kell tenni (konkrét teendő a hibafajta és az üzenet szerint)."""
+        if self._megoldas is None:
+            from . import leiras
+            self._megoldas = leiras.megoldas(self.kod, self.uzenet)
+        return self._megoldas
 
     def __repr__(self):
         return f"[{self.szint}] {self.kod}: {self.uzenet}"
@@ -41,8 +50,11 @@ def ellenoriz(a, csak_valtozott=False, semaval=True):
         s = a.ellenoriz_semat()
         if s is None:
             add("figyelmeztetes", "SEMA", "Az XSD-ellenőrzéshez az lxml könyvtár kell – kimaradt.")
-        for sor, u in s or []:
-            add("hiba", "SEMA", f"{sor}. sor: {u}")
+        if s:
+            helyek = _sema_helyek(a)
+            for sor, u in s:
+                o = _soron(helyek, sor)
+                add("hiba", "SEMA", sema_szoveg(o, u, a, sor), o)
     valt = a.valtozasok()
     erintett = {id(o) for o in valt["uj"] + valt["modositott"]}
     vizsgalt = [o for o in a.objektumok if not csak_valtozott or id(o) in erintett]
@@ -239,7 +251,118 @@ def ellenoriz(a, csak_valtozott=False, semaval=True):
                     add("hiba", "RESZLETPONT", f"{o}: a(z) {e:.2f}, {n:.2f} töréspontban nincs részletpont.", o, (e, n))
     if hianyzo > 30:
         add("hiba", "RESZLETPONT", f"…összesen {hianyzo} töréspontban hiányzik részletpont.")
+
+    # ---- közeli részletpontok eltérő pontszámmal (≤ 1 mm: hiba, 1 mm – 2 cm: figyelmeztetés)
+    r2 = defaultdict(list)
+    for o in rp:
+        if o.geometria:
+            r2[(int(o.geometria[0] // 0.05), int(o.geometria[1] // 0.05))].append(o)
+    latott, db = set(), 0
+    for o in rp:
+        if not o.geometria or (csak_valtozott and id(o) not in erintett):
+            continue
+        e, n = o.geometria
+        ce, cn = int(e // 0.05), int(n // 0.05)
+        for q in (q for de in (-1, 0, 1) for dn in (-1, 0, 1) for q in r2.get((ce + de, cn + dn), [])):
+            if q is o or q.get("PONTSZAM") == o.get("PONTSZAM"):
+                continue
+            kulcs = (min(id(o), id(q)), max(id(o), id(q)))
+            d = ((q.geometria[0] - e) ** 2 + (q.geometria[1] - n) ** 2) ** 0.5
+            if kulcs in latott or d > 0.02:
+                continue
+            latott.add(kulcs)
+            db += 1
+            if db <= 30:
+                add("hiba" if d <= 0.001 else "figyelmeztetes", "PONT_KOZEL",
+                    f"{o} és {q}: {d * 100:.1f} cm-re vannak egymástól, de a pontszámuk eltér.", o, (e, n))
+
+    # ---- címkoordináta: a saját földrészletén, nem töréspontban
+    frp = {f.teljes_hrsz: f for f in a.tipusu("FOLDRESZLETEK") if f.geometria}
+    for c in (o for o in vizsgalt if o.tipus == "CIMKOORDINATA"):
+        g, f = c.geometria, frp.get(c.teljes_hrsz)
+        if not g or f is None:
+            continue
+        if not GE.benne(g, GE.poligon(f.geometria)):
+            add("hiba", "CIMKOORD", f"{c}: a címkoordináta nem a(z) {f.get('HRSZ')} földrészletre esik.", c, g)
+        elif any(abs(g[0] - x) < 0.01 and abs(g[1] - y) < 0.01 for x, y in GE.toresponotok(f.geometria)):
+            add("hiba", "CIMKOORD", f"{c}: a címkoordináta a földrészlet töréspontján van.", c, g)
     return h
+
+
+def _sema_helyek(a):
+    """[(sor, objektum)] a mentendő állomány sorai szerint (a sémahibák sorszámát objektumhoz köti)."""
+    from lxml import etree
+    from .allomany import E as E_NS, G as G_NS, _helyi
+    try:
+        gy = etree.fromstring(a.bajtok(), etree.XMLParser(huge_tree=True, resolve_entities=False, no_network=True))
+    except Exception:
+        return []
+    kulcs = {}
+    for o in a.objektumok:
+        if o.geobj_id:
+            kulcs[o.geobj_id] = o
+        gid = o.elem.get(G_NS + "id")
+        if gid:
+            kulcs.setdefault(("gml", gid), o)
+    ki = []
+    for el in gy.iter():
+        if not isinstance(el.tag, str) or not el.tag.startswith(E_NS) or _helyi(el.tag) not in S.TIPUSOK:
+            continue
+        g = el.find(E_NS + "GEOBJ_ID")
+        o = kulcs.get((g.text or "").strip()) if g is not None and (g.text or "").strip() else None
+        if o is None and el.get(G_NS + "id"):
+            o = kulcs.get(("gml", el.get(G_NS + "id")))
+        ki.append((el.sourceline or 0, o))
+    ki.sort(key=lambda t: t[0])
+    return ki
+
+
+def _soron(helyek, sor):
+    o = None
+    for s, x in helyek:
+        if s > sor:
+            break
+        o = x
+    return o
+
+
+TIPUS_SZO = {"int": "egész számot", "long": "egész számot", "short": "egész számot", "integer": "egész számot",
+             "double": "számot", "decimal": "számot", "float": "számot", "date": "dátumot (ÉÉÉÉ-HH-NN)",
+             "boolean": "igen/nem (true/false) értéket"}
+
+
+def sema_szoveg(o, u, a=None, sor=None):
+    """Az lxml sémaüzenete érthetően: „Címkoordináta 12 (144/1): a KCR-azonosító mező üres, pedig egész számot vár.”"""
+    from . import leiras as L
+    m = re.match(r"Element '(?:[\w-]+:)?([^']+)'(?:,\s*attribute '[^']+')?:\s*(.*)", u)
+    mezo, resz = (m.group(1), m.group(2)) if m else (None, u)
+    hol = (L.objektum(o) if o is not None else (f"{sor}. sor" if sor else "Az állomány"))
+    mn = f"a(z) „{L.mezo(mezo)}” mező" if mezo else ""
+    t = re.search(r"atomic type '(?:xs:)?(\w+)'", resz)
+    v = re.match(r"'([^']*)'", resz)
+    if "nem érvényes érték" in resz or "is not a valid value" in resz:
+        ertek = v.group(1) if v else ""
+        tip = TIPUS_SZO.get(t.group(1), "más értéket") if t else "más értéket"
+        szoveg = f"{mn} üres, pedig {tip} vár." if ertek == "" else f"{mn} értéke („{ertek}”) érvénytelen – {tip} vár."
+    elif "Itt nem várt elem" in resz or "not expected" in resz:
+        e = re.search(r"Elvárt:?\s*\(?\s*([^).]+)", resz)
+        varja = ", ".join(L.mezo(x.split(":")[-1].strip()) for x in re.sub(r"one of|[()]", "", e.group(1)).split(",") if x.strip()) if e else ""
+        szoveg = f"{mn} nem várt helyen van" + (f" (itt ez következne: {varja})." if varja else ".")
+    elif "Hiányzó elem" in resz or "Missing child" in resz:
+        e = re.search(r"Elvárt:?\s*\(?\s*([^).]+)", resz)
+        hiany = ", ".join(L.mezo(x.split(":")[-1].strip()) for x in re.sub(r"one of|[()]", "", e.group(1)).split(",") if x.strip()) if e else "egy kötelező mező"
+        szoveg = f"hiányzik: {hiany}."
+    elif "pattern" in resz:
+        szoveg = f"{mn} formátuma nem megfelelő" + (f" („{v.group(1)}”)." if v else ".")
+    elif "enumeration" in resz or "not an element of the set" in resz:
+        szoveg = f"{mn} értéke nincs a megengedett kódok között" + (f" („{v.group(1)}”)." if v else ".")
+    elif "length" in resz.lower():
+        szoveg = f"{mn} értéke túl hosszú vagy túl rövid."
+    else:
+        szoveg = (f"{mn}: " if mn else "") + resz
+    eredet = " (Így érkezett az adatszolgáltatásban.)" if o is not None and a is not None and \
+        a.allapot(o) == "valtozatlan" else ""
+    return f"{hol}: {szoveg[0].upper() + szoveg[1:] if szoveg else ''}{eredet}"
 
 
 def _lefedes(add, f, p, reszek, pol, nev):

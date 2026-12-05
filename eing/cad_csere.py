@@ -18,17 +18,41 @@ RETEGEK = {
     "RESZLETPONTOK": ("EING_RESZLETPONT", 3), "CIMKOORDINATA": ("EING_CIMKOORDINATA", 6),
 }
 SZERK = {"EING_VAGO": 1, "EING_EPULET_UJ": 5, "EING_RESZ": 2}
+BETU = "EING_ARIAL"                     # a szövegstílus: Arial (TrueType) – az ékezetes betűk minden CAD-ben jók
+CIM_BLOKK = "EING_CIMKOORDINATA"        # a címkoordináta jelkulcsa (195): kör, a középpontjában ponttal
+
+
+def _betustilus(doc):
+    """Arial szövegstílus (és a Standard is Arial legyen, ha egy szöveg mégis azzal készülne)."""
+    if BETU not in doc.styles:
+        doc.styles.add(BETU, font="arial.ttf")
+    try:
+        doc.styles.get("Standard").dxf.font = "arial.ttf"
+    except Exception:
+        pass
+    return {"style": BETU}
+
+
+def _cim_blokk(doc):
+    if CIM_BLOKK not in doc.blocks:
+        b = doc.blocks.new(CIM_BLOKK)
+        b.add_circle((0, 0), 0.5)
+        b.add_circle((0, 0), 0.08)
+    return CIM_BLOKK
 
 
 def dxf_export(a, ut, vonalak=(), ents=()):
     import ezdxf
-    doc = ezdxf.new("R2010", setup=True)
+    import ezdxf.enums
+    doc = ezdxf.new("R2010", setup=["linetypes"])          # csak a vonaltípusok; betűstílusból csak az Arial
     for nev, szin in list(RETEGEK.values()) + [(f"{n}_UJ", 3) for n, _ in RETEGEK.values()] + \
             [(f"{n}_MODOSULT", 30) for n, _ in RETEGEK.values()] + [("EING_MEGSZUNO", 1), ("EING_FELIRAT", 7)] + \
             list(SZERK.items()):
         if nev not in doc.layers:
             doc.layers.add(nev, color=szin)
     doc.layers.get("EING_MEGSZUNO").dxf.linetype = "DASHED"
+    st = _betustilus(doc)
+    _cim_blokk(doc)
     msp = doc.modelspace()
     for o in a.objektumok:
         if o.tipus not in RETEGEK or not o.geometria:
@@ -41,10 +65,16 @@ def dxf_export(a, ut, vonalak=(), ents=()):
             reteg += "_MODOSULT"
         g = o.geometria
         if isinstance(g, tuple):
+            if o.tipus == "CIMKOORDINATA":                  # jelkulcs + házszám, nem csak egy pont
+                msp.add_blockref(CIM_BLOKK, g[:2], dxfattribs={"layer": reteg})
+                if o.get("FELIRAT"):
+                    msp.add_text(o.get("FELIRAT"), height=1.0, dxfattribs={"layer": reteg, **st}).set_placement(
+                        (g[0] + 0.8, g[1]), align=ezdxf.enums.TextEntityAlignment.MIDDLE_LEFT)
+                continue
             msp.add_point(g, dxfattribs={"layer": reteg})
             felirat = o.get("PONTSZAM") or o.get("FELIRAT")
             if felirat:
-                msp.add_text(felirat, height=0.6, dxfattribs={"layer": reteg}).set_placement((g[0] + 0.3, g[1] + 0.3))
+                msp.add_text(felirat, height=0.6, dxfattribs={"layer": reteg, **st}).set_placement((g[0] + 0.3, g[1] + 0.3))
             continue
         for gy in g:
             msp.add_lwpolyline(gy, close=True, dxfattribs={"layer": reteg})
@@ -55,7 +85,11 @@ def dxf_export(a, ut, vonalak=(), ents=()):
             if o.tipus == "ALRESZLETEK":
                 szoveg = (o.get("ALATORES") or "") + " " + (o.get("FELIRAT") or "")
             msp.add_text(szoveg.strip(), height=1.5 if o.tipus == "FOLDRESZLETEK" else 1.0,
-                         dxfattribs={"layer": "EING_FELIRAT"}).set_placement((c.x, c.y), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
+                         dxfattribs={"layer": "EING_FELIRAT", **st}).set_placement((c.x, c.y), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
+    for o in a.tipusu("FELIRATOK"):
+        g, s = o.geometria, (o.get("FELIRAT") or "").strip()
+        if s and isinstance(g, tuple):
+            msp.add_text(s, height=1.0, dxfattribs={"layer": "EING_FELIRAT", **st}).set_placement(g[:2])
     for t, m, g in a.torolt:
         if g and t in ("FOLDRESZLETEK", "EPULETEK", "ALRESZLETEK"):
             for gy in g:
@@ -75,11 +109,13 @@ def segedrajz_dxfbe(doc, ents):
     import math
     from . import cad as C
     msp = doc.modelspace()
+    st = _betustilus(doc)
     for e in ents:
         r = e["reteg"] if e["reteg"] != "SEGED" else "EING_SEGED"
         if r not in doc.layers:
             doc.layers.add(r, color=7)
         at = {"layer": r}
+        att = {"layer": r, **st}
         t = e["t"]
         if t == "vonal":
             msp.add_lwpolyline(e["p"], close=bool(e.get("zart")), dxfattribs=at)
@@ -90,9 +126,9 @@ def segedrajz_dxfbe(doc, ents):
         elif t == "pont":
             msp.add_point(e["p"], dxfattribs=at)
             if e.get("nev"):
-                msp.add_text(e["nev"], height=0.5, dxfattribs=at).set_placement((e["p"][0] + 0.3, e["p"][1] + 0.3))
+                msp.add_text(e["nev"], height=0.5, dxfattribs=att).set_placement((e["p"][0] + 0.3, e["p"][1] + 0.3))
         elif t == "szoveg":
-            msp.add_text(e["s"], height=e["h"], rotation=e["forg"], dxfattribs=at).set_placement(e["p"])
+            msp.add_text(e["s"], height=e["h"], rotation=e["forg"], dxfattribs=att).set_placement(e["p"])
         elif t == "meret":
             a_, b_ = C.meret_vonal(e)
             for p, q in ((e["p1"], a_), (e["p2"], b_), (a_, b_)):
@@ -101,7 +137,7 @@ def segedrajz_dxfbe(doc, ents):
             ang = math.degrees(math.atan2(b_[1] - a_[1], b_[0] - a_[0]))
             if ang > 90 or ang < -90:
                 ang += 180
-            msp.add_text(f"{C.hossz(e):.2f}", height=0.8, rotation=ang, dxfattribs=at).set_placement(c)
+            msp.add_text(C.meret_szoveg(e), height=0.8, rotation=ang, dxfattribs=att).set_placement(c)
 
 
 def dxf_segedrajz(ut):

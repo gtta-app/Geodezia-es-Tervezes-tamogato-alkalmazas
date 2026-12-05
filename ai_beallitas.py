@@ -44,7 +44,8 @@ TIPUSOK = ("openai", "chat", "nincs")
 ALAP = {"helyi_tipus": "nincs", "helyi_url": "", "helyi_modell": "", "helyi_indito": "", "felho": "api",
         "felho_api": "openai", "felho_url": "", "felho_modell": "", "mod": "helyi_felugyel", "felho_engedely": False}
 CFG = dict(ALAP)                          # az aktuális beállítás (az alkalmazás állapotfájljából töltődik)
-KULCS_FAJL = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "GeodeziaTervezes", "api_kulcs.bin")
+import modulok as _MOD
+KULCS_FAJL = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), _MOD.AZONOSITO, "api_kulcs.bin")
 _mentes = None                            # visszahívás: a beállítás mentése az állapotfájlba
 
 

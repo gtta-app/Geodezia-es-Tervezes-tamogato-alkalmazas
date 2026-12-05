@@ -104,6 +104,9 @@ ell("2. rész 0+000" in szt3 and "2. rész 0+150" in szt3, "a második rész sze
 import cad_kapcsolat as CK
 cad_van = subprocess.run(["powershell", "-NoProfile", "-Command", f"[type]::GetTypeFromProgID('{CK.CAD_COM_IDK[0]}') -ne $null"],
                          capture_output=True, text=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.strip() == "True"
+if cad_van and os.environ.get("CAD_TESZT") != "1":     # a CAD-programot csak kérésre indítjuk el
+    print("megjegyzés: az élő CAD-rész kimaradt (a CAD-program megnyitásához: CAD_TESZT=1)")
+    cad_van = False
 if cad_van:
     f = TMP / "elrendezesek.txt"
     try:

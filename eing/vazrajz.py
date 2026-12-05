@@ -510,16 +510,24 @@ def kimutatas_xlsx(a, ut, adatok):
     return ut
 
 
-def koordinatajegyzek_xlsx(a, ut, terulet_tabla=None):
-    """Koordinátajegyzék a változáshoz: az új és a megszűnő részletpontok külön csoportban (pontszám, Y, X, kód),
-    és – ha van – a területszámítás (előzetes, javítás, végleges) külön lapon."""
+def koordinatajegyzek_xlsx(a, ut, terulet_tabla=None, mert=None):
+    """Koordinátajegyzék a változáshoz: az új és a megszűnő részletpontok külön csoportban, pontszám szerinti
+    sorrendben, cm élességgel (pontszám, mért pontszám, Y, X, kód), az új címkoordináták méter élességgel, és – ha
+    van – a területszámítás (előzetes, javítás, végleges) külön lapon. mert: a betöltött terepi koordinátajegyzék
+    ({név: (Y, X)}) – ebből az új pontok mért pontszáma (azonosítás)."""
+    from . import pontok as PO
+    mert_psz = {id(x["obj"]): x["mert"] for x in PO.azonositas(a, mert or {})} if mert else {}
     from openpyxl import Workbook
     from openpyxl.styles import Font
     v = a.valtozasok()
-    uj = sorted(((o.get("PONTSZAM") or "", o.geometria, o.get("PONTKOD") or "") for o in v["uj"]
-                 if o.tipus == "RESZLETPONTOK" and isinstance(o.geometria, tuple)), key=lambda x: _pontkulcs(x[0]))
-    megszuno = sorted(((m.get("PONTSZAM") or "", g, m.get("PONTKOD") or "") for t, m, g in v["torolt"]
+    uj = sorted(((o.get("PONTSZAM") or "", o.geometria, o.get("PONTKOD") or "", mert_psz.get(id(o)) or "")
+                 for o in v["uj"] if o.tipus == "RESZLETPONTOK" and isinstance(o.geometria, tuple)),
+                key=lambda x: _pontkulcs(x[0]))
+    megszuno = sorted(((m.get("PONTSZAM") or "", g, m.get("PONTKOD") or "", "") for t, m, g in v["torolt"]
                        if t == "RESZLETPONTOK" and isinstance(g, tuple)), key=lambda x: _pontkulcs(x[0]))
+    cimek = sorted(((o.get("HRSZ") or "", o.get("FELIRAT") or "", o.geometria) for o in v["uj"]
+                    if o.tipus == "CIMKOORDINATA" and isinstance(o.geometria, tuple)),
+                   key=lambda x: (_pontkulcs(x[0]), _pontkulcs(x[1])))
     wb = Workbook()
     ws = wb.active
     ws.title = "Koordinátajegyzék"
@@ -529,13 +537,22 @@ def koordinatajegyzek_xlsx(a, ut, terulet_tabla=None):
         ws.append([])
         ws.append([f"{cim} ({len(lista)} db)"])
         ws.cell(ws.max_row, 1).font = Font(bold=True)
-        ws.append(["Pontszám", "Y (m)", "X (m)", "Pontkód"])
+        ws.append(["Pontszám", "Mért pontszám", "Y (m)", "X (m)", "Pontkód"])
         for c in ws[ws.max_row]:
             c.font = Font(bold=True)
-        for psz, g, kod in lista:
-            ws.append([psz, round(g[0], 2), round(g[1], 2), kod])
-            ws.cell(ws.max_row, 2).number_format = ws.cell(ws.max_row, 3).number_format = "0.00"
-    for col, w in zip("ABCD", (14, 14, 14, 12)):
+        for psz, g, kod, mp in lista:
+            ws.append([psz, mp, round(g[0], 2), round(g[1], 2), kod])
+            ws.cell(ws.max_row, 3).number_format = ws.cell(ws.max_row, 4).number_format = "0.00"
+    if cimek:
+        ws.append([])
+        ws.append([f"Új címkoordináták ({len(cimek)} db, méter élességgel)"])
+        ws.cell(ws.max_row, 1).font = Font(bold=True)
+        ws.append(["Hrsz", "Sorszám", "Y (m)", "X (m)"])
+        for c in ws[ws.max_row]:
+            c.font = Font(bold=True)
+        for h, sz, g in cimek:
+            ws.append([h, sz, round(g[0]), round(g[1])])
+    for col, w in zip("ABCDE", (14, 14, 14, 14, 12)):
         ws.column_dimensions[col].width = w
     if terulet_tabla:
         t = wb.create_sheet("Területszámítás")

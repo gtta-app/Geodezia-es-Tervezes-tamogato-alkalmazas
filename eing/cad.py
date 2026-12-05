@@ -51,8 +51,30 @@ def szoveg(p, s, h=1.0, forg=0.0, reteg="SEGED"):
     return uj("szoveg", reteg, p=tuple(p), s=s, h=float(h), forg=float(forg))
 
 
-def meret(p1, p2, d=2.0, reteg="MERET"):
-    return uj("meret", reteg, p1=tuple(p1), p2=tuple(p2), d=float(d))
+# méretfajta → (megnevezés, réteg, felirat-formátum); a formátumban a {} helyére kerül az érték (2 tizedes).
+# A formátum a felhasználó szerint átírható (Pontok és méretek › Formátum).
+MERET_FAJTAK = {"terkepi": ("Térképi (koordinátákból számított)", "MERET", "({})"),
+                "mert": ("Mért (terepen mért érték)", "MERET_MERT", "{}"),
+                "atvett": ("Átvett (korábbi munkarészből)", "MERET_ATVETT", "[{}]"),
+                "kituzesi": ("Kitűzési", "MERET_KITUZESI", "{}")}
+MERET_FORMA = {k: v[2] for k, v in MERET_FAJTAK.items()}
+
+
+def meret(p1, p2, d=2.0, reteg=None, fajta="terkepi", ertek=None):
+    e = uj("meret", reteg or MERET_FAJTAK.get(fajta, MERET_FAJTAK["terkepi"])[1], p1=tuple(p1), p2=tuple(p2),
+           d=float(d), fajta=fajta)
+    if ertek is not None:
+        e["ertek"] = float(ertek)
+    return e
+
+
+def meret_szoveg(e):
+    """A méret felirata a fajtája szerint: térképi „(12.34)”, mért „12.34”, átvett „[12.34]” (a formátum átírható).
+    A fajta nélküli (régi) méret a számított hossz zárójel nélkül."""
+    v = e.get("ertek")
+    v = math.dist(e["p1"], e["p2"]) if v is None else v
+    forma = MERET_FORMA.get(e.get("fajta"), "{}") if e.get("fajta") else "{}"
+    return forma.replace("{}", f"{v:.2f}") if "{}" in forma else f"{forma}{v:.2f}"
 
 
 def teglalap(a, b, reteg="SEGED"):
@@ -568,5 +590,6 @@ def leiras(e):
     if t == "szoveg":
         return f"Szöveg „{e['s']}”, magasság {e['h']:.2f} m"
     if t == "meret":
-        return f"Méret {hossz(e):.3f} m"
+        nev = MERET_FAJTAK.get(e.get("fajta") or "", ("",))[0].split(" (")[0].lower()
+        return f"Méret {hossz(e):.3f} m" + (f" – {nev}: {meret_szoveg(e)}" if nev else "")
     return t

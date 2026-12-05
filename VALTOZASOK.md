@@ -1,5 +1,40 @@
 # Változások
 
+## 1.3.0 – 2026-12-05
+
+- **CAD-szerű E-ING rajzfelület:** ikonos szalag (Rajzolás, Módosítás, E-ING objektumok, Pontok és méretek,
+  Ellenőrzés, Lekérdezés, Nézet), a megszokott parancsrövidítések, alapból teljes képernyő, a kijelölt objektum
+  adatai automatikusan a tulajdonságpanelen. Minden hibánál „Probléma” és „Megoldás”.
+- **E-ING objektumok fül:** felosztás, egyesítés, határrendezés, osztás adott területre, hrsz átírása a kapcsolt
+  objektumokkal, címkoordináta elhelyezése / áthelyezése (CK, CKM), töréspont-műveletek, árva pontok törlése.
+- **Pontok és méretek:** mért pontok betöltése, azonosítási tábla (új ↔ mért pontszám), új pontok átszámozása (a kapott
+  pontok soha), pontkódolás, méretfajták (térképi, mért, átvett, kitűzési) állítható formátummal, a pontszámok
+  automatikus, ütközésmentes elhelyezése. Új ellenőrzések: egymáshoz közeli pontok, címkoordináta helye.
+- **Mérési vázlat egy kattintással:** A4/A3, a legnagyobb kiférő méretarány, fejléc, jelmagyarázat, „új (mért)”
+  pontszámok, a nem E-ING mért pontok; mellé zippelt DXF (az E-ING így fogadja).
+- **Vezetékjog:** érintett földrészletek „Település;Fekvés;Hrsz” CSV-ben az igényléshez, áttekintő állomány több
+  adatszolgáltatásból, szolgalmi jogi terület földrészletenként, szétosztás földrészletenkénti változási állományokra.
+- **Beadási csomag:** egy mappába a változási GML, vázrajz, mérési vázlat (PDF + ZIP), koordinátajegyzék és műszaki
+  leírás PDF-ben, 25 MB-os méretellenőrzéssel.
+- **Kitűzési dokumentáció:** kitűzendő pontok CSV-ben, kitűzési vázlat méretekkel, kitűzési jegyzőkönyv.
+- **Adatszolgáltatás bármilyen csomagolásban:** a letöltött ZIP (benne az FTTR hrsz-enkénti ASICE-konténerei), egy
+  ASICE, egy GML vagy egy mappa közvetlenül megnyitható – nem kell kézzel kibontani. A program mindent kibont (a PDF-ek
+  hrsz-enként elérhetők), a GML-eket egy állománnyá vonja össze (az átfedő objektumok egyszer), és beolvassa a
+  földkönyvi adatokat (cím, művelési ág, közterület, jogosultak).
+- **Import-összesítő rögtön megnyitáskor:** rétegenkénti darabszám, és a kapott térkép hibái konkrét helyen: árva
+  részletpont, ismétlődő pont, töréspont részletpont nélkül, nem csatlakozó / nem illeszkedő határ, átfedés, hézag,
+  címkoordináta a földrészleten kívül. Kijelölés a térképen, másolás, CSV.
+- **Érthető ellenőrzési üzenetek:** kódok helyett a hiba fajtája és a konkrét objektum („Címkoordináta 12 (144/1): a
+  KCR-azonosító mező üres…”); a sémahibák objektumhoz és mezőhöz kötve; jelzi, ha a hiba már a kapott adatban is
+  megvolt. A kapott adatban üresen érkező, nem kötelező számmezők mentéskor elmaradnak (nem okoznak sémahibát).
+- **Adatok fül:** kattintásra a kijelölt objektum (földrészlet, épület, részletpont, címkoordináta) minden adata,
+  számított területe és a földkönyvi adatai; a pontok és címkoordináták is kijelölhetők.
+- **Címkoordináta jelkulccsal és házszámmal** a rajzon és a DXF-exportban (nem csak egy pont).
+- **DXF-export Arial betűtípussal:** minden szöveg Arial stílusú, az ékezetek minden CAD-programban jók; a
+  feliratok réteg szövegei is átkerülnek.
+- **Kiadás a GitHubon épül:** a telepítőt a GitHub saját gépe építi a nyilvános forrásból (tesztekkel); a program
+  és a telepítő Windows-verzióadatokat kap. Leírás a telepítéskori Windows-figyelmeztetésről.
+
 ## 1.2.1 – 2026-11-27
 
 - **Közműszolgáltatók településenként:** beépített, tájékoztató adatbázis (villamos energia, földgáz, ivóvíz,

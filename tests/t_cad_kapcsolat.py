@@ -34,8 +34,14 @@ cad_van = any(subprocess.run(["powershell", "-NoProfile", "-Command",
                               f"[type]::GetTypeFromProgID('{a}') -ne $null"], capture_output=True, text=True,
                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.strip() == "True"
               for a in CK.CAD_COM_IDK[:1])
+if cad_van and os.environ.get("CAD_TESZT") != "1":     # a CAD-programot csak kérésre indítjuk el
+    print("megjegyzés: az élő CAD-rész kimaradt (a CAD-program megnyitásához: CAD_TESZT=1)")
+    cad_van, kihagyva = False, True
+else:
+    kihagyva = False
 if not cad_van:
-    print("megjegyzés: nincs COM-felületű CAD-program a gépen – az élő rész kimaradt")
+    if not kihagyva:
+        print("megjegyzés: nincs COM-felületű CAD-program a gépen – az élő rész kimaradt")
 else:
     # ---- élő próba láthatatlan példányon
     rajz = TMP / "proba.dxf"

@@ -15,6 +15,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 import tema as TM
+from eing import leiras as _LR
 from eing import allomany as EA, ellenor as EC, geom as EG, kodok as EK, minta as EM, valtozas as EV, vazrajz as EZ
 
 Z = TM.SZ
@@ -56,6 +57,7 @@ class EingLap(ttk.Frame):
         self.a = self.sz = None
         self.alap = None                 # a megnyitott (kiinduló) állomány – az eredeti állapothoz
         self.kijelolt = []               # kijelölt objektumok
+        self.foldkonyv = {}              # a kapott adatszolgáltatás földkönyvi adatai (hrsz → leíró adatok)
         self.tipus = tk.StringVar(value=EV.TIPUSOK["felosztas"])
         self.visszavon = []
         self.hibak = []
@@ -85,7 +87,7 @@ class EingLap(ttk.Frame):
 
         fo = ttk.Panedwindow(self, orient="horizontal")
         fo.pack(fill="both", expand=True)
-        bal = ttk.Frame(fo, style="Card.TFrame", width=TM.P(280), padding=(12, 10))
+        bal = ttk.Frame(fo, style="Card.TFrame", width=TM.P(235), padding=(10, 8))
         jobb = ttk.Frame(fo)
         fo.add(bal, weight=0)
         fo.add(jobb, weight=1)
@@ -104,7 +106,7 @@ class EingLap(ttk.Frame):
         def arany(_e=None):
             if not getattr(self, "_arany_kesz", False) and pw.winfo_height() > 300:
                 self._arany_kesz = True
-                pw.sashpos(0, int(pw.winfo_height() * 0.74))
+                pw.sashpos(0, int(pw.winfo_height() * 0.80))
         pw.bind("<Configure>", arany, add="+")
         from eing.rajzlap import Rajzlap
         self.rl = Rajzlap(fent, self)
@@ -114,15 +116,30 @@ class EingLap(ttk.Frame):
         nb.pack(fill="both", expand=True, pady=(8, 0))
         f = ttk.Frame(nb)
         nb.add(f, text="Ellenőrzés")
-        self.hlista = ttk.Treeview(f, columns=("szint", "kod", "uzenet"), show="headings", height=4)
-        for c, t, w in (("szint", "Szint", 110), ("kod", "Kód", 120), ("uzenet", "Üzenet", 900)):
+        self.hlista = ttk.Treeview(f, columns=("szint", "kod", "uzenet", "megoldas"), show="headings", height=4)
+        for c, t, w in (("szint", "Szint", 100), ("kod", "Hibafajta", 210), ("uzenet", "Probléma", 560),
+                        ("megoldas", "Megoldás", 560)):
             self.hlista.heading(c, text=t)
-            self.hlista.column(c, width=w, anchor="w", stretch=c == "uzenet")
+            self.hlista.column(c, width=w, anchor="w", stretch=c in ("uzenet", "megoldas"))
         sb = ttk.Scrollbar(f, command=self.hlista.yview)
         self.hlista.configure(yscrollcommand=sb.set)
         sb.pack(side="right", fill="y")
         self.hlista.pack(fill="both", expand=True)
         self.hlista.bind("<<TreeviewSelect>>", self._hiba_mutat)
+        f = ttk.Frame(nb)
+        nb.add(f, text="Adatok")                    # a kijelölt objektum adatai (kattintásra azonnal)
+        self.adat_cim = tk.StringVar(value="Kattints egy objektumra (földrészlet, épület, pont, címkoordináta) – "
+                                           "az adatai itt jelennek meg.")
+        ttk.Label(f, textvariable=self.adat_cim, style="Fej.TLabel" if False else "TLabel").pack(anchor="w", padx=4)
+        self.alista = ttk.Treeview(f, columns=("mezo", "ertek"), show="headings", height=4)
+        for c, t, w in (("mezo", "Adat", 240), ("ertek", "Érték", 900)):
+            self.alista.heading(c, text=t)
+            self.alista.column(c, width=w, anchor="w", stretch=c == "ertek")
+        sb2 = ttk.Scrollbar(f, command=self.alista.yview)
+        self.alista.configure(yscrollcommand=sb2.set)
+        sb2.pack(side="right", fill="y")
+        self.alista.pack(fill="both", expand=True)
+        self._adat_lap = f
         f = ttk.Frame(nb)
         nb.add(f, text="Változások")
         self.vlista = ttk.Treeview(f, columns=("all", "tip", "hrsz", "fel", "ter"), show="headings", height=4)
@@ -154,12 +171,15 @@ class EingLap(ttk.Frame):
         for gyors, p in (("<Control-o>", self.megnyit), ("<Control-s>", self.ment), ("<F9>", self.ellenoriz)):
             self.bind_all(gyors, lambda e, p=p: p() if self.winfo_ismapped() else None, add="+")
         self._lepesek_frissit()
+        self.after_idle(self.meretforma_betolt)
 
     def _menusor(self, sav):
         """A modul saját menüsora (Fájl, Szerkesztés, Nézet, Terület, Épület, Ellenőrzés, Vázrajz, Eszközök)."""
         rl = lambda nev: (lambda: self.rl.inditas(nev))
         menuk = (
-            ("Fájl", (("Megnyitás…", self.megnyit, "Ctrl+O"), ("Próbaállomány", self.proba, None), None,
+            ("Fájl", (("Megnyitás (GML, ZIP, ASICE)…", self.megnyit, "Ctrl+O"),
+                      ("Adatszolgáltatás mappából…", self.adatszolgaltatas_mappa, None),
+                      ("Próbaállomány", self.proba, None), None,
                       ("Változási GML mentése…", self.ment, "Ctrl+S"), None,
                       ("DXF export (CAD-hez)…", self.dxf_ki, None), ("Rajzelemek DXF-ből…", self.dxf_be, None), None,
                       ("Koordinátajegyzék betöltése…", self.koord_be, None),
@@ -183,7 +203,7 @@ class EingLap(ttk.Frame):
              + (None, ("Osztás adott területre…", self.osztas_ablak, None), None,
                 ("Jogi terület: ráosztás", lambda: self.terulet_mod.set("raosztas"), "radio:raosztas"),
                 ("Jogi terület: községi gyűjtő", lambda: self.terulet_mod.set("gyujto"), "radio:gyujto"), None,
-                ("Területszámítás táblázat", lambda: self.nb.select(2), None),
+                ("Területszámítás táblázat", lambda: self.nb.select(3), None),
                 ("Területszámítási jegyzőkönyv (koordinátákból)…", self.teruletszamitas_jk, None), None,
                 ("Munkaterület: a kijelölt földrészletek", self.munkaterulet_beallit, None),
                 ("Munkaterület megszüntetése", self.munkaterulet_torol, None))),
@@ -191,12 +211,23 @@ class EingLap(ttk.Frame):
                         ("Kijelölt épület törlése", self.epulet_torol, None),
                         ("Művelési ág, minőségi osztály", lambda: self.tipus_valaszt("muvelesi_ag"), None), None,
                         ("Töréspont mozgatása", rl("tm"), "TM"), ("Töréspont beszúrása", rl("tb"), "TB"),
-                        ("Töréspont törlése", rl("tt"), "TT"))),
+                        ("Töréspont törlése", rl("tt"), "TT"),
+                        ("Árva új részletpontok törlése", self.arva_torol, None), None,
+                        ("Címkoordináta elhelyezése", rl("ck"), "CK"), ("Címkoordináta áthelyezése", rl("ckm"), "CKM"),
+                        ("Kijelölt címkoordináta törlése", self.cimkoord_torol, None), None,
+                        ("Helyrajzi szám átírása…", self.hrsz_ablak, None), None,
+                        ("Vezetékjog: áttekintő állomány több adatszolgáltatásból…", self.vj_attekinto, None),
+                        ("Vezetékjog a kijelölt nyomvonalra…", self.vezetekjog_ablak, "VJ"),
+                        ("Vezetékjog szétosztása földrészletenként…", self.vj_szetosztas, None))),
             ("Ellenőrzés", (("Ellenőrzés futtatása", self.ellenoriz, "F9"), ("Következő hiba", self.kovetkezo_hiba, None),
+                            ("Import-összesítő (árva pontok, nem csatlakozó határok…)", self.import_osszesito, None),
                             ("Ellenőrzési beállítások…", self.ellenorzes_beallitas, None),
                             ("Ellenőrző mérés (betöltött koordinátákból)…", self.ellenorzo_meres, None),
                             None, ("Hibák magyarázata (szövegesen)", self.ai_hibak, None))),
             ("Vázrajz", (("Változási vázrajz és területkimutatás…", self.vazrajz, None),
+                         ("Mérési vázlat (PDF + zippelt DXF)", self.meresi_vazlat, None),
+                         ("Beadási csomag (minden beadandó egy mappába)…", self.beadasi_csomag, None),
+                         ("Kitűzési dokumentáció (pontok, vázlat, jegyzőkönyv)", self.kituzesi_dok, None),
                          ("Koordinátajegyzék (új és megszűnő pontok)…", self.koord_jegyzek, None),
                          ("Aranykorona-értékek (AK/ha)…", self.ak_ablak, None),
                          ("Érintett szomszédok (kiértesítéshez)…", self.szomszedok_lista, None), None,
@@ -205,11 +236,15 @@ class EingLap(ttk.Frame):
                          ("Változás leírása (szövegesen)", self.ai_leiras, None))),
             ("E-ING", (("Adatigénylés előkészítése…", self.adatigenyles, None),
                        ("E-ING megnyitása a böngészőben", self.eing_megnyit, None), None,
-                       ("Kapott adatszolgáltatás megnyitása (ZIP vagy GML)…", self.adatszolgaltatas_be, None),
+                       ("Kapott adatszolgáltatás megnyitása (ZIP, ASICE vagy GML)…", self.adatszolgaltatas_be, None),
                        ("Letöltések figyelése (új adatszolgáltatás)", self.letoltes_figyeles, "kapcsolo:figyel"), None,
                        ("Igénylések naplója…", self.igenyles_naplo, None))),
             ("Eszközök", (("Szöveges parancs…", self.szoveges_parancs, None),
-                          ("Pontok vonallá (pontszámokból)…", self.pontszam_ablak, None))),
+                          ("Pontok vonallá (pontszámokból)…", self.pontszam_ablak, None), None,
+                          ("Azonosítási tábla (új ↔ mért pontszám)…", self.azonositas_ablak, None),
+                          ("Új pontok átszámozása…", self.atszamoz_ablak, None),
+                          ("Pontkódolás (új pontok)…", self.pontkod_ablak, None), None,
+                          ("Méretfajták formátuma…", self.meretforma_ablak, None))),
         )
         self.terulet_mod = tk.StringVar(value="raosztas")
         self.figyel_v = tk.BooleanVar(value=False)
@@ -386,9 +421,9 @@ class EingLap(ttk.Frame):
         if not ut:
             return
         try:
-            nu, nm = EZ.koordinatajegyzek_xlsx(self.a, ut, self.sz.terulet_tabla)
+            nu, nm = EZ.koordinatajegyzek_xlsx(self.a, ut, self.sz.terulet_tabla, mert=self.kulso_pontok)
         except OSError as e:
-            messagebox.showerror("Koordinátajegyzék", str(e), parent=self)
+            messagebox.showerror("Koordinátajegyzék", _LR.hibauzenet(e, "koordinata"), parent=self)
             return
         self._naplo(f"Koordinátajegyzék: {nu} új, {nm} megszűnő pont → {ut}\n")
 
@@ -558,7 +593,7 @@ class EingLap(ttk.Frame):
         try:
             r = RA.Raszter(ut)
         except Exception as e:
-            messagebox.showerror("Raszteres háttér", str(e), parent=self)
+            messagebox.showerror("Raszteres háttér", _LR.hibauzenet(e, "raszter"), parent=self)
             return None
         self.rl.raszterek = getattr(self.rl, "raszterek", []) + [r]
         if self.rl.nezet is None:
@@ -594,7 +629,7 @@ class EingLap(ttk.Frame):
         try:
             w, h = KE.vagolapra(self.rl.vaszon)
         except OSError as e:
-            messagebox.showwarning("Vágólap", str(e), parent=self)
+            messagebox.showwarning("Vágólap", _LR.hibauzenet(e, "vagolap"), parent=self)
             return
         self.rl.allapot(f"A rajz a vágólapon ({w}×{h} képpont) – beilleszthető pl. egy Word-iratba.")
 
@@ -667,7 +702,8 @@ class EingLap(ttk.Frame):
                     ("EPULET_FELIRAT", "Épület felirata"), ("EPULET_HATAR", "Épület a földrészleten"),
                     ("FRSZ_ID", "FRSZ_ID"), ("ALR_ID", "ALR_ID"), ("VALTOZAS", "Változás"), ("PONTSZAM", "Pontszámok"),
                     ("RESZLETPONT", "Részletpont a töréspontokban"), ("MUNKATERULET", "Munkaterület"),
-                    ("TELEPULES", "Település"), ("FEKVES", "Fekvés"), ("MINOSEG", "Minőség"), ("RETEG_NEV", "Rétegnév"))
+                    ("TELEPULES", "Település"), ("FEKVES", "Fekvés"), ("MINOSEG", "Minőség"), ("RETEG_NEV", "Rétegnév"),
+                    ("PONT_KOZEL", "Közeli pontok eltérő pontszámmal"), ("CIMKOORD", "Címkoordináta helye"))
 
     def _kikapcsolt(self):
         all_ = self.app.allapot.setdefault("eing", {}) if self.app is not None and hasattr(self.app, "allapot") \
@@ -816,20 +852,74 @@ class EingLap(ttk.Frame):
             row=n + 4, column=0, columnspan=3, sticky="w", pady=(8, 0))
 
     def adatszolgaltatas_be(self, ut=None):
-        from eing import adatigenyles as AI_
+        """A kapott adatszolgáltatás megnyitása bármilyen csomagolásban: ZIP (benne ASICE-k vagy GML), ASICE, GML vagy
+        mappa. Mindent kibont, a GML-eket egy állománnyá vonja össze, beolvassa a földkönyvi adatokat, és megmutatja
+        az import-összesítőt."""
+        from eing import csomag as CS
         ut = ut or filedialog.askopenfilename(parent=self, title="Kapott E-ING adatszolgáltatás",
-                                              filetypes=[("Adatszolgáltatás", "*.zip *.gml"), ("Minden fájl", "*.*")])
+                                              filetypes=[("Adatszolgáltatás", "*.zip *.asice *.gml"),
+                                                         ("Minden fájl", "*.*")])
         if not ut:
             return None
+        self.config(cursor="watch")
+        self.update_idletasks()
         try:
-            gml = AI_.kicsomagol(ut, os.path.join(os.path.dirname(ut), "eing_adatszolgaltatas"))
-        except (ValueError, OSError, __import__("zipfile").BadZipFile) as e:
-            messagebox.showerror("Adatszolgáltatás", str(e), parent=self)
+            egysegek, mappa, hibak = CS.beolvas(ut)
+            a, oss = CS.egyesit(egysegek)
+            fk = CS.foldkonyv(egysegek)
+        except (ValueError, OSError) as e:
+            self.config(cursor="")
+            messagebox.showerror("Adatszolgáltatás", _LR.hibauzenet(e, "megnyitas"), parent=self)
             return None
-        if not self.megnyit(str(gml)):
-            return None
-        self._igenyles_parosit(os.path.basename(ut))
+        self.config(cursor="")
+        if len(egysegek) == 1 and str(ut).lower().endswith(".gml"):
+            gml = str(ut)
+        else:
+            nev = os.path.splitext(os.path.basename(str(ut).rstrip("/\\")))[0]
+            gml = os.path.join(str(mappa), f"{nev}_osszevont.gml" if oss["egysegek"] > 1 else f"{nev}.gml")
+            a.ment(gml)
+            a.ut = gml
+        self._betolt(a, gml)
+        self.foldkonyv = fk
+        extra = []
+        if oss["egysegek"] > 1:
+            extra.append(f"{oss['egysegek']} adatszolgáltatási egység (hrsz) egy állományba vonva: {oss['objektum']} "
+                         f"objektum ({oss['atfedes']} átfedő, egyszer szerepel). Az összevont állomány: {gml}")
+        if not str(ut).lower().endswith(".gml"):
+            extra.append(f"Kibontva ide (PDF-ek, földkönyv, kísérőbizonylat): {mappa}")
+        if fk:
+            extra.append(f"Földkönyvi adat: {len(fk)} földrészlet (kijelöléskor az Adatok lapon látszik).")
+        extra += hibak
+        self._naplo("".join(f"  {x}\n" for x in extra))
+        self._igenyles_parosit(os.path.basename(str(ut)))
+        self.import_osszesito(extra="\n".join(extra))
         return gml
+
+    def adatszolgaltatas_mappa(self):
+        from tkinter import filedialog as fd
+        m = fd.askdirectory(parent=self, title="Adatszolgáltatás mappája (benne ASICE / GML / ZIP)")
+        if m:
+            self.adatszolgaltatas_be(m)
+
+    def import_osszesito(self, extra=""):
+        """Az import-összesítő: rétegenkénti darabszám és a beolvasott adat hibái (árva pontok, nem csatlakozó
+        határok, átfedések…), kijelölhető tételekkel."""
+        if not self._van():
+            return None
+        from eing import import_ablak as IA, import_jelentes as IJ
+        j = IJ.keszit(self.a)
+        self._naplo(f"Import-összesítő: {j['osszegzes']}\n")
+        return IA.ImportAblak(self.winfo_toplevel(), j, mutat=self._import_mutat, extra=extra)
+
+    def _import_mutat(self, t):
+        o = t.get("obj")
+        if o is not None and o in self.a.objektumok:
+            self.kijelolt = [o]
+            self._adatok_frissit()
+        if t.get("y") is not None:
+            self._ide([(t["y"], t["x"])])
+            self.rl.jelolo = (t["y"], t["x"])
+        self.rajzol()
 
     def _igenyles_parosit(self, fajlnev=""):
         """A megnyitott adatszolgáltatás párosítása az előkészített igénylésekkel: legalább egy helyrajzi szám egyezzen;
@@ -1095,7 +1185,7 @@ class EingLap(ttk.Frame):
             s, forras = eredm
             self.ai_allapot.set(f"Forrás: {forras}")
             self._naplo(f"\nA hibák magyarázata ({forras}):\n{s.strip()}\n")
-            self.nb.select(3)
+            self.nb.select(4)
         self._ai_futtat(lambda: AS.hibak_magyarazata(h), kesz)
 
     def ai_leiras(self):
@@ -1112,7 +1202,7 @@ class EingLap(ttk.Frame):
             self.ai_allapot.set(f"Forrás: {forras}")
             self.ai_valtozas_leiras = s.strip()
             self._naplo(f"\nA változás leírása ({forras}; ellenőrizd!):\n{s.strip()}\n")
-            self.nb.select(3)
+            self.nb.select(4)
         self._ai_futtat(lambda: AS.valtozas_leirasa(self.a, list(self.sz.naplo), elotte, utana, self.sz.valtozastipus), kesz)
 
     def dxf_ki(self):
@@ -1136,7 +1226,7 @@ class EingLap(ttk.Frame):
         try:
             ents = CC.dxf_segedrajz(ut)
         except Exception as e:
-            messagebox.showerror("DXF", str(e), parent=self)
+            messagebox.showerror("DXF", _LR.hibauzenet(e, "dxf"), parent=self)
             return
         if not ents:
             messagebox.showinfo("DXF", "A DXF-ben nincs beolvasható rajzelem (az EING_* állományrétegeken kívül).", parent=self)
@@ -1175,7 +1265,7 @@ class EingLap(ttk.Frame):
 
     def attributumok(self, o):
         """Az objektum mezőinek szerkesztése (a séma szerint, kódlistás mezőknél választóval)."""
-        import geo_lap
+        import urlap
         of = EK.tipus_obj_fels(o.tipus)
         mezok = []
         for m in o.t.adatmezok:
@@ -1192,7 +1282,7 @@ class EingLap(ttk.Frame):
                 mezok.append(("valaszt", m.nev, "Minőségi osztály (kód)", [ert] + [x for x in lst if x != ert]))
             else:
                 mezok.append(("szoveg", m.nev, m.nev + (" *" if m.kotelezo else ""), ert))
-        u = geo_lap.Urlap(self, f"{o.tipus} – adatok", mezok,
+        u = urlap.Urlap(self, f"{o.tipus} – adatok", mezok,
                           sugo=f"GEOBJ_ID: {o.geobj_id or '– (új objektum)'} · állapot: {self.a.allapot(o)}. "
                                f"Objektumféleség: {EK.obj_fels().get(o.get('OBJ_FELS'), '')}. "
                                "Művelési ág: 4561 szántó, 4556 kert, 4557 kivett, 4552 erdő… A * a kötelező mező.")
@@ -1222,16 +1312,21 @@ class EingLap(ttk.Frame):
 
     # ================================================================ állomány
     def megnyit(self, ut=None):
-        ut = ut or filedialog.askopenfilename(parent=self, title="E-ING adatszolgáltatás (GML)",
-                                              filetypes=[("GML", "*.gml *.xml"), ("Minden fájl", "*.*")])
+        ut = ut or filedialog.askopenfilename(parent=self, title="E-ING adatszolgáltatás (GML, ZIP, ASICE)",
+                                              filetypes=[("E-ING állomány", "*.gml *.xml *.zip *.asice"),
+                                                         ("Minden fájl", "*.*")])
         if not ut:
             return False
+        if os.path.isdir(ut) or str(ut).lower().endswith((".zip", ".asice")):
+            return self.adatszolgaltatas_be(ut) is not None
         try:
             a = EA.Allomany.megnyit(ut)
         except Exception as e:
-            messagebox.showerror("E-ING", f"Nem sikerült beolvasni:\n{e}", parent=self)
+            messagebox.showerror("E-ING – megnyitás", _LR.hibauzenet(e, "megnyitas"), parent=self)
             return False
         self._betolt(a, ut)
+        self.foldkonyv = {}
+        self.import_osszesito()
         return True
 
     def proba(self):
@@ -1248,6 +1343,7 @@ class EingLap(ttk.Frame):
         self.sz = EV.Szerkeszto(a)
         self.sz.terulet_mod = self.terulet_mod.get()
         self.munkaterulet = None
+        self._vj_forras = None
         self.visszavon, self.kijelolt = [], []
         self._ellenorzott = self._mentve = None
         self.rl.ent, self.rl.kij = [], set()
@@ -1389,7 +1485,7 @@ class EingLap(ttk.Frame):
             return
         except Exception as e:
             self.visszavonas()
-            messagebox.showerror("E-ING", f"A művelet nem sikerült, visszaállítva:\n{e}", parent=self)
+            messagebox.showerror("E-ING – a művelet nem sikerült", _LR.hibauzenet(e, "muvelet"), parent=self)
             return
         self._naplo("".join(f"  {s}\n" for s in self.sz.naplo[elotte:]))
         self.kijelolt = []
@@ -1397,6 +1493,449 @@ class EingLap(ttk.Frame):
         self.hrsz_v.set("")
         self.ellenoriz(csendes=True)
         self._frissit()
+
+    # ================================================================ a szalag E-ING műveletei
+    def szalag_muvelet(self, k):
+        """A rajzlap szalagjának „@” gombjai (E-ING objektumok, Ellenőrzés fül)."""
+        if k.startswith("rt_"):
+            return self.rajztipus(k[3:])
+        if k in ("mert_be", "meretforma", "felirat_auto", "vj_attekinto"):
+            return {"mert_be": self.koord_be, "meretforma": self.meretforma_ablak,
+                    "felirat_auto": self.felirat_auto_valt, "vj_attekinto": self.vj_attekinto}[k]()
+        if not self._van():
+            return
+        egyszeru = {"egyesites": "egyesites", "felosztas": "felosztas", "hatarrendezes": "hatarrendezes",
+                    "muvelesi_ag": "muvelesi_ag", "epulet": "epulet"}
+        if k in egyszeru:
+            self.tipus_valaszt(egyszeru[k])
+            self.rl.allapot(f"{EV.TIPUSOK[egyszeru[k]]}: a bal oldali sáv mondja a lépéseket "
+                            "(kijelölés → rajzolás → Végrehajtás).")
+            return
+        {"osztas": self.osztas_ablak, "hrsz": self.hrsz_ablak, "adatok": self._kijelolt_adatai,
+         "epulet_torol": self.epulet_torol, "ck_torol": self.cimkoord_torol, "arva": self.arva_torol,
+         "ellenoriz": self.ellenoriz, "kovetkezo": self.kovetkezo_hiba, "import": self.import_osszesito,
+         "vazrajz": self.vazrajz, "koord": self.koord_jegyzek, "ment": self.ment, "dxf": self.dxf_ki,
+         "vazlat": self.meresi_vazlat, "vezetekjog": self.vezetekjog_ablak, "vj_attekinto": self.vj_attekinto,
+         "vj_szetoszt": self.vj_szetosztas, "beadas": self.beadasi_csomag, "kituzes": self.kituzesi_dok,
+         "mert_be": self.koord_be, "azonositas": self.azonositas_ablak, "atszamoz": self.atszamoz_ablak,
+         "pontkod": self.pontkod_ablak, "hatarok": self.hatarok_meretezese, "ortogonalis": self.ortogonalis_meretezes,
+         "meretforma": self.meretforma_ablak, "felirat_auto": self.felirat_auto_valt}[k]()
+
+    # ================================================================ vezetékjog
+    def _vj_hiba(self, e, cim="Vezetékjog"):
+        if isinstance(e, ValueError):
+            p_, _, m_ = str(e).partition(" Megoldás: ")
+            self._uzenet(p_, m_ or "Ellenőrizd az adatokat, és próbáld újra.", cim)
+        else:
+            messagebox.showerror(cim, _LR.hibauzenet(e), parent=self)
+
+    def _vj_vonalak(self):
+        return [e["p"] for e in self.rl.kijelolt_objektumok()
+                if isinstance(e, dict) and e.get("t") == "vonal" and len(e.get("p") or ()) >= 2]
+
+    def vezetekjog_ablak(self):
+        """Vezetékjog: a kijelölt nyomvonal(ak) körüli sáv → érintett földrészletek (CSV az igényléshez) és
+        földrészletenként szolgalmi jogi terület."""
+        if not self._van():
+            return
+        from eing import vezetekjog as VJ
+        vonalak = self._vj_vonalak()
+        if not vonalak:
+            self._uzenet("Nincs kijelölt nyomvonal.", "Rajzold meg a vezeték tengelyét vonallal (VONAL / PVONAL), vagy "
+                         "töltsd be DXF-ből, jelöld ki, majd indítsd újra a Vezetékjog parancsot.", "Vezetékjog")
+            return
+        all_ = self._eing_all()
+        w, f = self._parbeszed("Vezetékjog (szolgalmi jog területe)")
+        bal = tk.StringVar(value=all_.get("vj_bal", "1.0"))
+        jobb = tk.StringVar(value=all_.get("vj_jobb", "1.0"))
+        fel = tk.StringVar(value=all_.get("vj_felirat", "v"))
+        ttk.Label(f, text=f"Nyomvonal: {len(vonalak)} kijelölt vonal", style="Card.TLabel").grid(
+            row=0, column=0, columnspan=2, sticky="w", pady=(0, 8))
+        for i, (t, v) in enumerate((("Sáv a tengelytől balra (m)", bal), ("Sáv a tengelytől jobbra (m)", jobb),
+                                     ("Felirat", fel)), 1):
+            ttk.Label(f, text=t, style="Card.TLabel").grid(row=i, column=0, sticky="w", pady=2)
+            ttk.Entry(f, textvariable=v, width=10).grid(row=i, column=1, sticky="w", padx=(8, 0), pady=2)
+        info = tk.StringVar(value="")
+        ttk.Label(f, textvariable=info, style="CardMuted.TLabel", wraplength=TM.P(340)).grid(
+            row=4, column=0, columnspan=2, sticky="w", pady=(8, 0))
+
+        def savp():
+            try:
+                b_, j_ = (float(x.get().replace(",", ".")) for x in (bal, jobb))
+            except ValueError:
+                raise ValueError("A sávszélesség nem szám. Megoldás: írj be métert, pl. 1,0 vagy 1.5.") from None
+            all_.update(vj_bal=bal.get(), vj_jobb=jobb.get(), vj_felirat=fel.get())
+            return VJ.sav(vonalak, b_, j_)
+
+        def csv_():
+            try:
+                lista = VJ.erintett(self.a, savp())
+                if not lista:
+                    raise ValueError("A sáv egyetlen földrészletet sem érint. Megoldás: ellenőrizd a nyomvonal helyét "
+                                     "és a sávszélességet.")
+                alap = os.path.splitext(self.ut)[0]
+                ut = alap + "_vezetekjog_igenyles.csv"
+                n = VJ.csv_igenyles(lista, ut)
+            except Exception as e:
+                return self._vj_hiba(e)
+            info.set(f"{n} érintett földrészlet → {os.path.basename(ut)}")
+            self._naplo(f"Vezetékjog – érintett földrészletek ({n}): "
+                        + ", ".join(fr.get("HRSZ") or "" for fr, _, _ in lista) + f"\n  Igénylési CSV: {ut}\n")
+            return ut
+
+        def letrehoz():
+            try:
+                s = savp()
+            except Exception as e:
+                return self._vj_hiba(e)
+            r = self._szerk(VJ.letrehoz, self.sz, s, fel.get().strip() or "v")
+            if r:
+                info.set(f"{len(r)} szolgalmi jogi terület létrehozva.")
+                self.rl.allapot(f"Vezetékjog: {len(r)} szolgalmi jogi terület. Több adatszolgáltatásnál: "
+                                "Szétosztás földrészletenként.")
+                w.destroy()
+            return r
+
+        g = ttk.Frame(f, style="Card.TFrame")
+        g.grid(row=5, column=0, columnspan=2, sticky="ew", pady=(10, 0))
+        ttk.Button(g, text="Érintett földrészletek (CSV)", command=csv_).pack(side="left")
+        ttk.Button(g, text="Szolgalmi jogi terület létrehozása", style="Accent.TButton", command=letrehoz).pack(
+            side="left", padx=(6, 0))
+        ttk.Button(g, text="Bezár", command=w.destroy).pack(side="left", padx=(6, 0))
+        self._vezetekjog_ablak, self._vj_muv, self._vj_valtozok = w, (csv_, letrehoz), (bal, jobb, fel)
+
+    def vj_attekinto(self, utak=None):
+        """A vezeték mentén kapott adatszolgáltatások egy áttekintő állományba vonva (a sáv egyben szerkeszthető)."""
+        from eing import vezetekjog as VJ
+        utak = utak or filedialog.askopenfilenames(
+            parent=self, title="A vezeték mentén kapott adatszolgáltatások (több is kijelölhető)",
+            filetypes=[("E-ING állomány", "*.gml *.zip *.asice"), ("Minden fájl", "*.*")])
+        if not utak:
+            return None
+        try:
+            a, forras, ossz = VJ.attekinto(list(utak))
+            ut = os.path.splitext(utak[0])[0] + "_attekinto.gml"
+            a.ment(ut)
+            a.ut = ut
+        except Exception as e:
+            return self._vj_hiba(e, "Áttekintő állomány")
+        self._betolt(a, ut)
+        self.foldkonyv = {}
+        self._vj_forras = forras
+        self._naplo(f"Áttekintő állomány: {ossz['egysegek']} adatszolgáltatásból, {len(forras)} földrészlet, "
+                    f"{ossz['objektum']} objektum ({ossz['atfedes']} közös objektum egyszer).\n"
+                    + "".join(f"  ⚠ {h}\n" for h in ossz.get("figyelmeztetesek", [])))
+        self.rl.allapot("Áttekintő állomány betöltve: rajzold meg vagy jelöld ki a nyomvonalat, majd Vezetékjog.")
+        return ut
+
+    def vj_szetosztas(self, mappa=None):
+        """Földrészletenként külön változási állomány a vezetékjogból."""
+        if not self._van():
+            return None
+        from eing import vezetekjog as VJ
+        mappa = mappa or filedialog.askdirectory(parent=self, title="A földrészletenkénti változási állományok mappája",
+                                                 initialdir=os.path.dirname(self.ut or ""))
+        if not mappa:
+            return None
+        alap = os.path.splitext(os.path.basename(self.ut))[0].replace("_attekinto", "")
+        try:
+            ki = VJ.szetosztas(self.a, mappa, alap, getattr(self, "_vj_forras", None))
+        except Exception as e:
+            return self._vj_hiba(e, "Szétosztás")
+        self._naplo(f"Vezetékjog szétosztva ({len(ki)} változási állomány):\n"
+                    + "".join(f"  {h}: {u} ({n} új objektum)\n" for h, u, n in ki))
+        self.rl.allapot(f"Szétosztás kész: {len(ki)} változási állomány a(z) {mappa} mappában.")
+        messagebox.showinfo("Szétosztás", f"{len(ki)} változási állomány készült (földrészletenként egy):\n\n"
+                            + "\n".join(f"{h}  →  {os.path.basename(u)}" for h, u, _ in ki[:20])
+                            + ("\n…" if len(ki) > 20 else ""), parent=self)
+        return ki
+
+    def _szerk(self, fn, *args):
+        """Egy szerkesztő-művelet visszavonhatóan; a hiba üzenete Probléma + Megoldás formában az állapotsorba
+        és üzenetablakba kerül, a rajz nem változik."""
+        self._pillanat()
+        elotte = len(self.sz.naplo)
+        try:
+            ered = fn(*args)
+        except ValueError as e:
+            self.visszavon.pop()
+            szoveg = str(e)
+            p_, _, m_ = szoveg.partition(" Megoldás: ")
+            self.rl.allapot(f"⚠ {szoveg}")
+            messagebox.showwarning("E-ING", f"Probléma: {p_}" + (f"\n\nMegoldás: {m_}" if m_ else ""), parent=self)
+            return None
+        self._naplo("".join(f"  {s}\n" for s in self.sz.naplo[elotte:]))
+        self._frissit()
+        return ered if ered is not None else True
+
+    # ================================================================ pontok és méretek
+    def _uzenet(self, problema, megoldas, cim="E-ING"):
+        messagebox.showinfo(cim, f"Probléma: {problema}\n\nMegoldás: {megoldas}", parent=self)
+
+    def azonositas_ablak(self):
+        """Azonosítási tábla: az új részletpontok új pontszáma és a betöltött terepi koordinátajegyzék mért
+        pontszáma (koordináta-egyezés 2 cm-en belül). A szerkesztett pontnak nincs mért pontszáma."""
+        if not self._van():
+            return
+        from eing import pontok as PO
+        uj = PO.uj_pontok(self.a)
+        if not uj:
+            return self._uzenet("a változásban még nincs új részletpont.",
+                                "hajts végre egy változást (pl. felosztás) vagy vegyél fel épületet – a töréspontokban "
+                                "a program új részletpontot vesz fel.")
+        if not self.kulso_pontok:
+            return self._uzenet("nincs betöltve a terepi (mért) koordinátajegyzék, így nincs mihez azonosítani.",
+                                "Pontok és méretek › Mért pontok: válaszd ki a mérés koordinátajegyzékét (txt, csv).")
+        sorok = PO.azonositas(self.a, self.kulso_pontok)
+        sz = PO.szerepek(self.a, uj)
+        nevek = dict(PO.SZEREPEK)
+        w, f = self._parbeszed("Azonosítási tábla (új pontszám ↔ mért pontszám)")
+        mert_db = sum(1 for s in sorok if s["mert"])
+        ttk.Label(f, text=f"{len(sorok)} új pont, ebből {mert_db} mért, {len(sorok) - mert_db} szerkesztett (a mért "
+                          "koordinátajegyzékben nincs 2 cm-en belül pont).", style="CardMuted.TLabel",
+                  wraplength=620).pack(anchor="w", pady=(0, 6))
+        oszl = (("uj", "Új pontszám", 90), ("mert", "Mért pontszám", 100), ("d", "Eltérés (cm)", 80), ("y", "Y", 100),
+                ("x", "X", 100), ("sz", "Szerep", 200))
+        t = ttk.Treeview(f, columns=[c for c, _, _ in oszl], show="headings", height=16)
+        for c, cim, sz_ in oszl:
+            t.heading(c, text=cim)
+            t.column(c, width=sz_, anchor="w")
+        adat = []
+        for s in sorted(sorok, key=lambda s: PO._szamkulcs(s["pontszam"])):
+            g = s["obj"].geometria
+            sor = (s["pontszam"], s["mert"] or "– (szerkesztett)", "" if s["d"] is None else f"{s['d'] * 100:.1f}",
+                   f"{g[0]:.2f}", f"{g[1]:.2f}", nevek[sz[id(s["obj"])]])
+            adat.append(sor)
+            t.insert("", "end", values=sor)
+        t.pack(fill="both", expand=True)
+        gombok = ttk.Frame(f)
+        gombok.pack(fill="x", pady=(8, 0))
+
+        def masol():
+            self.clipboard_clear()
+            self.clipboard_append("\n".join("\t".join(map(str, s)) for s in [[c for _, c, _ in oszl]] + adat))
+
+        def ment():
+            ut = filedialog.asksaveasfilename(parent=w, title="Azonosítási tábla", defaultextension=".csv",
+                                              initialfile="azonositasi_tabla.csv", filetypes=[("CSV", "*.csv")])
+            if ut:
+                try:
+                    with open(ut, "w", encoding="utf-8-sig", newline="") as fh:
+                        fh.write("\n".join(";".join(map(str, s)) for s in [[c for _, c, _ in oszl]] + adat) + "\n")
+                except OSError as e:
+                    messagebox.showerror("Azonosítási tábla", _LR.hibauzenet(e, "muvelet"), parent=w)
+        ttk.Button(gombok, text="Másolás", command=masol).pack(side="left")
+        ttk.Button(gombok, text="Mentés CSV-be…", command=ment).pack(side="left", padx=6)
+        ttk.Button(gombok, text="Bezárás", command=w.destroy).pack(side="right")
+        self._azonositas_ablak = w
+
+    def atszamoz_ablak(self):
+        """Az új részletpontok átszámozása – a kapott pontok pontszáma nem változik."""
+        if not self._van():
+            return
+        from eing import pontok as PO
+        uj = PO.uj_pontok(self.a)
+        if not uj:
+            return self._uzenet("nincs új részletpont, amit át lehetne számozni.",
+                                "előbb hajts végre egy változást; a kapott (adatszolgáltatásbeli) pontokhoz a program "
+                                "szándékosan nem nyúl.")
+        kapott = [int(o.get("PONTSZAM")) for o in self.a.tipusu("RESZLETPONTOK")
+                  if self.a.allapot(o) != "uj" and (o.get("PONTSZAM") or "").isdigit()]
+        javasolt = (max(kapott) + 1) if kapott and max(kapott) < 10 ** 7 else 1
+        w, f = self._parbeszed("Új pontok átszámozása")
+        ttk.Label(f, text=f"{len(uj)} új részletpont. A kapott pontok pontszáma nem változik, és az új számok "
+                          "kikerülik őket.", style="CardMuted.TLabel", wraplength=460).grid(row=0, column=0,
+                                                                                           columnspan=2, sticky="w")
+        kezdo = tk.StringVar(value=str(javasolt))
+        mod = tk.StringVar(value="eszak")
+        mert_v = tk.BooleanVar(value=bool(self.kulso_pontok))
+        ttk.Label(f, text="Kezdő pontszám").grid(row=1, column=0, sticky="w", pady=(10, 2))
+        ttk.Entry(f, textvariable=kezdo, width=14).grid(row=1, column=1, sticky="w", pady=(10, 2))
+        ttk.Label(f, text="Sorrend").grid(row=2, column=0, sticky="nw", pady=2)
+        rf = ttk.Frame(f)
+        rf.grid(row=2, column=1, sticky="w")
+        for v_, t_ in (("eszak", "északról délre (sávonként nyugatról keletre)"), ("nyugat", "nyugatról keletre"),
+                       ("jelenlegi", "a mostani pontszámok sorrendjében")):
+            ttk.Radiobutton(rf, text=t_, value=v_, variable=mod).pack(anchor="w")
+        ttk.Checkbutton(f, text="A mért pont a mért pontszámát kapja (ha szám, és még szabad)", variable=mert_v,
+                        state="normal" if self.kulso_pontok else "disabled").grid(row=3, column=0, columnspan=2,
+                                                                                  sticky="w", pady=(8, 0))
+        eredmeny = {}
+
+        def ok():
+            if not kezdo.get().strip().isdigit():
+                messagebox.showwarning("Átszámozás", "Probléma: a kezdő pontszám nem pozitív egész szám.\n\n"
+                                       "Megoldás: írj be egy számot (pl. 1001).", parent=w)
+                return
+            self._pillanat()
+            lista = PO.atszamoz(self.a, int(kezdo.get()), mod.get(), self.kulso_pontok, mert_v.get())
+            valt = [x for x in lista if x[0] != x[1]]
+            self._naplo(f"  Átszámozás: {len(valt)} új pont kapott új pontszámot (kezdő: {kezdo.get()}).\n")
+            eredmeny["n"] = len(valt)
+            w.destroy()
+            self._frissit()
+        g = ttk.Frame(f)
+        g.grid(row=9, column=0, columnspan=2, sticky="e", pady=(12, 0))
+        ttk.Button(g, text="Átszámozás", style="Accent.TButton", command=ok).pack(side="left")
+        ttk.Button(g, text="Mégse", command=w.destroy).pack(side="left", padx=(6, 0))
+        self._atszamoz_ok = ok
+        self._atszamoz_valtozok = (kezdo, mod, mert_v)
+        return eredmeny
+
+    def _kod_szabaly(self):
+        from eing import pontok as PO
+        alap = PO.kod_javaslat(self.a, (self.sz.pont_obj_fels, self.sz.pont_kod)) if self.a is not None else {}
+        mentett = self._eing_all().get("pontkod_szabaly") or {}
+        return {k: tuple(mentett.get(k) or alap.get(k) or ("", "")) for k, _ in PO.SZEREPEK}
+
+    def pontkod_ablak(self):
+        """Pontkódolás: az új részletpontok objektumféleségét és pontkódját a szerepük (határpont, épületpont,
+        közös) szerint adja meg. A javaslat a kapott adatszolgáltatás azonos szerepű pontjaiból származik."""
+        if not self._van():
+            return
+        from eing import pontok as PO
+        szabaly = self._kod_szabaly()
+        ac = sorted(k for k in EK.obj_fels() if k.startswith("AC"))
+        w, f = self._parbeszed("Pontkódolás (az új részletpontok)")
+        ttk.Label(f, text="A javaslat a kapott adatszolgáltatásból származik: az azonos szerepű pontok leggyakoribb "
+                          "objektumféleség- és pontkódja. A pontkód jelentése irodánként / feladatonként eltérhet – "
+                          "ellenőrizd. A kapott pontok kódja nem változik.", style="CardMuted.TLabel",
+                  wraplength=560, justify="left").grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 8))
+        for j, c in enumerate(("Szerep", "Objektumféleség", "Pontkód")):
+            ttk.Label(f, text=c, style="CardMuted.TLabel").grid(row=1, column=j, sticky="w")
+        vv = {}
+        for i, (k, nev) in enumerate(PO.SZEREPEK, 2):
+            ttk.Label(f, text=nev).grid(row=i, column=0, sticky="w", pady=2, padx=(0, 10))
+            of, pk = tk.StringVar(value=szabaly[k][0]), tk.StringVar(value=szabaly[k][1])
+            ttk.Combobox(f, textvariable=of, values=ac, width=8).grid(row=i, column=1, sticky="w", pady=2)
+            ttk.Entry(f, textvariable=pk, width=10).grid(row=i, column=2, sticky="w", pady=2, padx=(8, 0))
+            vv[k] = (of, pk)
+        auto = tk.BooleanVar(value=self.sz.kod_szabaly is not None)
+        ttk.Checkbutton(f, text="Az ezután felvett új pontok is így kódolódjanak", variable=auto).grid(
+            row=9, column=0, columnspan=3, sticky="w", pady=(8, 0))
+
+        def ok():
+            uj = {k: (of.get().strip(), pk.get().strip()) for k, (of, pk) in vv.items()}
+            rossz = [k for k, (of, pk) in uj.items() if pk and not pk.isdigit()]
+            if rossz:
+                messagebox.showwarning("Pontkódolás", "Probléma: a pontkód csak számjegyekből állhat.\n\n"
+                                       "Megoldás: írj be számot (pl. 4236), vagy hagyd üresen a mezőt.", parent=w)
+                return
+            self._eing_all()["pontkod_szabaly"] = {k: list(v) for k, v in uj.items()}
+            self.sz.kod_szabaly = uj if auto.get() else None
+            self._pillanat()
+            n = PO.pontkodolas(self.a, uj)
+            self._naplo(f"  Pontkódolás: {n} új pont kódja módosult.\n")
+            w.destroy()
+            self._frissit()
+        g = ttk.Frame(f)
+        g.grid(row=10, column=0, columnspan=3, sticky="e", pady=(12, 0))
+        ttk.Button(g, text="Alkalmazás", style="Accent.TButton", command=ok).pack(side="left")
+        ttk.Button(g, text="Mégse", command=w.destroy).pack(side="left", padx=(6, 0))
+        self._pontkod_ok = ok
+        self._pontkod_valtozok = vv
+
+    def meretforma_betolt(self):
+        from eing import cad as CAD
+        for k, v in (self._eing_all().get("meret_forma") or {}).items():
+            if k in CAD.MERET_FORMA and isinstance(v, str):
+                CAD.MERET_FORMA[k] = v
+
+    def meretforma_ablak(self):
+        """A méretfajták felirat-formátuma ({} helyére kerül az érték): pl. térképi „({})”, mért „{}”."""
+        from eing import cad as CAD
+        self.meretforma_betolt()
+        w, f = self._parbeszed("Méretfajták")
+        ttk.Label(f, text="A {} helyére kerül a méret értéke két tizedesre. Minden fajta saját rétegre kerül (a DXF-ben "
+                          "is), így a vázrajzon és a mérési vázlaton külön kapcsolható.", style="CardMuted.TLabel",
+                  wraplength=480, justify="left").grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 8))
+        vv = {}
+        for i, (k, (nev, reteg, _)) in enumerate(CAD.MERET_FAJTAK.items(), 1):
+            ttk.Label(f, text=nev).grid(row=i, column=0, sticky="w", pady=2, padx=(0, 10))
+            v_ = tk.StringVar(value=CAD.MERET_FORMA[k])
+            ttk.Entry(f, textvariable=v_, width=12).grid(row=i, column=1, sticky="w")
+            ttk.Label(f, text=reteg, style="CardMuted.TLabel").grid(row=i, column=2, sticky="w", padx=(8, 0))
+            vv[k] = v_
+
+        def ok():
+            uj = {k: v_.get().strip() or "{}" for k, v_ in vv.items()}
+            CAD.MERET_FORMA.update(uj)
+            self._eing_all()["meret_forma"] = uj
+            w.destroy()
+            self.rajzol()
+        g = ttk.Frame(f)
+        g.grid(row=9, column=0, columnspan=3, sticky="e", pady=(12, 0))
+        ttk.Button(g, text="Mentés", style="Accent.TButton", command=ok).pack(side="left")
+        ttk.Button(g, text="Alapértékek", command=lambda: [v_.set(CAD.MERET_FAJTAK[k][2]) for k, v_ in vv.items()]).pack(
+            side="left", padx=(6, 0))
+        ttk.Button(g, text="Mégse", command=w.destroy).pack(side="left", padx=(6, 0))
+        self._meretforma_ok = ok
+        self._meretforma_valtozok = vv
+
+    def felirat_auto_valt(self):
+        self.rl.felirat_auto.set(not self.rl.felirat_auto.get())
+        self.rl.allapot("Pontszámok automatikus elhelyezése: " + ("bekapcsolva" if self.rl.felirat_auto.get()
+                                                                   else "kikapcsolva (a pont jobb felső oldalán)"))
+        self.rajzol()
+
+    def cimkoord_uj(self, p):
+        if not self._van():
+            return
+        c = self._szerk(self.sz.cimkoord_uj, p)
+        if c not in (None, True):
+            self.rl.allapot(f"Új címkoordináta: {_LR.objektum(c)} (Enter: vége)")
+
+    def cimkoord_athelyez(self, c, p):
+        if self._van() and self._szerk(self.sz.cimkoord_athelyez, c, p):
+            self.kijelol([c])
+            self.rl.allapot(f"Áthelyezve: {_LR.objektum(c)}")
+
+    def cimkoord_torol(self):
+        ck = [o for o in self.kijelolt if o is not None and o.tipus == "CIMKOORDINATA"]
+        if not ck:
+            messagebox.showinfo("E-ING", "Probléma: nincs kijelölt címkoordináta.\n\nMegoldás: kattints a címkoordináta "
+                                "jelére a rajzon (Shift-tel több is kijelölhető), majd nyomd meg újra a Töröl gombot.",
+                                parent=self)
+            return
+        self._pillanat()
+        for c in ck:
+            self.sz.cimkoord_torol(c)
+        self._naplo("".join(f"  {s}\n" for s in self.sz.naplo[-len(ck):]))
+        self.kijelolt = []
+        self._frissit()
+
+    def hrsz_ablak(self):
+        fr = [o for o in self.kijelolt if o is not None and o.tipus == "FOLDRESZLETEK"]
+        if len(fr) != 1:
+            messagebox.showinfo("E-ING", "Probléma: a helyrajzi szám átírásához pontosan egy földrészletet kell "
+                                "kijelölni.\n\nMegoldás: kattints a földrészletre a rajzon, majd nyomd meg újra a "
+                                "Hrsz gombot.", parent=self)
+            return
+        f = fr[0]
+        if self.a.allapot(f) == "valtozatlan":
+            if not messagebox.askyesno("E-ING", f"A(z) {f.get('HRSZ')} földrészlet a változásban nem szerepel. "
+                                       "Meglévő földrészlet helyrajzi számát csak földhivatali határozat alapján "
+                                       "szabad átírni.\n\nMégis átírod?", parent=self):
+                return
+        from tkinter import simpledialog
+        uj = simpledialog.askstring("Helyrajzi szám", f"Új helyrajzi szám a(z) {f.get('HRSZ')} helyett:",
+                                    initialvalue=f.get("HRSZ"), parent=self)
+        if uj and uj.strip() != f.get("HRSZ"):
+            self._szerk(self.sz.hrsz_atnevez, f, uj)
+
+    def arva_torol(self):
+        n = self._szerk(self.sz.arva_pontok_torol)
+        if n is None:
+            return
+        if n is True or n == 0:
+            if self.visszavon:
+                self.visszavon.pop()
+            messagebox.showinfo("E-ING", "Nincs törölhető árva pont: minden új részletpont valamelyik határ vagy "
+                                "épület töréspontja.\n\nAz adatszolgáltatásban kapott árva pontokat az Import-"
+                                "összesítő mutatja; azokat csak indokolt esetben töröld (Töröl gomb a kijelölt "
+                                "pontra).", parent=self)
+            return
+        messagebox.showinfo("E-ING", f"{n} árva (sehol nem használt) új részletpont törölve.", parent=self)
 
     def epulet_torol(self):
         ep = [o for o in self.kijelolt if o.tipus == "EPULETEK"]
@@ -1422,11 +1961,12 @@ class EingLap(ttk.Frame):
             self.nb.select(0)
 
     def _hibalista(self, h):
+        from eing import leiras as LR_
         self.hibak = h
         self.hlista.delete(*self.hlista.get_children())
         nev = {"hiba": "HIBA", "figyelmeztetes": "figyelmeztetés", "info": "megjegyzés"}
         for i, x in enumerate(sorted(h, key=lambda x: ("hiba", "figyelmeztetes", "info").index(x.szint))):
-            self.hlista.insert("", "end", iid=str(i), values=(nev[x.szint], x.kod, x.uzenet))
+            self.hlista.insert("", "end", iid=str(i), values=(nev[x.szint], LR_.hiba_cim(x.kod), x.uzenet, x.megoldas))
         self._rendezett = sorted(h, key=lambda x: ("hiba", "figyelmeztetes", "info").index(x.szint))
         if not h:
             self.hlista.insert("", "end", values=("rendben", "", "Az ellenőrzés nem talált hibát."))
@@ -1441,6 +1981,7 @@ class EingLap(ttk.Frame):
         x = self._rendezett[int(s[0])]
         if x.obj is not None and x.obj in self.a.objektumok:
             self.kijelolt = [x.obj]
+            self._adatok_frissit()
             g = x.obj.geometria
             pts = [g] if isinstance(g, tuple) else (EG.toresponotok(g) if g and isinstance(g[0], list) else g or [])
             if x.hely:
@@ -1503,38 +2044,9 @@ class EingLap(ttk.Frame):
         if any(x.szint == "hiba" for x in h) and not messagebox.askyesno(
                 "Vázrajz", "Az ellenőrzés hibát talált. Elkészíted a vázrajzot így is (munkapéldánynak)?", parent=self):
             return
-        all_ = (self.app.allapot.setdefault("eing", {}) if self.app is not None and hasattr(self.app, "allapot") else {})
-        f0 = next(iter(self.a.tipusu("FOLDRESZLETEK")), None)
-        tel = EK.telepules_nev(f0.szam("TELEPULES_ID")) if f0 else ""
-        fek = EK.fekvesek().get(f0.szam("FEKVES"), "") if f0 else ""
-        vt = EV.TIPUSOK.get(self.sz.valtozastipus or "", self.tipus.get()).split(" (")[0]
-        import geo_lap
-        mezok = [("szoveg", "keszito", "Készítő (cég) neve", all_.get("keszito", "")),
-                 ("szoveg", "szekhely", "Székhelye", all_.get("szekhely", "")),
-                 ("szoveg", "keszito_szemely", "Földmérő neve", all_.get("keszito_szemely", "")),
-                 ("szoveg", "igazolvany", "Földmérő igazolvány száma", all_.get("igazolvany", "")),
-                 ("szoveg", "minosites", "Minősítési szám", all_.get("minosites", "")),
-                 ("szoveg", "minosegtanusito", "Minőségtanúsító (ha kell)", all_.get("minosegtanusito", "")),
-                 ("szoveg", "hely", "Készítés helye", all_.get("hely", "")),
-                 ("szoveg", "munkaszam", "Munkaszám", ""),
-                 ("szoveg", "iktatoszam", "Adatszolgáltatás iktatószáma", ""),
-                 ("szoveg", "valtozas", "A változás jellege", vt),
-                 ("valaszt", "meretarany", "Méretarány", ["automatikus"] + [f"1:{m}" for m in EZ.MERETARANYOK])]
-        u = geo_lap.Urlap(self, "Változási vázrajz adatai", mezok,
-                          sugo="A vázrajz fejlécébe és lábrészébe kerülő adatok (8/2018. AM rendelet). A céges adatokat a "
-                               "program megjegyzi.")
-        if not u.eredmeny:
+        ad = self._vazrajz_adatok()
+        if ad is None:
             return
-        ad = dict(u.eredmeny)
-        for k in ("keszito", "szekhely", "keszito_szemely", "igazolvany", "minosites", "minosegtanusito", "hely"):
-            all_[k] = ad[k]
-        if self.app is not None and hasattr(self.app, "_ment"):
-            self.app._ment()
-        ad.update(ak_tabla=self.ak_tabla(), telepules_nev=tel, fekves_nev=fek.lower(), hatarrendezes=self.sz.valtozastipus in ("hatarrendezes", "kituzes148"),
-                  termofold=any(o.tipus == "TERMOFOLD_MINOSEGI_OSZTALYOK" and o.szam("MIN_OSZT") != EK.NEM_ERTELMEZETT_MINOSEG
-                                for o in self.a.valtozasok()["uj"]),
-                  meretarany=None if ad["meretarany"] == "automatikus" else int(ad["meretarany"].split(":")[1]),
-                  datum=datetime.date.today().strftime("%Y. %m. %d."))
         alap = os.path.splitext(os.path.basename(self.ut))[0]
         ut = filedialog.asksaveasfilename(parent=self, title="Változási vázrajz mentése", defaultextension=".pdf",
                                           initialfile=f"{alap}_vazrajz.pdf", filetypes=[("PDF", "*.pdf")])
@@ -1545,13 +2057,167 @@ class EingLap(ttk.Frame):
             xl = os.path.splitext(ut)[0] + "_teruletkimutatas.xlsx"
             EZ.kimutatas_xlsx(self.a, xl, ad)
         except Exception as e:
-            messagebox.showerror("Vázrajz", str(e), parent=self)
+            messagebox.showerror("Vázrajz", _LR.hibauzenet(e, "vazrajz"), parent=self)
             return
         self._naplo(f"Vázrajz: {ut}\nTerületkimutatás (Excel): {xl}\n")
         try:
             os.startfile(ut)
         except OSError:
             pass
+
+    def _vazrajz_adatok(self, cim="Változási vázrajz adatai", meres=False):
+        """A vázrajz (és a beadási csomag) fejlécadatai űrlapon; a céges adatokat, a munkaszámot és az iktatószámot
+        megjegyzi. meres: a műszaki leíráshoz a mérési módszer és a műszer is. Vissza: adatok dict vagy None."""
+        all_ = self._eing_all()
+        f0 = next(iter(self.a.tipusu("FOLDRESZLETEK")), None)
+        tel = EK.telepules_nev(f0.szam("TELEPULES_ID")) if f0 else ""
+        fek = EK.fekvesek().get(f0.szam("FEKVES"), "") if f0 else ""
+        vt = EV.TIPUS_NEV.get(self.sz.valtozastipus or "", self.tipus.get()).split(" (")[0]
+        import urlap
+        mezok = [("szoveg", "keszito", "Készítő (cég) neve", all_.get("keszito", "")),
+                 ("szoveg", "szekhely", "Székhelye", all_.get("szekhely", "")),
+                 ("szoveg", "keszito_szemely", "Földmérő neve", all_.get("keszito_szemely", "")),
+                 ("szoveg", "igazolvany", "Földmérő igazolvány száma", all_.get("igazolvany", "")),
+                 ("szoveg", "minosites", "Minősítési szám", all_.get("minosites", "")),
+                 ("szoveg", "minosegtanusito", "Minőségtanúsító (ha kell)", all_.get("minosegtanusito", "")),
+                 ("szoveg", "hely", "Készítés helye", all_.get("hely", "")),
+                 ("szoveg", "munkaszam", "Munkaszám", self._munkaadat().get("munkaszam", "")),
+                 ("szoveg", "iktatoszam", "Adatszolgáltatás iktatószáma", self._munkaadat().get("iktatoszam", "")),
+                 ("szoveg", "valtozas", "A változás jellege", vt),
+                 ("valaszt", "meretarany", "Méretarány", ["automatikus"] + [f"1:{m}" for m in EZ.MERETARANYOK])]
+        if meres:
+            mezok += [("szoveg", "meres_modszer", "Mérési módszer (műszaki leíráshoz)", all_.get("meres_modszer", "")),
+                      ("szoveg", "muszer", "Műszer (műszaki leíráshoz)", all_.get("muszer", ""))]
+        u = urlap.Urlap(self, cim, mezok,
+                          sugo="A vázrajz fejlécébe és lábrészébe kerülő adatok (8/2018. AM rendelet). A céges adatokat a "
+                               "program megjegyzi.")
+        if not u.eredmeny:
+            return None
+        ad = dict(u.eredmeny)
+        for k in ("keszito", "szekhely", "keszito_szemely", "igazolvany", "minosites", "minosegtanusito", "hely",
+                  "meres_modszer", "muszer"):
+            if k in ad:
+                all_[k] = ad[k]
+        self._munkaadat(munkaszam=ad["munkaszam"], iktatoszam=ad["iktatoszam"])
+        if self.app is not None and hasattr(self.app, "_ment"):
+            self.app._ment()
+        ad.update(ak_tabla=self.ak_tabla(), telepules_nev=tel, fekves_nev=fek.lower(), hatarrendezes=self.sz.valtozastipus in ("hatarrendezes", "kituzes148"),
+                  termofold=any(o.tipus == "TERMOFOLD_MINOSEGI_OSZTALYOK" and o.szam("MIN_OSZT") != EK.NEM_ERTELMEZETT_MINOSEG
+                                for o in self.a.valtozasok()["uj"]),
+                  meretarany=None if ad["meretarany"] == "automatikus" else int(ad["meretarany"].split(":")[1]),
+                  datum=datetime.date.today().strftime("%Y. %m. %d."))
+        return ad
+
+    # ================================================================ beadás, kitűzés
+    def beadasi_csomag(self, mappa=None, ad=None, megnyit=True):
+        """Beadási csomag egy mappába: változási GML, vázrajz, mérési vázlat (PDF + zippelt DXF), koordinátajegyzék,
+        műszaki leírás; méretellenőrzéssel."""
+        if not self._van():
+            return None
+        from eing import beadas as BE
+        h = self._ellenorzes()
+        self._hibalista(h)
+        nh = sum(1 for x in h if x.szint == "hiba")
+        nf = sum(1 for x in h if x.szint == "figyelmeztetes")
+        if nh and not messagebox.askyesno(
+                "Beadási csomag", f"Az ellenőrzés {nh} hibát talált (lásd az Ellenőrzés lapot). Ilyen állománnyal az "
+                "E-ING elutasítja a beadást. Elkészíted a csomagot így is (munkapéldánynak)?", parent=self):
+            return None
+        ad = ad or self._vazrajz_adatok("Beadási csomag adatai", meres=True)
+        if ad is None:
+            return None
+        alap = os.path.splitext(os.path.basename(self.ut))[0]
+        mappa = mappa or os.path.join(os.path.dirname(self.ut), f"{alap}_beadas")
+        ad = dict(ad, alapnev=alap)
+        try:
+            ki, megj, mb = BE.csomag(self, mappa, ad, self.kulso_pontok or None, (nh, nf))
+        except Exception as e:
+            messagebox.showerror("Beadási csomag", _LR.hibauzenet(e, "vazrajz"), parent=self)
+            return None
+        self._ellenorzott = self._mentve = self._valtozas_szam()
+        self._lepesek_frissit()
+        self._naplo(f"Beadási csomag ({mb:.1f} MB): {mappa}\n" + "".join(f"  {n}: {os.path.basename(u)}\n" for n, u in ki)
+                    + "".join(f"  ⚠ {m}\n" for m in megj))
+        self.rl.allapot(f"Beadási csomag kész: {len(ki)} fájl, {mb:.1f} MB – {mappa}"
+                        + (f" ({len(megj)} megjegyzés a naplóban)" if megj else ""))
+        if megj:
+            self._uzenet("A csomag elkészült, de figyelj: " + " ".join(megj),
+                         "Olvasd el a megjegyzéseket; ha valami hiányzik, pótold, és készítsd el újra a csomagot.",
+                         "Beadási csomag")
+        if megnyit:
+            try:
+                os.startfile(mappa)
+            except OSError:
+                pass
+        return ki, megj, mb
+
+    def kituzesi_dok(self, megnyit=True):
+        """Kitűzési dokumentáció a GML mellé: kitűzendő pontok (CSV), kitűzési vázlat méretekkel, jegyzőkönyv."""
+        if not self._van():
+            return None
+        from eing import beadas as BE
+        all_ = self._eing_all()
+        ad = {k: all_.get(k, "") for k in ("keszito", "keszito_szemely", "hely")}
+        ad.update(self._munkaadat())
+        ad["valtozas"] = EV.TIPUS_NEV.get(self.sz.valtozastipus or "", "").split(" (")[0]
+        try:
+            r = BE.kituzes(self, os.path.splitext(self.ut)[0], ad, self.kulso_pontok or None)
+        except ValueError as e:
+            self._vj_hiba(e, "Kitűzési dokumentáció")
+            return None
+        except Exception as e:
+            messagebox.showerror("Kitűzési dokumentáció", _LR.hibauzenet(e), parent=self)
+            return None
+        self._naplo(f"Kitűzési dokumentáció ({r['pontok']} pont, {r['meretek']} kitűzési méret, {r['lap']} 1:{r['M']}):\n"
+                    f"  {r['csv']}\n  {r['vazlat']}\n  {r['jegyzokonyv']}\n")
+        self.rl.allapot(f"Kitűzési dokumentáció kész: {r['pontok']} kitűzendő pont (CSV, vázlat, jegyzőkönyv).")
+        if megnyit:
+            try:
+                os.startfile(r["vazlat"])
+            except OSError:
+                pass
+        return r
+
+    def _munkaadat(self, **uj):
+        """Az állományhoz tartozó munkaszám és iktatószám (a vázrajz ablakából; a mérési vázlat is ezt használja)."""
+        all_ = self._eing_all()
+        m = all_.setdefault("munka", {})
+        kulcs = os.path.normcase(os.path.abspath(self.ut)) if self.ut else ""
+        if uj and kulcs:
+            m[kulcs] = dict(m.get(kulcs, {}), **uj)
+            while len(m) > 200:                                   # a legrégebbiek kimennek
+                m.pop(next(iter(m)))
+        return dict(m.get(kulcs, {}))
+
+    def meresi_vazlat(self, megnyit=True):
+        """Mérési vázlat egy kattintással: a változás környéke a megfelelő lapon és méretarányban (PDF), mellette
+        ugyanez zippelt DXF-ben (az E-ING-be így tölthető fel). A GML mellé kerül: <név>_meresi_vazlat.pdf / _dxf.zip."""
+        if not self._van():
+            return
+        from eing import vazlat as VL
+        all_ = self._eing_all()
+        ad = {k: all_.get(k, "") for k in ("keszito", "keszito_szemely")}
+        ad.update(self._munkaadat())
+        alap = os.path.splitext(self.ut)[0]
+        ut = alap + "_meresi_vazlat.pdf"
+        try:
+            r = VL.keszit(self, ut, ad, self.kulso_pontok or None)
+        except Exception as e:
+            messagebox.showerror("Mérési vázlat", _LR.hibauzenet(e, "vazlat"), parent=self)
+            return
+        self._naplo(f"Mérési vázlat ({r['lap']}, M = 1:{r['M']}): {r['pdf']}\n"
+                    f"Zippelt DXF (E-ING-feltöltéshez): {r['zip']}\n")
+        self.rl.allapot(f"Mérési vázlat kész: {os.path.basename(r['pdf'])} ({r['lap']}, 1:{r['M']}) és "
+                        f"{os.path.basename(r['zip'])}.")
+        if not ad.get("munkaszam"):
+            self.rl.allapot("Mérési vázlat kész. A fejlécből hiányzik a munkaszám: a Vázrajz ablakában add meg, és "
+                            "készítsd el újra.")
+        if megnyit:
+            try:
+                os.startfile(r["pdf"])
+            except OSError:
+                pass
+        return r
 
     # ================================================================ térkép
     def teljes_nezet(self):
@@ -1596,10 +2262,86 @@ class EingLap(ttk.Frame):
                 self.kijelolt = []
         else:
             self.kijelolt = list(lista)
-        self.kij_v.set("Kijelölve: " + (", ".join(f"{o.get('HRSZ')}{' ' + (o.get('FELIRAT') or '') if o.tipus == 'EPULETEK' else ''}"
-                                                   for o in self.kijelolt) or "–"))
+        from eing import leiras as LR
+        self.kij_v.set("Kijelölve: " + (", ".join(LR.objektum(o) for o in self.kijelolt[:6])
+                                         + (f" … (+{len(self.kijelolt) - 6})" if len(self.kijelolt) > 6 else "") or "–"))
+        self._adatok_frissit(mutat=True)
         if frissit:
             self.rl.rajzol()
+
+    def adat_sorok(self, o):
+        """Egy E-ING objektum adatai megjelenítéshez: (cím, [(adat, érték)]) – a kódok mellett a jelentésük, a számított
+        terület / koordináta, és ha van, a földkönyvi adat. Az Adatok fül és a tulajdonságpanel is ezt mutatja."""
+        from eing import kodok as K_, leiras as LR
+        all_ = {"uj": "új", "modositott": "módosított", "valtozatlan": "változatlan"}.get(self.a.allapot(o), "")
+        cim = f"{LR.objektum(o)}  ·  {all_}"
+        dek = {"TELEPULES_ID": lambda v: K_.telepules_nev(int(v)) if str(v).isdigit() else v,
+               "FEKVES": lambda v: K_.fekvesek().get(int(v), v) if str(v).isdigit() else v,
+               "MUVELESI_AG": lambda v: K_.muvelesi_agak().get(int(v), v) if str(v).isdigit() else v,
+               "MUVEL_AG": lambda v: K_.muvelesi_agak().get(int(v), v) if str(v).isdigit() else v,
+               "OBJ_FELS": lambda v: (K_.obj_fels().get(v) or {}).get("nev", v) if isinstance(
+                   K_.obj_fels().get(v), dict) else (K_.obj_fels().get(v) or v),
+               "RETEG_ID": lambda v: K_.retegek().get(int(v), v) if str(v).isdigit() else v}
+        sorok = []
+        for m in (o.t.adatmezok if o.t is not None else []):
+            v = o.get(m.nev)
+            if v in (None, ""):
+                continue
+            try:
+                jel = dek[m.nev](v) if m.nev in dek else v
+            except (ValueError, TypeError, KeyError, AttributeError):
+                jel = v
+            nev_ = LR.mezo(m.nev)
+            sorok.append((nev_[:1].upper() + nev_[1:], f"{v}" if str(jel) == str(v) else f"{jel}  ({v})"))
+        g = o.geometria
+        if isinstance(g, tuple):
+            sorok.append(("Koordináta (Y, X)", f"{g[0]:.2f}, {g[1]:.2f}"))
+        elif g:
+            try:
+                pp = EG.poligon(g)
+                sorok += [("Számított terület", f"{pp.area:,.2f} m²".replace(",", " ")), ("Kerület", f"{pp.length:.2f} m"),
+                          ("Töréspontok", str(sum(len(r) for r in g)))]
+            except Exception:
+                pass
+        h = o.get("HRSZ")
+        if h and self.foldkonyv:
+            from eing import csomag as CS
+            fk = CS.adatok_hrsz(self.foldkonyv, h)
+            if fk:
+                sorok.append(("— Földkönyv —", f"{fk['telepules']}, {fk['fekves']}, hrsz {h}"))
+                for c_, e_ in (("Cím", fk["cim"]), ("Terület (földkönyv)", f"{fk['terulet']} m²" if fk["terulet"] else ""),
+                               ("Művelési ág", "; ".join(fk["muvelesi_agak"])), ("Kivett", ", ".join(fk["kivett"])),
+                               ("Közterület", "igen" if fk["kozterulet"] else "nem")):
+                    if e_:
+                        sorok.append((c_, e_))
+                for j in fk["jogosultak"]:
+                    sorok.append((j["jog"] or "Jogosult", j["nev"] + (f" ({j['hanyad']})" if j["hanyad"] else "")))
+        return cim, sorok
+
+    def _adatok_frissit(self, mutat=False):
+        """Az Adatok fül és a jobb oldali tulajdonságpanel frissítése a kijelölés szerint (a panel kijelöléskor
+        magától megjelenik, kijelölés nélkül eltűnik)."""
+        if not hasattr(self, "alista"):
+            return
+        from eing import leiras as LR
+        self.alista.delete(*self.alista.get_children())
+        kij = [o for o in self.kijelolt if o is not None]
+        if not kij:
+            self.adat_cim.set("Kattints egy objektumra (földrészlet, épület, pont, címkoordináta) – az adatai itt "
+                              "jelennek meg.")
+        elif len(kij) > 1:
+            self.adat_cim.set(f"{len(kij)} objektum kijelölve")
+            for o in kij:
+                self.alista.insert("", "end", values=(LR.tipus(o.tipus), LR.objektum(o)))
+        else:
+            cim, sorok = self.adat_sorok(kij[0])
+            self.adat_cim.set(cim)
+            for sor in sorok:
+                self.alista.insert("", "end", values=sor)
+        if mutat and kij:
+            self.nb.select(self._adat_lap)
+        if hasattr(self, "rl"):
+            self.rl.paletta_auto()
 
     def rajz_valtozott(self):
         pass
@@ -1616,8 +2358,10 @@ class EingLap(ttk.Frame):
         if not getattr(self, "_teljes", False):
             self._teljes = True
             self._rejtett = []
-            folap = getattr(self.app, "folap", None)
-            for w in ([folap.sav, folap.cim, folap.alcim] if folap is not None else []) + [self._felso_sav]:
+            folap = getattr(self.app, "folap", None)       # a keret elemei (a teljes alkalmazás / az önálló ablak sávja)
+            keret = [folap.sav, folap.cim, folap.alcim] if folap is not None else \
+                list(getattr(self.app, "teljes_kepernyon_rejtett", ()))
+            for w in keret + [self._felso_sav]:
                 info = w.pack_info()
                 testverek = info["in"].pack_slaves()
                 kov = testverek[testverek.index(w) + 1] if testverek.index(w) + 1 < len(testverek) else None

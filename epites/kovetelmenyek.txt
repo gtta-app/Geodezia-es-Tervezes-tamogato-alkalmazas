@@ -1,0 +1,12 @@
+# Az építéshez szükséges Python-csomagok (rögzített verziók; a GitHub-építés ezekkel dolgozik). Python 3.14.
+pyinstaller==6.22.3
+lxml==6.1.3
+shapely==2.2.0
+ezdxf==1.4.5
+numpy==2.5.4
+fonttools==4.68.0
+pillow==13.0.0
+openpyxl==3.1.5
+xlrd==2.0.2
+pypdfium2==5.15.2
+pypdf==7.1.1
