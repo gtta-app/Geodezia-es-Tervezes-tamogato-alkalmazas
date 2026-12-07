@@ -6,6 +6,7 @@ Források: E-ING GML 2.8 séma és szabványleírás (5. fejezet: a térkép tar
 szabályok szakmai útmutató (2026.09.23.), 8/2018. (VI. 29.) AM rendelet. Az FTTR saját ellenőrzéseit nem helyettesíti:
 a cél, hogy a hibák többsége már leadás előtt kiderüljön.
 """
+import math
 import re
 from collections import Counter, defaultdict
 
@@ -24,10 +25,11 @@ PONT_TURES_M = 0.01           # töréspont–részletpont egyezés
 
 
 class Hiba:
-    __slots__ = ("szint", "kod", "uzenet", "obj", "hely", "_megoldas")
+    __slots__ = ("szint", "kod", "uzenet", "obj", "hely", "adat", "_megoldas")
 
-    def __init__(self, szint, kod, uzenet, obj=None, hely=None):
+    def __init__(self, szint, kod, uzenet, obj=None, hely=None, adat=None):
         self.szint, self.kod, self.uzenet, self.obj, self.hely = szint, kod, uzenet, obj, hely
+        self.adat = adat                     # a javításhoz (pl. EGYENES: vetület, törölhető-e)
         self._megoldas = None
 
     @property
@@ -276,6 +278,10 @@ def ellenoriz(a, csak_valtozott=False, semaval=True):
                 add("hiba" if d <= 0.001 else "figyelmeztetes", "PONT_KOZEL",
                     f"{o} és {q}: {d * 100:.1f} cm-re vannak egymástól, de a pontszámuk eltér.", o, (e, n))
 
+    # ---- majdnem egyenes töréspont: hosszú egyenesen néhány mm-rel elcsúszott pont (területeltérést okoz)
+    for x in majdnem_egyenes_pontok(a, [o for o in a.tipusu("FOLDRESZLETEK", "EPULETEK") if id(o) in erintett]):
+        add("figyelmeztetes", "EGYENES", egyenes_szoveg(x), x["obj"], x["pont"], adat=x)
+
     # ---- címkoordináta: a saját földrészletén, nem töréspontban
     frp = {f.teljes_hrsz: f for f in a.tipusu("FOLDRESZLETEK") if f.geometria}
     for c in (o for o in vizsgalt if o.tipus == "CIMKOORDINATA"):
@@ -287,6 +293,42 @@ def ellenoriz(a, csak_valtozott=False, semaval=True):
         elif any(abs(g[0] - x) < 0.01 and abs(g[1] - y) < 0.01 for x, y in GE.toresponotok(f.geometria)):
             add("hiba", "CIMKOORD", f"{c}: a címkoordináta a földrészlet töréspontján van.", c, g)
     return h
+
+
+def majdnem_egyenes_pontok(a, objektumok):
+    """A GE.majdnem_egyenes találatai pontonként egyszer (közös töréspont két földrészletben), kiegészítve:
+    obj (az első találó objektum), hasznalok (a pontot használó földrészletek, épületek), torolheto (minden
+    használónál majdnem egyenes, tehát a pont törlése más határt nem tör meg)."""
+    talalat = {}
+    for o in objektumok:
+        for x in GE.majdnem_egyenes(o.geometria or []):
+            k = (round(x["pont"][0], 2), round(x["pont"][1], 2))
+            if k in talalat:
+                talalat[k]["egyenes_nal"].append(o)
+                talalat[k]["terulet"] = max(talalat[k]["terulet"], x["terulet"])
+            else:
+                talalat[k] = dict(x, obj=o, egyenes_nal=[o])
+    if not talalat:
+        return []
+    mind = a.tipusu("FOLDRESZLETEK", "EPULETEK")
+    ki = []
+    for k, x in talalat.items():
+        p = x["pont"]
+        hasznalok = [o for o in mind if any(abs(e - p[0]) <= 0.002 and abs(n - p[1]) <= 0.002
+                                            for e, n in GE.toresponotok(o.geometria or []))]
+        egy = {id(o) for o in x["egyenes_nal"]}
+        egy |= {id(o) for o in hasznalok if id(o) not in egy and any(
+            math.dist(y["pont"], p) <= 0.002 for y in GE.majdnem_egyenes(o.geometria or []))}
+        x["hasznalok"] = hasznalok
+        x["torolheto"] = all(id(o) in egy for o in hasznalok)
+        ki.append(x)
+    return ki
+
+
+def egyenes_szoveg(x):
+    return (f"{x['obj']}: a(z) {x['pont'][0]:.2f}, {x['pont'][1]:.2f} töréspont {x['elteres'] * 100:.1f} cm-re van a "
+            f"szomszédjait összekötő {x['hossz']:.1f} m-es egyenestől – ha a határ egyenes, ez kb. {x['terulet']:.2f} m² "
+            "területeltérést okoz.")
 
 
 def _sema_helyek(a):

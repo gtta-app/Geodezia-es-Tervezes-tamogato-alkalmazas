@@ -68,6 +68,36 @@ def toresponotok(gyuruk_):
     return ki
 
 
+EGYENES_MIN = 0.008       # m – ennél kisebb eltérés a cm-es koordinátakerekítés zaja
+EGYENES_MAX = 0.02        # m – ennél nagyobb eltérés már szándékos törés
+EGYENES_HOSSZ = 10.0      # m – a két szomszéd távolsága legalább ennyi (hosszú egyenes)
+
+
+def majdnem_egyenes(gyuruk_, min_elteres=EGYENES_MIN, max_elteres=EGYENES_MAX, min_hossz=EGYENES_HOSSZ):
+    """A két szomszédját összekötő egyenestől kicsit (alapból 8 mm – 2 cm) eltérő töréspontok hosszú szakaszon.
+    Vissza: [{pont, vetulet, elteres (m), hossz (m), terulet (m², a háromszög területe: ennyit változik a felület)}]."""
+    ki = []
+    for g in gyuruk_:
+        p = _nyitott(g)
+        n = len(p)
+        if n < 4:
+            continue
+        for i in range(n):
+            a, b, c = p[i - 1], p[i], p[(i + 1) % n]
+            hossz = math.dist(a[:2], c[:2])
+            if hossz < min_hossz:
+                continue
+            ux, uy = (c[0] - a[0]) / hossz, (c[1] - a[1]) / hossz
+            t = (b[0] - a[0]) * ux + (b[1] - a[1]) * uy
+            if not 0 < t < hossz:
+                continue
+            d = abs((b[0] - a[0]) * uy - (b[1] - a[1]) * ux)
+            if min_elteres <= d < max_elteres:
+                ki.append({"pont": (b[0], b[1]), "vetulet": (a[0] + ux * t, a[1] + uy * t), "elteres": d,
+                           "hossz": hossz, "terulet": d * hossz / 2})
+    return ki
+
+
 def kettevag(p, vonal):
     """A felület kettévágása egy (szükség szerint meghosszabbított) törtvonallal. Vissza: darabok listája."""
     v = LineString(vonal)

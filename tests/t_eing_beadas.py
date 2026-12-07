@@ -21,9 +21,11 @@ class _Urlap:
     def __init__(self, szulo, cim, mezok, *a, **k):
         kitolt = {"keszito": "Teszt Kft.", "keszito_szemely": "Teszt Elek", "igazolvany": "123", "munkaszam": "M-7/2026",
                   "iktatoszam": "999/2026", "hely": "Szentgál", "meres_modszer": "GNSS RTK", "muszer": "teszt vevő"}
+        kitolt.update(_Urlap.extra)
         self.eredmeny = {m[1]: kitolt.get(m[1], m[3][0] if m[0] == "valaszt" else m[3]) for m in mezok}
 
 
+_Urlap.extra = {}
 urlap.Urlap = _Urlap
 from eing import allomany as EA, beadas as BE, ikonok as IK, minta as M, pontok as PO, rajzlap as RL, valtozas as V
 
@@ -139,6 +141,15 @@ t = pdf_szoveg(os.path.join(mappa, "minta_muszaki_leiras.pdf"))
 ell(t is None or ("M-7/2026" in t and "Teszt Elek" in t and "GNSS RTK" in t), "a műszaki leírásban az űrlap adatai")
 ell(L._eing_all().get("meres_modszer") == "GNSS RTK" and L._munkaadat().get("munkaszam") == "M-7/2026",
     "a mérési módszer és a munkaszám megjegyezve")
+ell(BE.DARABOK_CIM in L.naplo.get("1.0", "end") and "módosított" in L.naplo.get("1.0", "end").split(BE.DARABOK_CIM)[-1],
+    "a naplóban a változó objektumok fajtánként (tájékoztató a díjhoz)")
+ell(L._munkaadat().get("regi_zaradek") is False, "régi záradék jelölő: alapból nincs bejelölve")
+_Urlap.extra = {"regi_zaradek": True}
+uzenetek.clear()
+r2 = L.beadasi_csomag(os.path.join(TMP, "beadas_regi"), megnyit=False)
+_Urlap.extra = {}
+ell(r2 and BE.REGI_ZARADEK_FIGYELMEZTETES in r2[1] and L._munkaadat().get("regi_zaradek") is True,
+    "régi rendszerben záradékolt vázrajz: figyelmeztetés az újrazáradékolás módjáról, a jelölő megjegyezve")
 ell(not megnyitott, "megnyit=False: semmi nem nyílik meg")
 r = L.kituzesi_dok(megnyit=False)
 alap = os.path.splitext(ut)[0]
@@ -150,6 +161,24 @@ ell(t is None or "KITŰZÉSI VÁZLAT" in t, "kitűzési vázlat címe")
 t = pdf_szoveg(alap + "_kituzesi_jegyzokonyv.pdf")
 ell(t is None or ("KITŰZÉSI JEGYZŐKÖNYV" in t and "Jelen voltak" in t and str(BE.kituzendo_pontok(L.a)[0][0]) in t),
     "kitűzési jegyzőkönyv a pontokkal és a kitöltendő rovatokkal")
+# majdnem egyenes töréspont: dupla kattintás a hibasoron → vetítés (Igen) vagy törlés (Nem)
+from eing import ellenor as EC
+for valasz, nev in ((True, "vetítés"), (False, "törlés")):
+    L.sz.torespont_beszur((E0 + 30, N0 + 25))          # a felosztás új határán (az új földrészletek finomodnak)
+    L.sz.torespont_mozgat((E0 + 30, N0 + 25), (E0 + 30.01, N0 + 25))
+    L.ellenoriz(csendes=True)
+    sor = [i for i, x in enumerate(L._rendezett) if x.kod == "EGYENES"]
+    messagebox.askyesnocancel = lambda *a, _v=valasz, **k: _v
+    if sor:
+        L.hlista.selection_set(str(sor[0]))
+        L._hiba_javit()
+    pump(0.1)
+    ell(sor and not [x for x in EC.ellenoriz(L.a, semaval=False) if x.kod == "EGYENES"]
+        and (valasz or not any(abs(e - E0 - 30) < 0.02 and abs(n - N0 - 25) < 0.02 for o in L.a.tipusu("FOLDRESZLETEK")
+                               for e, n in EC.GE.toresponotok(o.geometria or []))),
+        f"majdnem egyenes töréspont javítása dupla kattintással: {nev}")
+    if valasz:
+        L.sz.torespont_torol((E0 + 30, N0 + 25))
 app.destroy()
 print("HIBÁS LÉPÉSEK:", ", ".join(hibak) if hibak else "nincs")
 sys.exit(1 if hibak else 0)

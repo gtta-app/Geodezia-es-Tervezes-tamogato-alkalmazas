@@ -1051,6 +1051,7 @@ Az ellenőrzések (zárójelben a beállításokban látható név):
 | RESZLETPONT | részletpont minden töréspontban (0,01 m tűréssel) |
 | PONT_KOZEL | két részletpont 2 cm-en belül, eltérő pontszámmal (1 mm-en belül hiba, fölötte figyelmeztetés) |
 | CIMKOORD | a címkoordináta a saját földrészletére esik, és nem töréspontban van |
+| EGYENES | majdnem egyenes töréspont (figyelmeztetés, csak a változó földrészleteken és épületeken): a pont 8 mm – 2 cm-re van a két szomszédját összekötő, legalább 10 m-es egyenestől. Ha a határ valójában egyenes, ez területeltérést okoz (az üzenet megírja, kb. hány m²-t), és az E-ING kifogásolhatja. Dupla kattintás a soron: „Igen” – a program az egyenesre vetíti a pontot (minden földrészletben és épületben együtt); „Nem” – törli (csak ha itt más határ nem törik meg); „Mégse” – marad. 8 mm alatt az eltérés a cm-es koordinátakerekítés zaja, 2 cm fölött szándékos törés. |
 | MUNKATERULET | munkaterületen kívüli módosítás |
 
 **„Ellenőrzési beállítások…”:** jelölőnégyzetekkel kapcsolható, mely ellenőrzések fussanak („Mind be”, „Mentés”,
@@ -1141,6 +1142,14 @@ elkészíti:
 | `<név>_muszaki_leiras.pdf` | általános adatok, a változás (előtte–utána területek), felhasznált adatok és EOV, mérési módszer és műszer (ha megadtad), pontok, az ellenőrzés eredménye, keltezés és aláírás helye |
 
 A műszaki leírásba csak az állományból kiolvasott és a megadott adatok kerülnek; ami nincs megadva, az kimarad.
+A naplóba a program kiírja a változó objektumok darabszámát fajtánként (pl. „Lakóépület: 1 új; Terasz: 1 új;
+Alrészlet: 2 új, 1 törölt”). Ez tájékoztató a vizsgálati díjhoz, mert az épületelemek (terasz, lépcső, pillér stb.)
+külön tételként számíthatnak. A díjat a földhivatal állapítja meg, a program nem számol díjat.
+
+Az adatok között a **„Régi rendszerben (E-ING előtt) már záradékolt vázrajz újrazáradékolása”** jelölő (a program
+állományonként megjegyzi): bejelölve a csomag figyelmeztet, hogy az E-ING 2026. 11. 14-i tájékoztatása szerint az
+előzetesen nyilvántartásba vett vázrajz újrazáradékolását az új miniszteri rendelet hatálybalépéséig nem az E-ING-ben,
+hanem a régi módon (postán, e-papíron, ügyfélszolgálaton) kell benyújtani.
 A program ellenőrzi a fájlok méretét (az E-ING legfeljebb 25 MB-ot fogad); ha valami nagyobb, vagy valami nem
 készült el (pl. vázrajz földrészlet-változás nélkül), megírja a problémát és a megoldást.
 
@@ -1289,6 +1298,8 @@ Megnyitás után rögtön megjelenik (később: Ellenőrzés › „Import-össz
   - *töréspont részletpont nélkül*;
   - *nem csatlakozó határ* – egy földrészlet töréspontja a szomszéd határára esik, de a szomszédnak ott nincs
     töréspontja; *nem illeszkedő töréspont* – két földrészlet töréspontja 1–20 cm-re van egymástól;
+  - *majdnem egyenes töréspont* – egy földrészlet vagy épület töréspontja 8 mm – 2 cm-re van a két szomszédját
+    összekötő, legalább 10 m-es egyenestől (a becsült területhatással); javítani az Ellenőrzés lapon lehet (EGYENES);
   - *földrészletek átfedése*, *hézag a földrészletek között*;
   - *címkoordináta a földrészleten kívül*, *geometria nélküli objektum*.
 

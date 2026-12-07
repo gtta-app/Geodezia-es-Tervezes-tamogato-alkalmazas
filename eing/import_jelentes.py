@@ -7,6 +7,7 @@
 - töréspont részletpont nélkül;
 - nem csatlakozó határ: egy földrészlet töréspontja a szomszéd határára esik, de ott nincs töréspont (T-csatlakozás),
   vagy két töréspont 1–20 cm-re van egymástól (nem illeszkedik);
+- majdnem egyenes töréspont: hosszú egyenesen néhány mm-rel elcsúszott pont (területeltérést okoz);
 - földrészletek átfedése, földrészletek közötti hézag;
 - címkoordináta a hozzá tartozó földrészleten kívül;
 - geometria nélküli objektum.
@@ -32,7 +33,9 @@ ARVA, ISMETLODO, PONTSZAM_DUPLA, TORES = "Árva részletpont", "Ismétlődő pon
 T_CSATLAKOZAS, NEM_ILLESZKEDO, ATFEDES, HEZAG = "Nem csatlakozó határ (töréspont hiányzik a szomszédon)", \
     "Nem illeszkedő töréspont", "Földrészletek átfedése", "Hézag a földrészletek között"
 CIM_KIVUL, GEOM_NELKUL = "Címkoordináta a földrészleten kívül", "Geometria nélküli objektum"
-FAJTAK = (ARVA, ISMETLODO, PONTSZAM_DUPLA, TORES, T_CSATLAKOZAS, NEM_ILLESZKEDO, ATFEDES, HEZAG, CIM_KIVUL, GEOM_NELKUL)
+MAJDNEM_EGYENES = "Majdnem egyenes töréspont"
+FAJTAK = (ARVA, ISMETLODO, PONTSZAM_DUPLA, TORES, T_CSATLAKOZAS, NEM_ILLESZKEDO, MAJDNEM_EGYENES, ATFEDES, HEZAG,
+          CIM_KIVUL, GEOM_NELKUL)
 
 
 class Racs:
@@ -62,6 +65,8 @@ MEGOLDAS = {
     T_CSATLAKOZAS: "Szúrj be töréspontot a szomszéd határába ugyanebbe a pontba (Töréspont beszúrása, TB), hogy a két "
                    "határ csatlakozzon.",
     NEM_ILLESZKEDO: "A két töréspontot vond egy pontba: Töréspont mozgatása (TM) a másikra, bekapcsolt OSNAP mellett.",
+    MAJDNEM_EGYENES: "Ha a határ itt egyenes, és a változás érinti: Ellenőrzés, majd dupla kattintás a sorra – a program "
+                     "az egyenesre vetíti vagy törli a töréspontot. Ha a törés valódi, vagy a változás nem érinti, hagyd.",
     ATFEDES: "Igazítsd a két földrészlet közös határát (Töréspont mozgatása), hogy ne fedjék egymást.",
     HEZAG: "Zárd a hézagot: a határ töréspontjait illeszd a szomszéd töréspontjaira (Töréspont mozgatása).",
     CIM_KIVUL: "Mozgasd a címkoordinátát a saját földrészletére, vagy javítsd a hrsz-ét az adatlapon.",
@@ -222,6 +227,13 @@ def keszit(a):
             sajat = hrsz_pol.get(c.teljes_hrsz)
             if sajat and not any(p.buffer(PONT_TURES).contains(Point(g[:2])) for p in sajat):
                 tetelek.append(_tetel(CIM_KIVUL, c, g[:2], f"Nem a(z) {c.get('HRSZ')} hrsz-ű földrészleten van."))
+
+    # ---- majdnem egyenes töréspont (földrészlet, épület)
+    from .ellenor import majdnem_egyenes_pontok
+    for x in majdnem_egyenes_pontok(a, [o for o in feluletek if o.tipus in ("FOLDRESZLETEK", "EPULETEK")]):
+        tetelek.append(_tetel(MAJDNEM_EGYENES, x["obj"], x["pont"],
+                              f"{x['elteres'] * 100:.1f} cm-re a {x['hossz']:.1f} m-es egyenestől; ha a határ egyenes, "
+                              f"kb. {x['terulet']:.2f} m² területeltérés."))
 
     stat = Counter(t["fajta"] for t in tetelek)
     resz = [f"Beolvasva: {len(a.objektumok)} objektum"] + [f"{L.tipus(t).lower()}: {n}" for t, n in db.most_common(6)]

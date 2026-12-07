@@ -126,6 +126,7 @@ class EingLap(ttk.Frame):
         sb.pack(side="right", fill="y")
         self.hlista.pack(fill="both", expand=True)
         self.hlista.bind("<<TreeviewSelect>>", self._hiba_mutat)
+        self.hlista.bind("<Double-1>", self._hiba_javit)
         f = ttk.Frame(nb)
         nb.add(f, text="Adatok")                    # a kijelölt objektum adatai (kattintásra azonnal)
         self.adat_cim = tk.StringVar(value="Kattints egy objektumra (földrészlet, épület, pont, címkoordináta) – "
@@ -703,7 +704,8 @@ class EingLap(ttk.Frame):
                     ("FRSZ_ID", "FRSZ_ID"), ("ALR_ID", "ALR_ID"), ("VALTOZAS", "Változás"), ("PONTSZAM", "Pontszámok"),
                     ("RESZLETPONT", "Részletpont a töréspontokban"), ("MUNKATERULET", "Munkaterület"),
                     ("TELEPULES", "Település"), ("FEKVES", "Fekvés"), ("MINOSEG", "Minőség"), ("RETEG_NEV", "Rétegnév"),
-                    ("PONT_KOZEL", "Közeli pontok eltérő pontszámmal"), ("CIMKOORD", "Címkoordináta helye"))
+                    ("PONT_KOZEL", "Közeli pontok eltérő pontszámmal"), ("CIMKOORD", "Címkoordináta helye"),
+                    ("EGYENES", "Majdnem egyenes töréspont"))
 
     def _kikapcsolt(self):
         all_ = self.app.allapot.setdefault("eing", {}) if self.app is not None and hasattr(self.app, "allapot") \
@@ -2007,6 +2009,35 @@ class EingLap(ttk.Frame):
                 self._ide(pts)
         self.rajzol()
 
+    def _hiba_javit(self, _=None):
+        """Dupla kattintás egy ellenőrzési soron: ahol a program javítani tud (majdnem egyenes töréspont), felajánlja."""
+        s = self.hlista.selection()
+        if not s or not s[0].isdigit():
+            return
+        x = self._rendezett[int(s[0])]
+        if x.kod != "EGYENES" or not x.adat:
+            return
+        d = x.adat
+        vet = (round(d["vetulet"][0], 2), round(d["vetulet"][1], 2))
+        if d["torolheto"]:
+            v = messagebox.askyesnocancel(
+                "Majdnem egyenes töréspont", f"{x.uzenet}\n\nIgen: a töréspont az egyenesre kerül (vetítés).\n"
+                "Nem: a töréspont törlése (a határ egyenes lesz a két szomszéd között).\nMégse: marad, ahogy van.",
+                parent=self)
+            if v is None:
+                return
+        else:
+            if not messagebox.askyesno(
+                    "Majdnem egyenes töréspont", f"{x.uzenet}\n\nEbben a pontban más határ is megtörik, ezért csak "
+                    "az egyenesre vetítés lehetséges (a pont minden földrészletben és épületben együtt mozog). "
+                    "Vetítsem?", parent=self):
+                return
+            v = True
+        if v:
+            self.torespont_muvelet("mozgat", d["pont"], vet)
+        else:
+            self.torespont_muvelet("torol", d["pont"])
+
     def pontszamok(self):
         if not self._van():
             return
@@ -2104,7 +2135,9 @@ class EingLap(ttk.Frame):
                  ("valaszt", "meretarany", "Méretarány", ["automatikus"] + [f"1:{m}" for m in EZ.MERETARANYOK])]
         if meres:
             mezok += [("szoveg", "meres_modszer", "Mérési módszer (műszaki leíráshoz)", all_.get("meres_modszer", "")),
-                      ("szoveg", "muszer", "Műszer (műszaki leíráshoz)", all_.get("muszer", ""))]
+                      ("szoveg", "muszer", "Műszer (műszaki leíráshoz)", all_.get("muszer", "")),
+                      ("igen", "regi_zaradek", "Régi rendszerben (E-ING előtt) már záradékolt vázrajz újrazáradékolása",
+                       self._munkaadat().get("regi_zaradek", False))]
         u = urlap.Urlap(self, cim, mezok,
                           sugo="A vázrajz fejlécébe és lábrészébe kerülő adatok (8/2018. AM rendelet). A céges adatokat a "
                                "program megjegyzi.")
@@ -2115,7 +2148,8 @@ class EingLap(ttk.Frame):
                   "meres_modszer", "muszer"):
             if k in ad:
                 all_[k] = ad[k]
-        self._munkaadat(munkaszam=ad["munkaszam"], iktatoszam=ad["iktatoszam"])
+        self._munkaadat(munkaszam=ad["munkaszam"], iktatoszam=ad["iktatoszam"],
+                        **({"regi_zaradek": ad["regi_zaradek"]} if "regi_zaradek" in ad else {}))
         if self.app is not None and hasattr(self.app, "_ment"):
             self.app._ment()
         ad.update(ak_tabla=self.ak_tabla(), telepules_nev=tel, fekves_nev=fek.lower(), hatarrendezes=self.sz.valtozastipus in ("hatarrendezes", "kituzes148"),
@@ -2153,7 +2187,9 @@ class EingLap(ttk.Frame):
             return None
         self._ellenorzott = self._mentve = self._valtozas_szam()
         self._lepesek_frissit()
+        darabok = BE.objektum_darabok(self.a)
         self._naplo(f"Beadási csomag ({mb:.1f} MB): {mappa}\n" + "".join(f"  {n}: {os.path.basename(u)}\n" for n, u in ki)
+                    + (f"  {BE.DARABOK_CIM}: {BE.darabok_szoveg(darabok)}.\n" if darabok else "")
                     + "".join(f"  ⚠ {m}\n" for m in megj))
         self.rl.allapot(f"Beadási csomag kész: {len(ki)} fájl, {mb:.1f} MB – {mappa}"
                         + (f" ({len(megj)} megjegyzés a naplóban)" if megj else ""))

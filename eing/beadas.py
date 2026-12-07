@@ -230,6 +230,48 @@ def muszaki_leiras_pdf(a, ut, ad=None, mert=None, ellenorzes=None):
 
 
 # ------------------------------------------------------------------ beadási csomag
+# Az E-ING 2026. 11. 14-i tájékoztatója szerint (lásd vezetekjog.BEADAS_FORRAS) a régi rendszerben előzetesen
+# nyilvántartásba vett vázrajz újrazáradékolása a rendelet hatálybalépéséig a régi úton megy. Ha a rendelet hatályba
+# lép, ezt a szöveget kell átírni (vagy üresre tenni).
+REGI_ZARADEK_FIGYELMEZTETES = (
+    "Régi rendszerben már záradékolt vázrajz: az E-ING tájékoztatása (2026. 11. 14.) szerint az előzetesen "
+    "nyilvántartásba vett vázrajz újrazáradékolását az új miniszteri rendelet hatálybalépéséig nem az E-ING-ben, hanem "
+    "a régi módon (postán, e-papíron, ügyfélszolgálaton) kell benyújtani.")
+NEM_SZAMOLT = ("RESZLETPONTOK", "FELIRATOK")
+
+
+def objektum_darabok(a):
+    """A változó objektumok fajtánként (objektumféleség, ha van, különben réteg): [(név, {uj, modositott, torolt})].
+    Tájékoztató a díjhoz: a vizsgálati díj objektumonként számíthat, a díjat a földhivatal állapítja meg."""
+    from . import kodok as K, leiras as L
+    nevek = K.obj_fels()
+    db = {}
+
+    def szamol(tipus, of, allapot):
+        if tipus in NEM_SZAMOLT:
+            return
+        nev = nevek.get(of) if of else None
+        nev = nev or L.tipus(tipus)
+        db.setdefault(nev, {"uj": 0, "modositott": 0, "torolt": 0})[allapot] += 1
+    v = a.valtozasok()
+    for k in ("uj", "modositott"):
+        for o in v[k]:
+            szamol(o.tipus, o.get("OBJ_FELS"), k)
+    for tipus, mezok, _g in v["torolt"]:
+        szamol(tipus, (mezok or {}).get("OBJ_FELS"), "torolt")
+    return sorted(db.items(), key=lambda x: (-sum(x[1].values()), x[0]))
+
+
+DARABOK_CIM = ("Változó objektumok fajtánként (tájékoztató a vizsgálati díjhoz – az épületelemek, pl. terasz, lépcső, "
+               "pillér külön tételként számíthatnak; a díjat a földhivatal állapítja meg)")
+
+
+def darabok_szoveg(darabok):
+    nev = {"uj": "új", "modositott": "módosított", "torolt": "törölt"}
+    return "; ".join(f"{n}: " + ", ".join(f"{d[k]} {nev[k]}" for k in ("uj", "modositott", "torolt") if d[k])
+                     for n, d in darabok)
+
+
 def csomag(lap_obj, mappa, ad, mert=None, ellenorzes=None):
     """A beadási csomag a mappába. ad: a vázrajz adatai (+ alapnev, meres_modszer, muszer).
     Vissza: (fájlok [(leírás, út)], megjegyzések [str], összméret MB)."""
@@ -248,6 +290,9 @@ def csomag(lap_obj, mappa, ad, mert=None, ellenorzes=None):
     from . import vezetekjog as VJ
     if VJ.BEADAS_FIGYELMEZTETES and VJ.uj_szolgalmi(a):
         megj.append("Új szolgalmi jogi terület van az állományban. " + VJ.BEADAS_FIGYELMEZTETES)
+    if ad.get("regi_zaradek") and REGI_ZARADEK_FIGYELMEZTETES:
+        megj.append(REGI_ZARADEK_FIGYELMEZTETES)
+
     u = os.path.join(mappa, f"{alap}_vazrajz.pdf")
     try:
         EZ.keszit(a, u, ad)

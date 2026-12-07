@@ -76,6 +76,9 @@ MEGOLDAS = {
     "VALTOZAS": "Az alrészletet / minőségi osztályt a szakmai útmutató szerint törölt + új párként kezeld (a változás "
                 "újrafuttatása ezt elvégzi).",
     "MUNKATERULET": "A munkaterületen kívüli objektumot ne módosítsd, vagy bővítsd a munkaterületet.",
+    "EGYENES": "Ha a határ itt valójában egyenes, dupla kattintás a sorra: a program a töréspontot az egyenesre vetíti "
+               "(minden földrészletben és épületben együtt), vagy – ha más határ nem törik meg itt – törli. Ha a törés "
+               "valódi (mért), hagyd: csak figyelmeztetés.",
 }
 
 HIBA_CIM = {
@@ -85,6 +88,7 @@ HIBA_CIM = {
     "HRSZ": "Helyrajzi szám", "TOPOLOGIA": "Geometriai hiba", "KOTELEZO": "Hiányzó kötelező adat",
     "VALTOZAS": "Változási keret", "MUNKATERULET": "Munkaterületen kívüli változás", "KOD": "Érvénytelen kód",
     "PONT_KOZEL": "Közeli pontok eltérő pontszámmal", "CIMKOORD": "Címkoordináta helye",
+    "EGYENES": "Majdnem egyenes töréspont",
 }
 
 

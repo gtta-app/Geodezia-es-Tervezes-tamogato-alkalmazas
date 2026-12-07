@@ -1,5 +1,18 @@
 # Változások
 
+## 1.3.3 – 2026-12-07
+
+- **Majdnem egyenes töréspont:** új ellenőrzés (EGYENES) és import-összesítő tétel. Jelez, ha egy töréspont 8 mm –
+  2 cm-re van a két szomszédját összekötő, legalább 10 m-es egyenestől (ez területeltérést okoz, és az E-ING
+  kifogásolhatja), a becsült területhatással. Dupla kattintás a hibasoron: a program az egyenesre vetíti vagy törli a
+  pontot.
+- **Beadási csomag:** a naplóban a változó objektumok darabszáma fajtánként – tájékoztató a vizsgálati díjhoz (az
+  épületelemek külön tételként számíthatnak; díjat a program nem számol).
+- **Régi rendszerben záradékolt vázrajz:** új jelölő a beadási csomag adatai között; bejelölve a csomag figyelmeztet,
+  hogy az E-ING 2026. 11. 14-i tájékoztatása szerint az újrazáradékolást a rendelet hatálybalépéséig a régi módon kell
+  benyújtani.
+- Épületbővítés: teszt, hogy a bővített épület egyetlen objektum marad a funkciója szerinti rétegen.
+
 ## 1.3.2 – 2026-12-07
 
 - **Frissítés-értesítés mindenkinek:** a program minden induláskor és futás közben 6 óránként keres (eddig naponta
