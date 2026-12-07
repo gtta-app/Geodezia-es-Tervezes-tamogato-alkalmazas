@@ -19,12 +19,29 @@ import frissites as F
 hibak = []
 
 
+def _esedekes_proba():
+    import datetime as dt
+    most = dt.datetime(2026, 12, 7, 12, 0)
+    tegnap = {"auto": True, "utolso_ido": "2026-12-07T05:00:00", "eredmeny": "naprakész"}
+    friss = {"auto": True, "utolso_ido": "2026-12-07T10:00:00", "eredmeny": "naprakész"}
+    hibas = {"auto": True, "utolso_ido": "2026-12-07T10:30:00", "eredmeny": "hiba: nincs kapcsolat"}
+    return (F.esedekes(dict(friss), most, indulas=True), F.esedekes(tegnap, most), F.esedekes(friss, most),
+            F.esedekes(hibas, most), F.esedekes({"auto": False}, most, indulas=True), F.esedekes({"auto": True}, most),
+            F.esedekes({"auto": True, "utolso": "2026-12-07"}, most))
+
+
 def ell(felt, szoveg):
     print(("ok   " if felt else "HIBA ") + szoveg)
     if not felt:
         hibak.append(szoveg)
 
 
+_e = _esedekes_proba()
+ell(_e == (True, True, False, True, False, True, True),
+    f"keresés: induláskor mindig, 6 óránként, hiba után 1 óra múlva, kikapcsolva soha, régi állapotnál igen ({_e})")
+_a = {"auto": True}
+F.rogzit(_a, OSError("nincs kapcsolat"))
+ell(_a["eredmeny"].startswith("hiba") and "Utolsó keresés:" in F.leiras(_a), "a hiba rögzítve, leírás a Névjegyhez")
 ell(F.ujabb("v1.0.1", "1.0.0") and not F.ujabb("1.0.0", "1.0.0") and F.ujabb("1.10.0", "1.9.9")
     and not F.ujabb("0.9", "1.0.0"), "verzió-összehasonlítás")
 ell(not F.ujabb("1.0", "1.0.0") and not F.ujabb("1.0.0", "1.0") and not F.ujabb("1.1.0-beta", "1.1.0")
@@ -177,6 +194,27 @@ pump(0.4)
 app.folap.frissites_jelez({"verzio": "9.9.9", "leiras": "x", "telepito": None, "oldal": ""})
 pump(0.2)
 ell(app.folap._friss_sav.winfo_ismapped(), "kezdőlap: értesítés az új változatról")
+ell("9.9.9" in app.folap.sav_friss["szoveg"].cget("text") and "9.9.9" in app.folap.friss_sor["szoveg"].cget("text"),
+    "a modulnézet felső sávjában és a kezdőlap alján is látszik az új változat")
+# a keresés eredménye akkor is megjelenik, ha az állapot mentése nem sikerül (pl. írásvédett programmappa)
+_regi_leg, _regi_ment = F.legujabb, app._ment
+F.legujabb = lambda *a, **k: {"verzio": "9.9.8", "leiras": "", "telepito": None, "oldal": "", "sha256": None}
+app.folap.sav_friss["szoveg"].configure(text="")
+
+
+def _rossz_ment():
+    raise PermissionError("írásvédett")
+app._ment = _rossz_ment
+_kesz = []
+app.frissites_keres(kezi=True, kesz=_kesz.append)
+for _ in range(40):
+    pump(0.1)
+    if _kesz:
+        break
+F.legujabb, app._ment = _regi_leg, _regi_ment
+ell(_kesz and isinstance(_kesz[0], dict) and "9.9.8" in app.folap.sav_friss["szoveg"].cget("text")
+    and app.allapot["frissites"].get("eredmeny") == "új változat: 9.9.8",
+    "mentési hiba mellett is értesít, az eredmény rögzítve")
 w = app.frissites_ablak({"verzio": "9.9.9", "leiras": "Újdonságok", "telepito": None, "oldal": ""})
 pump(0.2)
 ell(w.winfo_exists(), "frissítés-ablak a kiadás leírásával")
@@ -186,6 +224,8 @@ app.folap.select(7)
 app.beall.nb.select(4)
 pump(0.3)
 ell(hasattr(app.beall, "friss_auto") and app.beall.friss_auto.get(), "Névjegy: automatikus frissítéskeresés bekapcsolva")
+ell("Utolsó keresés:" in app.beall.friss_info.cget("text") and "9.9.8" in app.beall.friss_info.cget("text"),
+    f"Névjegy: az utolsó keresés ideje és eredménye ({app.beall.friss_info.cget('text')})")
 app.destroy()
 # a felhasználó által szerkeszthető JSON-fájlok (ceg.json, beállítások) BOM-mal mentve is beolvashatók
 import re as _re

@@ -418,9 +418,10 @@ class BeallitasLap(ttk.Frame):
             all_["auto"] = bool(self.friss_auto.get())
             if hasattr(self.app, "_ment"):
                 self.app._ment()
-        ttk.Checkbutton(fr, text="Induláskor naponta egyszer keressen frissítést", variable=self.friss_auto,
-                        command=auto_ment).pack(side="left", padx=10)
-        self.friss_info = ttk.Label(k, style="CardMuted.TLabel", text="")
+        ttk.Checkbutton(fr, text="Új változat keresése induláskor és futás közben 6 óránként",
+                        variable=self.friss_auto, command=auto_ment).pack(side="left", padx=10)
+        import frissites as FR_
+        self.friss_info = ttk.Label(k, style="CardMuted.TLabel", text=FR_.leiras(all_))
         self.friss_info.pack(anchor="w", pady=(4, 0))
         if getattr(sys, "frozen", False) and (prog / "telepites.json").exists():
             ttk.Button(g, text="Eltávolítás…", command=self._eltavolit).pack(side="right")

@@ -36,7 +36,7 @@ for kell in ("Bevezetés", "Telepítés", "Frissítés", "Eltávolítás", "Els�
              "e-közmű SHP → DXF", "Utcakép", "PDF-szerkesztő", "Dokumentum → MD", "Visszajelzés, hibajelentés",
              "Gyakori kérdések és hibaelhárítás", "Billentyűparancsok", "Fájlok és mappák", "Adatvédelem"):
     ell(f"## {kell}" in md, f"fejezet: {kell}")
-for kell in ("Frissítések keresése", "Induláskor naponta egyszer keressen frissítést", "Új változat érhető el",
+for kell in ("Frissítések keresése", "Új változat keresése induláskor és futás közben 6 óránként", "Új változat érhető el",
              "Frissítés most", "Saját adataim megtartása", "--csendes", "SmartScreen", "F11", "ráosztás",
              "községi gyűjtő", "Munkaterület", "Aranykorona", "beépítettség", "@dY dX", "t5", "REC",
              "a vázrajzot aláíró földmérő felel", "Adatigénylés előkészítése", "Letöltések figyelése",

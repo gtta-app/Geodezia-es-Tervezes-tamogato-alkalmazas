@@ -1,5 +1,11 @@
 # Változások
 
+## 1.3.2 – 2026-12-07
+
+- **Frissítés-értesítés mindenkinek:** a program minden induláskor és futás közben 6 óránként keres (eddig naponta
+  egyszer, és hiba után aznap már nem); az új változat a modulok felső sávjában is látszik, nem csak a kezdőlapon
+  (aki csak egy modult használ, eddig nem látta); a Névjegy lapon az utolsó keresés ideje és eredménye.
+
 ## 1.3.1 – 2026-12-05
 
 - **Figyelmeztetés a vezetékjognál:** az E-ING 2026. 11. 14-i tájékoztatója szerint az új miniszteri rendelet

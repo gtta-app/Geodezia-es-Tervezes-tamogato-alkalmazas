@@ -440,7 +440,16 @@ class Folap:
         sugo.megnyit(self.app)
 
     def frissites_jelez(self, kiadas):
-        """Értesítő sáv a kezdőlap tetején: új változat érhető el."""
+        """Értesítő sáv a kezdőlap tetején, és a modulnézet felső sávjában is (ott a frissítés ikonja mellett):
+        új változat érhető el."""
+        self._uj_kiadas = kiadas
+        for e in (getattr(self, "sav_friss", None), getattr(self, "friss_sor", None)):
+            try:
+                e["szoveg"].configure(text=f"Új változat: {kiadas['verzio']} – frissítés")
+                if not e["szoveg"].winfo_ismapped():
+                    e["szoveg"].pack(side="left", padx=(0, 10))
+            except (TypeError, KeyError, tk.TclError):
+                pass
         if getattr(self, "_friss_sav", None) is not None:
             self._friss_sav.destroy()
         c = T.SZ
@@ -474,6 +483,8 @@ class Folap:
                 self.friss_sor["szoveg"].configure(text="Frissítések keresése")
             except (AttributeError, KeyError, TypeError, tk.TclError):
                 pass
+            if isinstance(r, dict):
+                self.frissites_jelez(r)
             if isinstance(r, Exception):
                 messagebox.showwarning("Frissítések", f"A keresés nem sikerült:\n{r}", parent=self.app)
             elif r is None:
@@ -562,18 +573,24 @@ class App(tk.Tk):
         self.protocol("WM_DELETE_WINDOW", self._bezar)
         self._sor_figyelo()
         self._ai_figyelo()
-        self.after(4000, lambda: self.frissites_keres(kezi=False))
+        self.after(4000, lambda: self.frissites_keres(kezi=False, indulas=True))
+        self.after(15 * 60 * 1000, self._frissites_idozito)
 
     # ---------------------------------------------------------------- frissítés
-    def frissites_keres(self, kezi=True, kesz=None):
-        """Új változat keresése a háttérben. Induláskor csak akkor, ha be van kapcsolva, és naponta legfeljebb
-        egyszer; kérésre mindig. kesz(kiadás | None | kivétel): a fő szálon hívódik."""
+    def _frissites_idozito(self):
+        """Futás közben negyedóránként megnézi, esedékes-e a keresés (GYAKORISAG_ORA óránként)."""
+        self.frissites_keres(kezi=False)
+        self.after(15 * 60 * 1000, self._frissites_idozito)
+
+    def frissites_keres(self, kezi=True, kesz=None, indulas=False):
+        """Új változat keresése a háttérben. Automatikusan (ha be van kapcsolva) minden induláskor és futás közben
+        időnként; kérésre mindig. kesz(kiadás | None | kivétel): a fő szálon hívódik."""
         import frissites
         all_ = self.allapot.setdefault("frissites", {"auto": True})
-        ma = datetime.date.today().isoformat()
-        if not kezi and (not all_.get("auto", True) or all_.get("utolso") == ma or os.environ.get("BEMERES_ALLAPOT")):
+        if not kezi and (os.environ.get("BEMERES_ALLAPOT") or getattr(self, "_friss_fut", False)
+                         or not frissites.esedekes(all_, indulas=indulas)):
             return
-        all_["utolso"] = ma
+        self._friss_fut = True
 
         def munka():
             try:
@@ -581,8 +598,20 @@ class App(tk.Tk):
                 r = k if k and frissites.ujabb(k["verzio"]) else None
             except Exception as e:                      # bármilyen hiba: üzenet, ne álljon le csendben a szál
                 r = e if isinstance(e, OSError) else OSError(f"váratlan hiba: {e}")
+
             def vissza():
-                self._ment()
+                self._friss_fut = False
+                frissites.rogzit(all_, r)
+                if isinstance(r, Exception) and not kezi:
+                    frissites.naplo(HERE / "bemeres_app_hiba.log", f"az automatikus keresés nem sikerült: {r}")
+                try:
+                    self._ment()
+                except Exception as e:                  # a mentés hibája ne akadályozza az értesítést
+                    frissites.naplo(HERE / "bemeres_app_hiba.log", f"az állapot mentése nem sikerült: {e}")
+                try:                                    # a Beállítások › Névjegy „Utolsó keresés” sora
+                    self.beall.friss_info.config(text=frissites.leiras(all_))
+                except (AttributeError, tk.TclError):
+                    pass
                 if isinstance(r, dict):
                     self.folap.frissites_jelez(r)
                 if kesz:

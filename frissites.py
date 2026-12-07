@@ -2,21 +2,66 @@
 # Copyright (c) 2026 Csóka Dávid
 """Frissítés: új változat keresése a program hivatalos kiadási oldalán, a telepítő letöltése és futtatása.
 
-- Keresés: a kiadási oldal legutóbbi kiadása (verziószám, leírás, a telepítő fájl); kérésre, vagy induláskor naponta
-  egyszer (Beállítások › Névjegy).
+- Keresés: a kiadási oldal legutóbbi kiadása (verziószám, leírás, a telepítő fájl); kérésre, vagy automatikusan minden
+  induláskor és futás közben GYAKORISAG_ORA óránként (Beállítások). Sikertelen keresés után a következő induláskor
+  (illetve legkésőbb egy óra múlva) újra próbál; az utolsó keresés ideje és eredménye az állapotban marad.
 - Letöltés: a telepítő az ideiglenes mappába; a kiadásnak ellenőrzőösszeget kell tartalmaznia (<telepítő>.sha256
   vagy „SHA256: …” sor a leírásban): a program ellenőrzi a letöltött fájlt, eltérésnél vagy hiányzó összegnél nem
   futtatja. Félbemaradt letöltést töröl.
 - Telepítés: a program elindítja a telepítőt csendes módban ugyanabba a mappába, ugyanazokkal a modulokkal; a telepítő
   megvárja, amíg a program kilép, frissít (a saját adatok megmaradnak), majd újraindítja a programot.
 Semmit nem tölt le és nem telepít a felhasználó jóváhagyása nélkül."""
-import hashlib, http.client, json, os, re, subprocess, sys, tempfile, urllib.error, urllib.request
+import datetime, hashlib, http.client, json, os, re, subprocess, sys, tempfile, urllib.error, urllib.request
 from pathlib import Path
 
 import modulok as MOD
 
 API = "https://api.github.com/repos/{tarolo}/releases/latest"
 FELHASZNALO_UGYNOK = f"{MOD.AZONOSITO}-frissites"
+
+
+GYAKORISAG_ORA = 6          # futás közben ennyi óránként keres újra (induláskor mindig)
+HIBA_UTAN_PERC = 60         # sikertelen keresés után ennyi perc múlva próbálja újra
+
+
+def esedekes(all_, most=None, indulas=False):
+    """Kell-e most automatikusan keresni? all_: az állapot „frissites” szótára. Induláskor mindig (ha be van
+    kapcsolva); futás közben GYAKORISAG_ORA óránként, sikertelen keresés után HIBA_UTAN_PERC perc múlva."""
+    if not all_.get("auto", True):
+        return False
+    if indulas:
+        return True
+    most = most or datetime.datetime.now()
+    try:
+        t = datetime.datetime.fromisoformat(all_.get("utolso_ido") or "")
+    except ValueError:
+        return True
+    varj = HIBA_UTAN_PERC * 60 if str(all_.get("eredmeny", "")).startswith("hiba") else GYAKORISAG_ORA * 3600
+    return t > most or (most - t).total_seconds() >= varj
+
+
+def rogzit(all_, r, most=None):
+    """Az utolsó keresés ideje és eredménye az állapotba (a Beállításokban látszik)."""
+    most = most or datetime.datetime.now()
+    all_["utolso_ido"] = most.isoformat(timespec="seconds")
+    all_["utolso"] = most.date().isoformat()
+    all_["eredmeny"] = (f"hiba: {r}" if isinstance(r, Exception) else
+                        f"új változat: {r['verzio']}" if isinstance(r, dict) else "naprakész")
+
+
+def leiras(all_):
+    """„Utolsó keresés: 2026-12-07 08:15 – naprakész” vagy üres."""
+    t = (all_.get("utolso_ido") or "").replace("T", " ")[:16]
+    return f"Utolsó keresés: {t} – {all_.get('eredmeny', '')}" if t else ""
+
+
+def naplo(ut, szoveg):
+    """Egy sor a program hibanaplójába (a hiba itt nem baj – a naplózás nem akaszthatja meg a programot)."""
+    try:
+        with open(ut, "a", encoding="utf-8") as f:
+            f.write(f"{datetime.datetime.now():%Y-%m-%d %H:%M:%S} frissítés: {szoveg}\n")
+    except OSError:
+        pass
 
 
 def verzio_ertek(s):

@@ -140,9 +140,12 @@ naplók) a frissítés után is megmaradnak.
 
 ### Automatikus keresés
 
-A Névjegy lapon az „Induláskor naponta egyszer keressen frissítést” négyzet (alapból bekapcsolva) esetén a program
-induláskor, naponta legfeljebb egyszer, a háttérben keres. Ha talál újabb változatot, a kezdőlap tetején megjelenik
-az „Új változat érhető el” értesítés a „Frissítés most” gombbal (a ✕ bezárja).
+A Névjegy lapon az „Új változat keresése induláskor és futás közben 6 óránként” négyzet (alapból bekapcsolva)
+esetén a program minden induláskor, és ha nyitva marad, 6 óránként a háttérben keres (sikertelen keresés – pl. nincs
+internet – után egy óra múlva újra). Ha talál újabb változatot, a kezdőlap tetején megjelenik az „Új változat érhető
+el” értesítés a „Frissítés most” gombbal (a ✕ bezárja), és a modulok felső sávjában, a frissítés ikonja mellett is
+ott áll: „Új változat: … – frissítés” (kattintásra a frissítés ablaka nyílik meg). A Névjegy lapon látszik az utolsó
+keresés ideje és eredménye; az automatikus keresés hibái a program hibanaplójába kerülnek.
 
 > **Tipp:** A program semmit nem tölt le és nem telepít az Ön jóváhagyása nélkül. A letöltött telepítőt az
 > ellenőrzőösszege alapján ellenőrzi, és eltérés esetén nem futtatja. Ha a frissítés közben hiba történik, a korábbi
@@ -436,7 +439,8 @@ A Névjegy lap mutatja:
   rövid leíráshoz (`README.md`);
 - a „Visszajelzés, hibajelentés…” és a „Súgó (használati útmutató)” gombot;
 - a támogatási címet: gttasupport@gmail.com;
-- a „Frissítések keresése” gombot és az „Induláskor naponta egyszer keressen frissítést” négyzetet (lásd: Frissítés);
+- a „Frissítések keresése” gombot, az „Új változat keresése induláskor és futás közben 6 óránként” négyzetet és az
+  utolsó keresés idejét és eredményét (lásd: Frissítés);
 - telepített példánynál az „Eltávolítás…” gombot.
 
 ## Bemérési dokumentáció
